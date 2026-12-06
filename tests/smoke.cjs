@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const WWW = path.resolve(process.argv[2] || 'app/src/main/assets/www'), OUT = process.argv[3] || 'capturas';
 const HOST = 'https://ragnarok.offline/';
-const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' };
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', webp: 'image/webp' };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -27,8 +27,11 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('menú', async () => { await page.waitForSelector('#m-jugar', { state: 'visible' }); await page.screenshot({ path: `${OUT}/1-menu.png` }); });
   await paso('empezar partida', async () => {
     await page.click('#m-jugar');
+    const x0 = await page.evaluate(() => G.P.x);
     await page.keyboard.down('KeyD'); await page.waitForTimeout(1500); await page.keyboard.up('KeyD');
-    if (!(await page.evaluate(() => G && G.t > 0.5 && G.P.x > 20))) throw new Error('el jugador no se movió');
+    if (!(await page.evaluate(x0 => G && G.t > 0.5 && G.P.x > x0 + 20, x0))) throw new Error('el jugador no se movió');
+    if (!(await page.evaluate(() => MAPA.libre(G.P.x, G.P.y)))) throw new Error('el jugador quedó en un lugar no pisable');
+    await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/2-partida.png` });
   });
   // Simula la partida a toda velocidad eligiendo siempre la primera opción en cada ventana

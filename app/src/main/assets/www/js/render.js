@@ -41,18 +41,6 @@ const RENDER = (() => {
     return fr.length * Math.max(50, S.ms[acc] || 100) / 1000;
   }
 
-  // Pasto de campo de Prontera (de relleno): un mosaico generado una vez
-  const pasto = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = '#6fa64a'; g.fillRect(0, 0, 256, 256);
-    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 900; i++) { g.fillStyle = r() < 0.5 ? '#659c42' : '#7cb355'; g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3); }
-    for (let i = 0; i < 40; i++) { g.fillStyle = r() < 0.5 ? '#5a8e3a' : '#86bd5e'; g.beginPath(); g.ellipse(r() * 256, r() * 256, 6 + r() * 10, 3 + r() * 5, 0, 0, 7); g.fill(); }
-    for (let i = 0; i < 12; i++) { g.fillStyle = ['#fff7c2', '#ffd1e0', '#ffffff'][i % 3]; g.fillRect(r() * 256, r() * 256, 2, 2); }
-    return ctx.createPattern(c, 'repeat');
-  })();
-
   function sombra(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
   function ojos(x, y, sep, r, dx, color = '#222') {
     ctx.fillStyle = color;
@@ -176,9 +164,11 @@ const RENDER = (() => {
   function dibujar() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!G) { ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H); return; }
-    const P = G.P, cx = P.x - W / 2 / esc, cy = P.y - H / 2 / esc;
+    const P = G.P, M = MAPA.datos, vw = W / esc, vh = H / esc;
+    // la cámara sigue al jugador sin salirse del mapa
+    const cx = Math.max(0, Math.min(M.ancho - vw, P.x - vw / 2)), cy = Math.max(0, Math.min(M.alto - vh, P.y - vh / 2));
     ctx.setTransform(dpr * esc, 0, 0, dpr * esc, -cx * esc * dpr, -cy * esc * dpr);
-    ctx.fillStyle = pasto; ctx.fillRect(cx, cy, W / esc + 1, H / esc + 1);
+    MAPA.dibujarSuelo(ctx, cx, cy, vw, vh);
 
     for (const z of G.zonas) {   // muros de fuego
       ctx.strokeStyle = z.color; ctx.lineCap = 'round';
@@ -190,8 +180,10 @@ const RENDER = (() => {
     // Monstruos y jugador ordenados por altura (los de abajo tapan a los de arriba)
     const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
     for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true);   // animación de muerte
-    vis.push(P); vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : monstruo(e);
+    vis.push(P);
+    for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
+    vis.sort((a, b) => a.y - b.y);
+    for (const e of vis) e === P ? jugador(P) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     for (const p of G.proyectiles) {
       ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.r * 1.6, 0, 7); ctx.fill();

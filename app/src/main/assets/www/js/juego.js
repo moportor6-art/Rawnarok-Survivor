@@ -16,6 +16,9 @@ function nuevaPartida() {
   };
   recalcular();
   G.P.vida = G.D.vidaMax;
+  G.mapa = 'prt_fild08';
+  MAPA.cargar(G.mapa);
+  [G.P.x, G.P.y] = MAPA.datos.inicio;
 }
 
 // ---- Estadísticas derivadas ----
@@ -201,7 +204,8 @@ function actualizar(dt) {
 
   // Jugador
   const dir = ENTRADA.dir();
-  P.x += dir.x * D.vel * dt; P.y += dir.y * D.vel * dt;
+  MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
+  MAPA.actualizarCampo(dt, P.x, P.y);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   P.vida = Math.min(D.vidaMax, P.vida + D.regen * dt);
@@ -231,16 +235,17 @@ function actualizar(dt) {
     e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
     const v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
-    e.x += dx / d * v * dt + e.kx * dt; e.y += dy / d * v * dt + e.ky * dt;
+    const r = MAPA.rumbo(e.x, e.y) || { x: dx / d, y: dy / d };   // rodea árboles y acantilados
+    MAPA.mover(e, r.x * v * dt + e.kx * dt, r.y * v * dt + e.ky * dt);
     e.kx *= 0.85; e.ky *= 0.85; e.dx = Math.sign(dx) || e.dx;
     // Se separan entre ellos para no encimarse
     vecinos(e.x, e.y, e.m.tam * 2, o => {
       if (o === e) return;
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
-      if (s > 0 && s < min) { const f = (min - s) / s * 0.5; e.x += sx * f; e.y += sy * f; }
+      if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
     if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.id, 2), 0.5); } herirJugador(e.m.dano); }
-    if (d > 900 && !e.m.jefe) { e.x = P.x - dx * 0.9; e.y = P.y - dy * 0.9; }   // los rezagados vuelven del otro lado
+    if (d > 900 && !e.m.jefe) { const q = puntoAparicion(); if (q) { e.x = q.x; e.y = q.y; } }   // los rezagados vuelven cerca
   }
   G.enemigos = G.enemigos.filter(e => e.vida > 0);
 
@@ -311,8 +316,10 @@ function aparecerMonstruos(dt) {
   // Jefes a su hora
   const j = JEFES[G.jefesHechos];
   if (j && G.t >= j.t) {
+    const jefe = crearMonstruo(j.id);
+    if (!jefe) return;   // reintenta el siguiente cuadro
     G.jefesHechos++;
-    G.jefe = crearMonstruo(j.id);
+    G.jefe = jefe;
     G.aviso = { txt: (MONSTRUOS[j.id].mvp ? '¡Apareció el MVP ' : '¡Apareció ') + MONSTRUOS[j.id].nombre + '!', t: 3.5 };
   }
   if (G.enemigos.length >= 320) return;
@@ -321,10 +328,21 @@ function aparecerMonstruos(dt) {
   for (const o of OLEADAS) if (G.t >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
 }
+// Punto para aparecer: justo fuera de la vista, en suelo pisable y con camino hasta el jugador
+function puntoAparicion() {
+  const P = G.P, r0 = RENDER.radioVista() + 40;
+  for (let i = 0; i < 16; i++) {
+    const a = Math.random() * Math.PI * 2, r = i < 10 ? r0 : azar(200, r0);
+    const x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r;
+    if (MAPA.libre(x, y) && MAPA.distEn(x, y) > 0) return { x, y };
+  }
+  return null;
+}
 function crearMonstruo(id) {
-  const m = MONSTRUOS[id], P = G.P, a = Math.random() * Math.PI * 2, r = RENDER.radioVista() + 40;
+  const m = MONSTRUOS[id], q = puntoAparicion();
+  if (!q) return null;
   const extra = m.jefe ? 1 : 1 + G.t / 300;   // con el tiempo aguantan más
-  const e = { id, m, x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vida: m.vida * extra, vidaMax: m.vida * extra,
+  const e = { id, m, x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null };
   G.enemigos.push(e);
   return e;

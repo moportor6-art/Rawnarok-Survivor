@@ -17,9 +17,11 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Las 7 clases con cuerpo y cabeza reales: quieto, andar, atacar, lanzar magia, daño y muerte.
 - Música original (título y Campo de Prontera), 51 sonidos originales, volumen en Opciones.
 
-## 0.3 · Mapa real
-- Suelo del Campo de Prontera (`prt_fild08`) renderizado desde sus archivos .gnd/.rsw.
-- Árboles, rocas y agua como obstáculos (desde el .gat), sin perder fluidez en Android.
+## ✅ 0.3 · Mapa real
+- Campo de Prontera (`prt_fild08`) renderizado desde sus archivos .gnd/.rsw/.rsm originales: suelo con sus sombras horneadas, agua, muralla y puerta sur de Prontera, puente a Izlude.
+- 566 objetos (árboles, arbustos, rocas, murallas) con profundidad: puedes pasar por detrás de ellos.
+- Colisión real desde el .gat; los monstruos rodean árboles y acantilados para alcanzarte y solo aparecen donde hay camino.
+- Herramientas: `mapa_prep.py` → `render_mapa.cjs` → `hacer_mapa.py` (sirven para cualquier mapa de la 0.8).
 
 ## 0.4 · Habilidades con efectos reales
 - Efectos originales (`sprite/이팩트`, `texture/effect`): Fire Bolt, Cold Bolt, Fire Wall, Magnum Break, Bash, Heal, Holy Light, Arrow Shower, Envenom, Mammonite…
