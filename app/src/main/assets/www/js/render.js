@@ -1,0 +1,170 @@
+'use strict';
+// Dibujo en canvas. Personajes y monstruos son de relleno hasta conectar los sprites del data.grf.
+const RENDER = (() => {
+  const lienzo = document.getElementById('lienzo'), ctx = lienzo.getContext('2d');
+  const VISTA = 380;   // unidades del mundo visibles en vertical (igual en PC y en el teléfono)
+  let W = 0, H = 0, esc = 1, dpr = 1;
+  function ajustar() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
+    esc = H / VISTA;
+  }
+  window.addEventListener('resize', ajustar); ajustar();
+  const radioVista = () => Math.hypot(W, H) / 2 / esc;
+
+  // Pasto de campo de Prontera (de relleno): un mosaico generado una vez
+  const pasto = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6fa64a'; g.fillRect(0, 0, 256, 256);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 900; i++) { g.fillStyle = r() < 0.5 ? '#659c42' : '#7cb355'; g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = r() < 0.5 ? '#5a8e3a' : '#86bd5e'; g.beginPath(); g.ellipse(r() * 256, r() * 256, 6 + r() * 10, 3 + r() * 5, 0, 0, 7); g.fill(); }
+    for (let i = 0; i < 12; i++) { g.fillStyle = ['#fff7c2', '#ffd1e0', '#ffffff'][i % 3]; g.fillRect(r() * 256, r() * 256, 2, 2); }
+    return ctx.createPattern(c, 'repeat');
+  })();
+
+  function sombra(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
+  function ojos(x, y, sep, r, dx, color = '#222') {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x - sep + dx * 2, y, r, 0, 7); ctx.arc(x + sep + dx * 2, y, r, 0, 7); ctx.fill();
+  }
+
+  function monstruo(e) {
+    const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;
+    sombra(x, y + 2, t * 0.9);
+    const bote = Math.abs(Math.sin(e.anim * 6)) * t * 0.25;
+    if (m.alas) {
+      ctx.fillStyle = m.alas; const ab = Math.sin(e.anim * 14) * 0.4;
+      ctx.beginPath(); ctx.ellipse(x - t * 0.9, y - t - bote, t * 0.6, t * 0.3, -0.5 + ab, 0, 7); ctx.ellipse(x + t * 0.9, y - t - bote, t * 0.6, t * 0.3, 0.5 - ab, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = col;
+    switch (m.forma) {
+      case 'gota': {
+        const sq = Math.sin(e.anim * 6) * 0.12;
+        ctx.beginPath(); ctx.ellipse(x, y - t * 0.7 - bote * 0.6, t * (1 + sq), t * (0.85 - sq), 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(x - t * 0.4, y - t * 1.1 - bote * 0.6, t * 0.25, t * 0.15, -0.5, 0, 7); ctx.fill();
+        ojos(x, y - t * 0.75 - bote * 0.6, t * 0.3, t * 0.12, e.dx);
+        break;
+      }
+      case 'conejo': {
+        ctx.beginPath(); ctx.ellipse(x - t * 0.35, y - t * 1.7 - bote, t * 0.18, t * 0.6, -0.15, 0, 7); ctx.ellipse(x + t * 0.35, y - t * 1.7 - bote, t * 0.18, t * 0.6, 0.15, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(x, y - t * 0.7 - bote, t, t * 0.8, 0, 0, 7); ctx.fill();
+        ojos(x, y - t * 0.8 - bote, t * 0.3, t * 0.11, e.dx);
+        break;
+      }
+      case 'gusano': {
+        for (let i = 2; i >= 0; i--) { ctx.beginPath(); ctx.arc(x - e.dx * i * t * 0.6, y - t * 0.55 - Math.sin(e.anim * 5 + i) * 2, t * (0.6 - i * 0.08), 0, 7); ctx.fill(); }
+        ojos(x + e.dx * 2, y - t * 0.7, t * 0.18, t * 0.1, e.dx);
+        break;
+      }
+      case 'insecto': {
+        ctx.fillStyle = 'rgba(230,240,255,0.6)'; const ab = Math.sin(e.anim * 30) * 0.5;
+        ctx.beginPath(); ctx.ellipse(x - t * 0.5, y - t * 1.5, t * 0.5, t * 0.25, -0.6 + ab, 0, 7); ctx.ellipse(x + t * 0.5, y - t * 1.5, t * 0.5, t * 0.25, 0.6 - ab, 0, 7); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y - t, t * 0.9, t * 0.65, 0, 0, 7); ctx.fill();
+        ojos(x + e.dx * t * 0.4, y - t * 1.1, t * 0.2, t * 0.12, e.dx, '#ff3b3b');
+        break;
+      }
+      case 'bestia': {
+        ctx.beginPath(); ctx.ellipse(x, y - t * 0.7, t * 1.1, t * 0.65, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + e.dx * t * 0.95, y - t * 0.95, t * 0.5, 0, 7); ctx.fill();
+        ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(x + e.dx * t * 1.1, y - t * 1.05, t * 0.09, 0, 7); ctx.fill();
+        break;
+      }
+      case 'demonio': {
+        ctx.beginPath(); ctx.ellipse(x, y - t * 0.9, t * 0.75, t * 0.95, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#d8c9a8';
+        ctx.beginPath(); ctx.moveTo(x - t * 0.35, y - t * 1.7); ctx.lineTo(x - t * 0.8, y - t * 2.4); ctx.lineTo(x - t * 0.15, y - t * 1.85);
+        ctx.moveTo(x + t * 0.35, y - t * 1.7); ctx.lineTo(x + t * 0.8, y - t * 2.4); ctx.lineTo(x + t * 0.15, y - t * 1.85); ctx.fill();
+        ojos(x, y - t * 1.4, t * 0.22, t * 0.1, e.dx, '#ff2a2a');
+        ctx.strokeStyle = '#9a8f80'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + e.dx * t * 0.9, y - t * 2); ctx.lineTo(x + e.dx * t * 1.1, y); ctx.stroke();
+        break;
+      }
+    }
+    if (e.veneno) { ctx.fillStyle = 'rgba(120,220,80,0.5)'; ctx.beginPath(); ctx.arc(x, y - t * 1.6, 3, 0, 7); ctx.fill(); }
+    if (m.jefe || e.vida < e.vidaMax) {   // barrita de vida estilo RO
+      const w = Math.max(24, t * 1.6);
+      ctx.fillStyle = '#1b1b2e'; ctx.fillRect(x - w / 2 - 1, y + 4, w + 2, 5);
+      ctx.fillStyle = m.jefe ? '#ff4a4a' : '#4af06a'; ctx.fillRect(x - w / 2, y + 5, w * Math.max(0, e.vida / e.vidaMax), 3);
+    }
+  }
+
+  function jugador(P) {
+    const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
+    if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
+    sombra(x, y + 2, 11);
+    ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 5, y - 7 + paso, 4, 8); ctx.fillRect(x + 1, y - 7 - paso, 4, 8);   // piernas
+    ctx.fillStyle = P.golpe > 0 ? '#fff' : cl.color; ctx.beginPath(); ctx.roundRect(x - 8, y - 22, 16, 17, 4); ctx.fill();   // cuerpo
+    ctx.fillStyle = '#f5d3ae'; ctx.beginPath(); ctx.arc(x, y - 30, 10, 0, 7); ctx.fill();                                  // cabeza
+    ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(x - P.dx * 2, y - 33, 10, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();  // pelo
+    ojos(x, y - 29, 3.5, 1.6, P.dx);
+    ctx.globalAlpha = 1;
+  }
+
+  function botin(b) {
+    if (b.tipo === 'exp') {   // Jellopy
+      const r = b.grande ? 7 : 4;
+      ctx.fillStyle = b.grande ? '#7fe3ff' : '#cfefff'; ctx.strokeStyle = '#3d8fb3'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y - r * 1.4); ctx.lineTo(b.x + r, b.y); ctx.lineTo(b.x, b.y + r * 0.6); ctx.lineTo(b.x - r, b.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (b.tipo === 'pocion') {   // Poción roja
+      ctx.fillStyle = '#e8343a'; ctx.beginPath(); ctx.arc(b.x, b.y - 4, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#c9a56a'; ctx.fillRect(b.x - 2, b.y - 12, 4, 4);
+    } else {   // Caja azul antigua
+      ctx.fillStyle = '#3a6fd8'; ctx.fillRect(b.x - 9, b.y - 14, 18, 14);
+      ctx.fillStyle = '#ffd34a'; ctx.fillRect(b.x - 9, b.y - 9, 18, 3); ctx.fillRect(b.x - 2, b.y - 14, 4, 14);
+    }
+  }
+
+  function efecto(f) {
+    const k = f.t / f.d;
+    ctx.globalAlpha = Math.min(1, k * 1.5);
+    ctx.strokeStyle = f.color || '#fff'; ctx.fillStyle = f.color || '#fff';
+    if (f.tipo === 'anillo') { ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y - 8, f.r * (1.1 - k * 0.5), 0, 7); ctx.stroke(); ctx.globalAlpha *= 0.25; ctx.fill(); }
+    else if (f.tipo === 'arco') { ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(f.x, f.y - 12, f.r * (1 - k * 0.3), f.ang - f.abre / 2, f.ang + f.abre / 2); ctx.stroke(); }
+    else if (f.tipo === 'tajo') { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.x - 10, f.y - 22 + k * 6); ctx.lineTo(f.x + 10, f.y - 6 - k * 6); ctx.stroke(); }
+    else if (f.tipo === 'lluvia') {
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 10; i++) { const a = i * 2.4, rr = f.r * ((i * 37) % 10) / 10; const px = f.x + Math.cos(a) * rr, py = f.y + Math.sin(a) * rr * 0.5; ctx.beginPath(); ctx.moveTo(px, py - 20 - k * 30); ctx.lineTo(px, py - k * 30); ctx.stroke(); }
+      ctx.globalAlpha *= 0.2; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.5, 0, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function dibujar() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!G) { ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H); return; }
+    const P = G.P, cx = P.x - W / 2 / esc, cy = P.y - H / 2 / esc;
+    ctx.setTransform(dpr * esc, 0, 0, dpr * esc, -cx * esc * dpr, -cy * esc * dpr);
+    ctx.fillStyle = pasto; ctx.fillRect(cx, cy, W / esc + 1, H / esc + 1);
+
+    for (const z of G.zonas) {   // muros de fuego
+      ctx.strokeStyle = z.color; ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.35; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(z.x1, z.y1); ctx.lineTo(z.x2, z.y2); ctx.stroke();
+      ctx.globalAlpha = 0.9; ctx.lineWidth = 8 + Math.sin(G.t * 30) * 3; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    }
+    for (const b of G.botin) botin(b);
+
+    // Monstruos y jugador ordenados por altura (los de abajo tapan a los de arriba)
+    const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
+    vis.push(P); vis.sort((a, b) => a.y - b.y);
+    for (const e of vis) e === P ? jugador(P) : monstruo(e);
+
+    for (const p of G.proyectiles) {
+      ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.r * 1.6, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    }
+    for (const f of G.fx) efecto(f);
+
+    // Números de daño estilo RO
+    ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+    for (const x of G.textos) {
+      ctx.globalAlpha = Math.min(1, x.t * 2);
+      ctx.font = `bold ${x.crit ? 15 : 11}px sans-serif`;
+      ctx.fillStyle = x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
+      ctx.strokeText(x.v, x.x, x.y); ctx.fillText(x.v, x.x, x.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+  return { dibujar, radioVista };
+})();

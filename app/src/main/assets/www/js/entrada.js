@@ -1,0 +1,64 @@
+'use strict';
+// Controles: joystick táctil (aparece donde pones el dedo), teclado (WASD/flechas), ratón (arrastrar) y mando.
+const ENTRADA = (() => {
+  const teclas = {};
+  const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
+  const base = document.getElementById('joy'), pomo = document.getElementById('joy-pomo');
+  const R = 52;
+  const enJuego = () => G && !G.pausa && !G.fin && !G.modal;
+  window.addEventListener('keydown', e => { teclas[e.code] = true; if ((e.code === 'Escape' || e.code === 'KeyP') && G && !G.fin) UI.pausa(); });
+  window.addEventListener('keyup', e => { teclas[e.code] = false; });
+  function poner(x, y) {
+    joy.ox = x; joy.oy = y; joy.dx = joy.dy = 0;
+    base.style.display = 'block'; base.style.left = (x - R) + 'px'; base.style.top = (y - R) + 'px';
+    pomo.style.transform = 'translate(0px,0px)';
+  }
+  function mover(x, y) {
+    let dx = x - joy.ox, dy = y - joy.oy;
+    const l = Math.hypot(dx, dy);
+    if (l > R) {   // el joystick sigue al dedo si se pasa del borde
+      joy.ox += dx - dx / l * R; joy.oy += dy - dy / l * R;
+      base.style.left = (joy.ox - R) + 'px'; base.style.top = (joy.oy - R) + 'px';
+      dx = dx / l * R; dy = dy / l * R;
+    }
+    joy.dx = dx / R; joy.dy = dy / R;
+    pomo.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+  function soltar() { joy.id = null; joy.dx = joy.dy = 0; base.style.display = 'none'; }
+  const capa = document.getElementById('juego');
+  capa.addEventListener('touchstart', e => {
+    if (enJuego() && joy.id === null) { const t = e.changedTouches[0]; joy.id = t.identifier; poner(t.clientX, t.clientY); }
+    e.preventDefault();
+  }, { passive: false });
+  capa.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) mover(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
+  const fin = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) soltar(); };
+  capa.addEventListener('touchend', fin); capa.addEventListener('touchcancel', fin);
+  let raton = false;
+  capa.addEventListener('mousedown', e => { if (!enJuego()) return; raton = true; poner(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if (raton) mover(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { if (raton) { raton = false; soltar(); } });
+
+  let pausaMando = false;
+  function dir() {
+    let x = 0, y = 0;
+    if (teclas.KeyA || teclas.ArrowLeft) x -= 1;
+    if (teclas.KeyD || teclas.ArrowRight) x += 1;
+    if (teclas.KeyW || teclas.ArrowUp) y -= 1;
+    if (teclas.KeyS || teclas.ArrowDown) y += 1;
+    if (x || y) { const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    if (joy.dx || joy.dy) { const l = Math.hypot(joy.dx, joy.dy); return l < 0.15 ? { x: 0, y: 0 } : { x: joy.dx / Math.max(1, l), y: joy.dy / Math.max(1, l) }; }
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const g of pads) {
+      if (!g) continue;
+      const b = g.buttons, start = !!(b[9] && b[9].pressed);
+      if (start && !pausaMando) UI.pausa();
+      pausaMando = start;
+      const ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+      if (Math.hypot(ax, ay) > 0.2) return { x: ax, y: ay };
+      if (b[12] && b[12].pressed) y -= 1; if (b[13] && b[13].pressed) y += 1; if (b[14] && b[14].pressed) x -= 1; if (b[15] && b[15].pressed) x += 1;
+      if (x || y) { const l = Math.hypot(x, y); return { x: x / l, y: y / l }; }
+    }
+    return { x: 0, y: 0 };
+  }
+  return { dir, soltar };
+})();

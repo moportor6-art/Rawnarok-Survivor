@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ragnarok Survivor</title>
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="juego"></div>
+<div id="joy"><div id="joy-pomo"></div></div>
+
+<div id="hud">
+  <div id="h-exp-barra"><div id="h-exp"></div></div>
+  <div id="h-izq">
+    <div id="h-nivel"></div>
+    <div class="barra"><div id="h-vida"></div><span id="h-vida-txt"></span></div>
+  </div>
+  <div id="h-tiempo">00:00</div>
+  <div id="h-der"><span>☠ <b id="h-muertes">0</b></span><button id="h-pausa" aria-label="Pausa">II</button></div>
+  <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="barra"><div id="h-jefe-vida"></div></div></div>
+  <div id="h-aviso"></div>
+</div>
+
+<div id="menu" class="ventana">
+  <h1>Ragnarok <span>Survivor</span></h1>
+  <button id="m-jugar">Jugar · Campo de Prontera</button>
+  <button id="m-opciones">Opciones</button>
+  <button id="m-salir">Salir</button>
+  <p id="record"></p>
+</div>
+
+<div id="opciones" class="ventana">
+  <h2>Opciones</h2>
+  <p id="op-version"></p>
+  <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
+  <button id="op-volver">Volver</button>
+</div>
+
+<div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div id="subir-ops" class="tarjetas"></div></div>
+<div id="clase" class="ventana"><h2>Cambio de clase</h2><p>Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div></div>
+
+<div id="pausa" class="ventana">
+  <h2>Pausa</h2><p id="pausa-info"></p><ul id="pausa-lista"></ul>
+  <button id="p-seguir">Seguir</button><button id="p-salir">Abandonar</button>
+</div>
+
+<div id="fin" class="ventana"><h2 id="fin-titulo"></h2><p id="fin-info"></p><button id="f-otra">Otra vez</button><button id="f-menu">Menú</button></div>
+
+<div id="salir" class="ventana"><h2>¿Salir de Ragnarok Survivor?</h2><p id="salir-web"></p><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div>
+
+<script src="js/datos.js"></script>
+<script src="js/juego.js"></script>
+<script src="js/render.js"></script>
+<script src="js/entrada.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/principal.js"></script>
+</body>
+</html>

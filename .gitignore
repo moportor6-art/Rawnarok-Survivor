@@ -1,0 +1,11 @@
+.gradle/
+build/
+app/build/
+local.properties
+node_modules
+tools/web/node_modules
+capturas/
+*.part
+__pycache__/
+app/src/main/assets/contenido-base.json
+tools/render/viewer.min.js

@@ -1,0 +1,40 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10131d; font-family: system-ui, sans-serif; color: #fff; touch-action: none; }
+#lienzo { position: fixed; inset: 0; width: 100%; height: 100%; }
+#juego { position: fixed; inset: 0; }
+
+/* Joystick */
+#joy { position: fixed; display: none; width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.35); pointer-events: none; z-index: 5; }
+#joy-pomo { position: absolute; left: 30px; top: 30px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.55); }
+
+/* HUD (estilo ventanas de RO: azul claro con borde) */
+#hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 4; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#h-exp-barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(0,0,0,0.5); }
+#h-exp { height: 100%; width: 0; background: linear-gradient(#9fe3ff, #3fa6e0); }
+#h-izq { position: absolute; left: calc(10px + env(safe-area-inset-left)); top: 12px; width: 190px; background: rgba(240,246,255,0.88); color: #1d2c4a; border: 1px solid #7d94c2; border-radius: 6px; padding: 5px 7px; font-size: 13px; font-weight: 600; }
+.barra { position: relative; height: 12px; background: #2a2f45; border-radius: 3px; overflow: hidden; margin-top: 3px; }
+#h-vida { height: 100%; width: 100%; background: linear-gradient(#5dea74, #2fa84a); }
+#h-vida-txt { position: absolute; inset: 0; font-size: 10px; line-height: 12px; text-align: center; color: #fff; text-shadow: 0 0 2px #000; }
+#h-tiempo { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-size: 22px; font-weight: 800; text-shadow: 0 2px 3px #000; }
+#h-der { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: 12px; display: flex; gap: 10px; align-items: center; font-weight: 700; text-shadow: 0 1px 2px #000; }
+#h-pausa { pointer-events: auto; width: 44px; height: 44px; min-width: 0; padding: 0; margin: 0; font-size: 16px; }
+#h-jefe { display: none; position: absolute; left: 50%; top: 44px; transform: translateX(-50%); width: min(420px, 60vw); text-align: center; font-weight: 800; color: #ffd0d0; text-shadow: 0 1px 2px #000; }
+#h-jefe-vida { height: 100%; width: 100%; background: linear-gradient(#ff6a6a, #c42020); }
+#h-aviso { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 24px; font-weight: 900; color: #ffe14a; text-shadow: 0 2px 4px #000; }
+
+/* Ventanas */
+.ventana { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; background: rgba(10,14,28,0.78); text-align: center; overflow-y: auto; }
+#menu { background: radial-gradient(circle at 50% 35%, #2b4a7a, #0c1222); }
+h1 { margin: 0 0 10px; font-size: 42px; letter-spacing: 1px; color: #ffe9a8; text-shadow: 0 3px 0 #7a4a12, 0 6px 12px #000; }
+h1 span { color: #fff; }
+h2 { margin: 0; font-size: 26px; color: #ffe9a8; }
+p { margin: 0; opacity: 0.9; }
+button { font: inherit; font-weight: 700; color: #1d2c4a; background: linear-gradient(#f4f8ff, #c9d7f0); border: 1px solid #7d94c2; border-radius: 8px; padding: 10px 22px; min-width: 220px; min-height: 44px; cursor: pointer; }
+button:active { filter: brightness(0.9); }
+.tarjetas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; }
+.tarjeta { display: flex; flex-direction: column; gap: 4px; width: 210px; min-width: 0; text-align: left; border: 2px solid #7d94c2; }
+.tarjeta b { font-size: 16px; }
+.tarjeta small { color: #3f62a8; }
+.tarjeta span { font-weight: 500; font-size: 13px; }
+#pausa-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; max-width: 700px; font-size: 14px; }
+#op-upd { display: flex; flex-direction: column; gap: 10px; }
