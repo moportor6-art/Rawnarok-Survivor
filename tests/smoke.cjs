@@ -33,12 +33,13 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   // Simula la partida a toda velocidad eligiendo siempre la primera opción en cada ventana
   const simular = segs => page.evaluate(segs => {
+    const cerrar = () => { if (G.modal === 'clase') document.querySelector('#clase-ops button').click(); else if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); };
     for (let i = 0; i < segs * 30 && !G.fin; i++) {
-      if (G.modal === 'clase') document.querySelector('#clase-ops button').click();
-      else if (G.modal === 'subir') document.querySelector('#subir-ops button').click();
+      cerrar();
       G.P.vida = G.D.vidaMax;   // inmortal para llegar al final
       actualizar(1 / 30);
     }
+    cerrar();   // no dejar una ventana de mejora abierta al terminar
     return { t: G.t, nivel: G.P.nivel, clase: G.P.clase, enemigos: G.enemigos.length, habs: Object.keys(G.P.habs).length };
   }, segs);
   await paso('subir de nivel y cambiar de clase', async () => {
