@@ -3,28 +3,53 @@
 Todo el arte, la música y los sonidos salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026): nada hecho por código ni con IA.
 Herramientas en `tools/`: `grf.py` (lee el .grf, incluido el formato "Event Horizon" de iRO), `spr.py` + `hacer_sprites.py` (convierte .spr/.act a hojas PNG con sus animaciones y sonidos) y `vista.py` (vista previa).
 
-## Fase 1 · Arte y sonido reales
-1. ✅ Lector del `data.grf` y convertidor de sprites .spr/.act (con capas, espejos, escalas, anclajes y sonidos por cuadro).
-2. ✅ Monstruos reales con sus 8 direcciones y animaciones de andar, atacar, recibir daño y morir.
-3. ✅ Las 7 clases con su cuerpo y cabeza reales (Novato, Espadachín, Mago, Arquero, Acólito, Ladrón, Mercader): quieto, andar, atacar, lanzar magia, daño y muerte.
-4. ✅ Música original: título (01) y Campo de Prontera (12). Volumen de música y efectos en Opciones.
-5. ✅ Sonidos originales de monstruos (ataque, daño, muerte) y de armas al golpear.
-6. Mapa real: suelo del Campo de Prontera (`prt_fild08`) renderizado desde sus archivos .gnd/.rsw, con árboles y rocas como obstáculos.
-7. Efectos reales de habilidades (`sprite/이팩트` y `texture/effect`): Fire Bolt, Cold Bolt, Fire Wall, Magnum Break, Heal, Arrow Shower… con sus sonidos de `wav/effect`.
-8. Íconos y ventanas estilo RO: íconos de habilidades, cartas (con su ilustración), Jellopy, Poción Roja, Caja Azul Antigua; HUD con la interfaz original.
+Cada versión sube el número en `app/build.gradle` (`def version`) al terminarse. La 1.0 es la versión final estable.
 
-## Fase 2 · Contenido
-9. Crear personaje: sexo, peinado y color de pelo/ropa (paletas originales).
-10. Segundas clases a nivel 40: Caballero, Mago → Wizard, Cazador (con halcón), Sacerdote, Asesino, Herrero; con sus habilidades icónicas (Bowling Bash, Storm Gust, Blitz Beat, Magnus Exorcismus, Sonic Blow, Cart Termination…).
-11. Más mapas como niveles de dificultad, con su música: Payon (bosque), Geffen, desierto de Morroc, Alcantarillas de Prontera, Glast Heim.
-12. Un MVP propio por mapa con ataques especiales y anuncio "MVP": Golden Thief Bug, Moonlight Flower, Osiris, Eddga, Mistress, Dark Lord, Baphomet.
-13. Cartas que sueltan los monstruos (raras) en vez de solo aparecer al subir de nivel; combinaciones de cartas.
-14. Armas y equipo visibles sobre el personaje (sprites de armas y accesorios del .grf).
-15. Mascotas que acompañan y dan bonos (Poring, Lunatic, Baby Desert Wolf…).
-16. Zeny y tienda entre partidas (Kafra): mejoras permanentes y refinamiento +1 a +10 con riesgo de romper.
-17. Renacer (Trans): reiniciar con bonos y desbloquear clases trascendentes.
+## ✅ 0.1 · Motor base
+- Juego web dentro de la APK, con actualizador desde GitHub y prueba automática en cada compilación.
+- Novato con cambio de clase a nivel 10 (Espadachín, Mago, Arquero, Acólito, Ladrón, Mercader), 3 habilidades por clase.
+- Atributos de RO, cartas como mejoras, oleadas del Campo de Prontera, jefes Angeling, Deviling y MVP Baphomet; victoria a los 15 min.
+- Controles táctiles, teclado y mando.
 
-## Fase 3 · Pulido
-18. Balance por mapa y por clase, récords y logros.
-19. Más opciones: vibración, límite de FPS, joystick fijo, tamaño del HUD.
-20. Rendimiento y tamaño en Android: WebGL si hace falta, cargar por mapa solo lo que se usa, paquetes para el actualizador.
+## ✅ 0.2 · Arte y sonido reales
+- Lector del `data.grf` y convertidor de sprites .spr/.act (capas, espejos, escalas, anclajes, sonidos por cuadro).
+- 13 monstruos reales en 8 direcciones: andar, atacar, daño y muerte.
+- Las 7 clases con cuerpo y cabeza reales: quieto, andar, atacar, lanzar magia, daño y muerte.
+- Música original (título y Campo de Prontera), 51 sonidos originales, volumen en Opciones.
+
+## 0.3 · Mapa real
+- Suelo del Campo de Prontera (`prt_fild08`) renderizado desde sus archivos .gnd/.rsw.
+- Árboles, rocas y agua como obstáculos (desde el .gat), sin perder fluidez en Android.
+
+## 0.4 · Habilidades con efectos reales
+- Efectos originales (`sprite/이팩트`, `texture/effect`): Fire Bolt, Cold Bolt, Fire Wall, Magnum Break, Bash, Heal, Holy Light, Arrow Shower, Envenom, Mammonite…
+- Sonidos de cada habilidad (`wav/effect`) y nombres flotantes de habilidad como en RO.
+
+## 0.5 · Interfaz estilo RO
+- Íconos reales de habilidades e ítems (Jellopy, Poción Roja, Caja Azul Antigua).
+- Cartas con su ilustración original al elegir mejora.
+- HUD y ventanas con la interfaz original (barras de vida/exp, ventana de habilidades).
+
+## 0.6 · Tu personaje
+- Crear personaje: sexo, peinado y colores de pelo y ropa (paletas originales).
+- Armas y accesorios visibles sobre el personaje según la clase.
+
+## 0.7 · Segundas clases
+- Cambio a 2ª clase a nivel 40: Caballero, Wizard, Cazador (con halcón), Sacerdote, Asesino, Herrero.
+- Sus habilidades icónicas: Bowling Bash, Storm Gust, Blitz Beat, Magnus Exorcismus, Sonic Blow, Cart Termination…
+
+## 0.8 · Mundo de Rune-Midgard
+- Elegir mapa (cada uno es un nivel de dificultad) con su música y monstruos: Prontera, Payon, Geffen, desierto de Morroc, Alcantarillas de Prontera, Glast Heim.
+- Un MVP propio por mapa con ataques especiales y anuncio MVP: Golden Thief Bug, Moonlight Flower, Osiris, Eddga, Mistress, Dark Lord, Baphomet.
+
+## 0.9 · Progresión entre partidas
+- Los monstruos sueltan su carta (raro); combos de cartas.
+- Zeny y tienda Kafra con mejoras permanentes; refinamiento +1 a +10 con riesgo de romper.
+- Mascotas que acompañan y dan bonos.
+- Renacer (Trans): reiniciar con bonos y clases trascendentes.
+
+## 1.0 · Versión estable
+- Balance completo por mapa y por clase, récords y logros.
+- Opciones completas: vibración, límite de FPS, joystick fijo, tamaño del HUD.
+- Rendimiento y tamaño en Android: WebGL si hace falta, cargar solo lo del mapa en curso, paquetes para el actualizador.
+- Pruebas a fondo en teléfono y PC, sin errores conocidos.
