@@ -13,6 +13,34 @@ const RENDER = (() => {
   window.addEventListener('resize', ajustar); ajustar();
   const radioVista = () => Math.hypot(W, H) / 2 / esc;
 
+  // ---- Sprites reales (hojas generadas por tools/hacer_sprites.py) ----
+  const E = 0.6;   // 1 pixel de Ragnarok = 0.6 unidades del mundo
+  const SPR = window.SPRITES || {}, HOJAS = {};
+  for (const id in SPR) { HOJAS[id] = new Image(); HOJAS[id].src = 'assets/sprites/' + id + '.png'; }
+  const listo = id => SPR[id] && HOJAS[id].complete && HOJAS[id].naturalWidth > 0;
+  // Dirección de Ragnarok: 0 abajo, 1 abajo-izq, 2 izq, 3 arriba-izq, 4 arriba, 5 arriba-der, 6 der, 7 abajo-der
+  const dirDe = (dx, dy) => (((Math.round((Math.atan2(dy, dx) * 180 / Math.PI - 90) / 45)) % 8) + 8) % 8;
+  // Dibuja un cuadro; devuelve false si la hoja no está (entonces se usa el dibujo de relleno)
+  function sprite(id, acc, dir, t, x, y, unaVez = false, brillo = false) {
+    if (!listo(id)) return false;
+    const S = SPR[id], A = S.acciones[acc] || S.acciones[0], fr = A[dir] || A[0];
+    if (!fr || !fr.length) return true;
+    const ms = Math.max(acc === 1 ? 70 : 50, S.ms[acc] || 100);
+    let i = Math.floor(t * 1000 / ms);
+    i = unaVez ? Math.min(fr.length - 1, i) : i % fr.length;
+    if (fr[i] < 0) return true;
+    const [fx, fy, w, h, ox, oy] = S.cuadros[fr[i]];
+    ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * E, y - oy * E, w * E, h * E);
+    if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * E, y - oy * E, w * E, h * E); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    return true;
+  }
+  // Duración de una acción (para las animaciones de muerte)
+  function duracion(id, acc) {
+    if (!SPR[id]) return 0;
+    const S = SPR[id], fr = (S.acciones[acc] || [])[0] || [];
+    return fr.length * Math.max(50, S.ms[acc] || 100) / 1000;
+  }
+
   // Pasto de campo de Prontera (de relleno): un mosaico generado una vez
   const pasto = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -34,6 +62,9 @@ const RENDER = (() => {
   function monstruo(e) {
     const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;
     sombra(x, y + 2, t * 0.9);
+    // Acciones de monstruo en RO: 0 quieto, 1 andar, 2 atacar, 3 recibir daño, 4 morir
+    const acc = e.golpe > 0 ? 3 : e.ataca > 0 ? 2 : 1;
+    if (sprite(e.id, acc, dirDe(G.P.x - e.x, G.P.y - e.y), acc === 1 ? e.anim : acc === 2 ? 0.6 - e.ataca : 0.12 - e.golpe, x, y, acc !== 1, e.golpe > 0)) { extras(e); return; }
     const bote = Math.abs(Math.sin(e.anim * 6)) * t * 0.25;
     if (m.alas) {
       ctx.fillStyle = m.alas; const ab = Math.sin(e.anim * 14) * 0.4;
@@ -82,6 +113,10 @@ const RENDER = (() => {
         break;
       }
     }
+    extras(e);
+  }
+  function extras(e) {
+    const m = e.m, t = m.tam, x = e.x, y = e.y;
     if (e.veneno) { ctx.fillStyle = 'rgba(120,220,80,0.5)'; ctx.beginPath(); ctx.arc(x, y - t * 1.6, 3, 0, 7); ctx.fill(); }
     if (m.jefe || e.vida < e.vidaMax) {   // barrita de vida estilo RO
       const w = Math.max(24, t * 1.6);
@@ -94,6 +129,13 @@ const RENDER = (() => {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
     if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
     sombra(x, y + 2, 11);
+    // Acciones de personaje en RO: 0 quieto, 1 andar, 5 atacar, 6 recibir daño, 8 muerto, 12 lanzar habilidad
+    let acc = 0, t = G.t, dir = dirDe(P.dx, P.dy), unaVez = false;
+    if (G.fin === 'derrota') { acc = 8; t = 1; }
+    else if (P.herido > 0) { acc = 6; t = 0.25 - P.herido; unaVez = true; }
+    else if (P.ataca > 0) { acc = P.atkAcc; t = 0.35 - P.ataca; unaVez = true; dir = dirDe(P.fx, P.fy); }
+    else if (P.anda > 0) { acc = 1; t = P.anda; }
+    if (sprite(P.clase, acc, dir, t, x, y, unaVez)) { ctx.globalAlpha = 1; return; }
     ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 5, y - 7 + paso, 4, 8); ctx.fillRect(x + 1, y - 7 - paso, 4, 8);   // piernas
     ctx.fillStyle = P.golpe > 0 ? '#fff' : cl.color; ctx.beginPath(); ctx.roundRect(x - 8, y - 22, 16, 17, 4); ctx.fill();   // cuerpo
     ctx.fillStyle = '#f5d3ae'; ctx.beginPath(); ctx.arc(x, y - 30, 10, 0, 7); ctx.fill();                                  // cabeza
@@ -147,6 +189,7 @@ const RENDER = (() => {
 
     // Monstruos y jugador ordenados por altura (los de abajo tapan a los de arriba)
     const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
+    for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true);   // animación de muerte
     vis.push(P); vis.sort((a, b) => a.y - b.y);
     for (const e of vis) e === P ? jugador(P) : monstruo(e);
 
@@ -166,5 +209,5 @@ const RENDER = (() => {
     }
     ctx.globalAlpha = 1;
   }
-  return { dibujar, radioVista };
+  return { dibujar, radioVista, duracion, dirDe };
 })();

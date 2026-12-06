@@ -8,9 +8,10 @@ const elegir = arr => arr[(Math.random() * arr.length) | 0];
 function nuevaPartida() {
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
-    P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 1, dy: 0, inv: 0, anda: 0, golpe: 0,
+    P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
+         herido: 0, ataca: 0, atkAcc: 5, fx: 0, fy: 1,
          attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {} },
-    enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [],
+    enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [],
     aparecer: 0, jefesHechos: 0, jefe: null, aviso: null, D: null,
   };
   recalcular();
@@ -85,6 +86,7 @@ function golpear(e, base, fis, ef = {}) {
   if (fis && Math.random() < D.doble) d *= 2;
   d = Math.max(1, Math.round(d));
   e.vida -= d; e.golpe = 0.12;
+  AUDIO.sfx(AUDIO.sonidoDe(e.id, 3), 0.5);
   if (ef.lento) e.lento = 1.5;
   if (ef.veneno) e.veneno = { t: 3, dps: ef.veneno * (fis ? D.fis : D.mag) };
   if (ef.empuje && !e.m.jefe) {
@@ -96,6 +98,10 @@ function golpear(e, base, fis, ef = {}) {
 }
 function morir(e) {
   G.muertes++;
+  AUDIO.sfx(AUDIO.sonidoDe(e.id, 4), 0.7);
+  const dur = RENDER.duracion(e.id, 4);   // el monstruo hace su animación de muerte
+  if (G.cadaveres.length > 80) G.cadaveres.shift();
+  if (dur) G.cadaveres.push({ id: e.id, x: e.x, y: e.y, dir: RENDER.dirDe(G.P.x - e.x, G.P.y - e.y), t: 0, dur: dur + 0.25 });
   const D = G.D;
   if (e.m.jefe) {
     G.botin.push({ x: e.x, y: e.y, tipo: 'caja' });
@@ -109,7 +115,7 @@ function herirJugador(d) {
   const P = G.P;
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
-  P.vida -= d; P.inv = 0.45; P.golpe = 0.15;
+  P.vida -= d; P.inv = 0.45; P.golpe = 0.15; P.herido = 0.25;
   G.textos.push({ x: P.x, y: P.y - 26, v: d, t: 0.8, propio: true });
   if (P.vida <= 0) { P.vida = 0; terminar(false); }
 }
@@ -197,14 +203,22 @@ function actualizar(dt) {
   const dir = ENTRADA.dir();
   P.x += dir.x * D.vel * dt; P.y += dir.y * D.vel * dt;
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
-  P.inv -= dt; P.golpe -= dt;
+  P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   P.vida = Math.min(D.vidaMax, P.vida + D.regen * dt);
 
   // Habilidades (todas automáticas)
   for (const id in P.habs) {
     const h = HABILIDADES[id]; if (h.tipo === 'pasiva') continue;
     P.cds[id] = (P.cds[id] || 0) - dt;
-    if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) P.cds[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
+    if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
+      P.cds[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
+      if (h.tipo !== 'curar') {   // animación de ataque o de lanzar magia mirando al objetivo
+        P.ataca = 0.35; P.atkAcc = h.fis ? 5 : 12;
+        const [o] = masCercanos(P.x, P.y, 1, 500);
+        if (o) { P.fx = o.x - P.x; P.fy = o.y - P.y; }
+        if (h.fis) AUDIO.sfx(AUDIO.sonidoDe(P.clase, 5), 0.6);
+      }
+    }
   }
 
   aparecerMonstruos(dt);
@@ -214,7 +228,7 @@ function actualizar(dt) {
   for (const e of G.enemigos) {
     if (e.vida <= 0) continue;
     if (e.veneno) { e.veneno.t -= dt; e.vida -= e.veneno.dps * dt; if (e.vida <= 0) { morir(e); continue; } if (e.veneno.t <= 0) e.veneno = null; }
-    e.golpe -= dt; e.lento -= dt; e.anim += dt;
+    e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
     const v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
     e.x += dx / d * v * dt + e.kx * dt; e.y += dy / d * v * dt + e.ky * dt;
@@ -225,7 +239,7 @@ function actualizar(dt) {
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; e.x += sx * f; e.y += sy * f; }
     });
-    if (d < e.m.tam + 12) herirJugador(e.m.dano);
+    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.id, 2), 0.5); } herirJugador(e.m.dano); }
     if (d > 900 && !e.m.jefe) { e.x = P.x - dx * 0.9; e.y = P.y - dy * 0.9; }   // los rezagados vuelven del otro lado
   }
   G.enemigos = G.enemigos.filter(e => e.vida > 0);
@@ -259,6 +273,8 @@ function actualizar(dt) {
   G.botin = G.botin.filter(b => !b.hecho);
   if (G.botin.length > 500) juntarExp();
 
+  for (const c of G.cadaveres) c.t += dt;
+  G.cadaveres = G.cadaveres.filter(c => c.t < c.dur);
   for (const f of G.fx) f.t -= dt;
   G.fx = G.fx.filter(f => f.t > 0);
   for (const x of G.textos) { x.t -= dt; x.y -= 30 * dt; }
@@ -309,7 +325,7 @@ function crearMonstruo(id) {
   const m = MONSTRUOS[id], P = G.P, a = Math.random() * Math.PI * 2, r = RENDER.radioVista() + 40;
   const extra = m.jefe ? 1 : 1 + G.t / 300;   // con el tiempo aguantan más
   const e = { id, m, x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vida: m.vida * extra, vidaMax: m.vida * extra,
-              golpe: 0, lento: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null };
+              golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null };
   G.enemigos.push(e);
   return e;
 }

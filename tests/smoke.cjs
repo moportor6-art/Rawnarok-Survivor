@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const WWW = path.resolve(process.argv[2] || 'app/src/main/assets/www'), OUT = process.argv[3] || 'capturas';
 const HOST = 'https://ragnarok.offline/';
-const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', ogg: 'audio/ogg', mp3: 'audio/mpeg' };
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: 'image/png', json: 'application/json', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' };
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });

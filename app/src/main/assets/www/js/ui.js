@@ -9,11 +9,11 @@ const UI = (() => {
   function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && id !== 'menu' && id !== 'opciones' ? 'block' : 'none'; }
 
   function menu() {
-    G = null; ver('menu');
+    G = null; ver('menu'); AUDIO.tema('01');
     let r = {}; try { r = JSON.parse(localStorage.getItem('ro-record') || '{}'); } catch (e) { /* nada */ }
     $('record').textContent = r.t ? `Mejor partida: ${mmss(r.t)} · Nv. ${r.nivel} ${CLASES[r.clase] ? CLASES[r.clase].nombre : ''} · ${r.muertes} monstruos` : '';
   }
-  function empezar() { nuevaPartida(); ver(null); }
+  function empezar() { nuevaPartida(); ver(null); AUDIO.tema('12'); }   // 12: música del campo de Prontera (prt_fild08)
 
   function tarjeta(titulo, sub, desc, alElegir) {
     const b = document.createElement('button'); b.className = 'tarjeta';
@@ -68,6 +68,7 @@ const UI = (() => {
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
+    $('op-musica').value = AUDIO.vol.musica; $('op-efectos').value = AUDIO.vol.efectos;
     $('op-upd').style.display = NATIVO && info.enabled !== false ? '' : 'none';
     ver('opciones');
   }
@@ -98,6 +99,8 @@ const UI = (() => {
   $('op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
   $('op-reset').onclick = () => NATIVO && NATIVO.updReset();
   $('op-volver').onclick = menu;
+  $('op-musica').oninput = e => AUDIO.volumen('musica', +e.target.value);
+  $('op-efectos').oninput = e => AUDIO.volumen('efectos', +e.target.value);
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;

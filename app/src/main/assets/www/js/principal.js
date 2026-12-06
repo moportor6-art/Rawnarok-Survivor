@@ -19,7 +19,7 @@ window.psBack = () => {
   return 'exit';
 };
 // Al minimizar la app: pausa
-window.juegoSilencio = si => { if (si && G && !G.fin && !G.modal) UI.pausa(); };
+window.juegoSilencio = si => { AUDIO.silencio(si); if (si && G && !G.fin && !G.modal) UI.pausa(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.fin && !G.modal) UI.pausa(); });
 
 UI.menu();
