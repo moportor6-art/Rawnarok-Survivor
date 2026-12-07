@@ -112,41 +112,72 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - ✔ cada mapa termina de cargar; la mascota no pisa paredes, pasea y te sigue.
 
 ### 0.9.5 · Atributos y cartas claros + Auto
-- Cada atributo con nombre claro, qué hace y a qué clases conviene. Ej.: "DES (Destreza): +2% daño y +3% vel. de proyectil · mejor para Arquero, Cazador, Mago".
-- Cada carta dice "Recomendada para: …" y se marca si sirve a tu clase.
-- **Auto al subir de nivel** con perfil elegible (Mago INT-DES, Guerrero FUE-AGI, Ladrón AGI-FUE, Arquero DES-AGI, Acólito INT-VIT, Mercader FUE-VIT): elige solo la opción sin pausar. Apagado, eliges tú.
-- ✔ partida con Auto que llega sola a 2ª clase.
+Hoy: los atributos dicen "FUE (STR) · +3% daño físico por punto" y las 14 cartas solo su bono (`datos.js`, `ATRIBUTOS` y `CARTAS`).
+- **Nombres claros, con el de RO al lado:** Fuerza (STR), Agilidad (AGI), Vitalidad (VIT), Inteligencia (INT), Destreza (DEX), Suerte (LUK).
+- **Para qué sirve y a quién conviene**, en las opciones al subir de nivel y en la ventana de estado de la pausa:
+
+| Atributo | Qué hace en el juego | Mejor para |
+|---|---|---|
+| Fuerza | +3% daño físico | Espadachín, Caballero, Mercader, Herrero |
+| Agilidad | +3% vel. de ataque, +1% movimiento | Ladrón, Asesino, Caballero, Cazador |
+| Vitalidad | +8 vida y regeneración | todas (tanques: Espadachín, Acólito) |
+| Inteligencia | +3% daño mágico, +2% área | Mago, Wizard, Acólito, Sacerdote |
+| Destreza | +2% daño, +3% vel. de proyectil | Arquero, Cazador, Mago, Wizard |
+| Suerte | +1.5% crítico, más cartas y pociones | Ladrón, Asesino, Herrero |
+
+- **Cartas:** cada una con campo `clases` y una línea "Recomendada para: …"; borde dorado si sirve a tu clase actual. Los combos (4) muestran qué cartas faltan.
+- **Auto:** interruptor en la pausa y en la ventana de subir de nivel, con perfil elegible:
+  - Mago INT-DEX · Guerrero STR-VIT-AGI · Ladrón AGI-STR · Arquero DEX-AGI · Acólito INT-VIT · Mercader STR-VIT · y "Según mi clase" (por defecto).
+  - Prioridad al elegir: habilidad de tu clase que aún no tienes → subir tu habilidad principal → atributo del perfil → carta recomendada → lo demás.
+  - Con Auto encendido no se abre la ventana (no pausa) y sale un aviso corto de lo elegido. El cambio de clase sí pregunta siempre.
+- Se guarda en `ro-opciones` (`auto`, `perfil`).
+- **Dónde:** `datos.js` (textos, `clases` de cartas, `PERFILES`), `juego.js` (`opcionesSubida`, elegir solo), `ui.js` (subir de nivel, pausa).
+- ✔ partida con Auto en "Según mi clase" que llega sola a 2ª clase; cada carta tiene su recomendación.
 
 ### 0.9.6 · Menú e identidad estilo RO
-- Pantalla de inicio y menús con las piezas originales de la interfaz de RO (ventana de login, botones, fondos): fácil de entender y sin romper la estética.
-- Menú ordenado: Jugar, Personaje, Opciones (con pestañas Gráficos / Sonido / Controles / Actualizador), Salir.
-- **Cómodo en PC:** la interfaz se escala bien en pantallas grandes, con ratón y teclado (Esc para atrás); en el teléfono, botones grandes.
-- **Ícono:** el ícono de Ragnarok que entregó el dueño, para la APK y el menú. Es arte de fan, no del .grf; se usa por decisión del dueño.
-- 🗂 piezas de la interfaz de login y de `basic_interface`.
-- ✔ el menú se recorre con táctil, ratón y teclado.
+- **Pantalla de inicio:** fondo con una ilustración de carga original (`basepic/loading00-03.jpg`), logo y la ventana de login de RO (`login_interface/win_login`, botones originales) con: Jugar, Personaje, Servicios Kafra, Opciones, Salir.
+- **Opciones con pestañas:** Gráficos · Sonido · Controles · Actualizador. Controles: tamaño del joystick y mostrar teclas en PC (la parte de joystick fijo y tamaño del HUD sigue en la 0.15.2).
+- **Opciones dentro de la partida:** desde la pausa, sin salir al menú (hoy solo desde el menú principal).
+- **Pantalla de carga de mapa** con la ilustración original de carga en vez del fondo oscuro.
+- **Cómodo en PC:** la interfaz se escala según la pantalla (nada diminuto en monitores grandes), Esc = atrás/pausa, Enter = aceptar, ratón en todo. En el teléfono, botones de al menos 44 px.
+- **Ícono:** el del dueño para la APK (`mipmap-*`) y el menú.
+- 🗂 `login_interface` y `basepic/loading*` (ya en el .grf entregado).
+- **Dónde:** `index.html`, `css/estilo.css`, `ui.js`, `entrada.js`, `tools/hacer_interfaz.py`, `app/src/main/res/mipmap-*`.
+- ✔ recorrer todo el menú con táctil, ratón y teclado; abrir Opciones desde la pausa y volver a la partida.
 
 ---
 
 ## Fase R · Sacar recursos (una sola vez)
-Descomprimir el RAR y sacar del `data.grf` todo lo que piden las fases B a E, para no volver a abrirlo en cada paso:
-- Mapa de **Prontera** (completo: el tamaño de la APK no es prioridad para el dueño).
-- Sprites de NPC: Kafra, Hollegren, estilista, vendedores, maestros de clase, cuidador de mascotas y los NPCs de adorno de Prontera.
-- Interfaz: diálogo de NPC, tienda, inventario, equipo, Status, Skill, barras de Job y SP, login.
-- Íconos de ítems y consumibles (Poción Roja/Azul, Ala de Mosca/Mariposa), de pasivas y de los ~250 ítems de la fase D.
-- Sprites de sombreros (arriba, medio, abajo) y escudos ♂/♀ por clase.
-- Efectos .str y sonidos de los ataques de los 9 MVP.
-- Música de Prontera.
+El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca y convierte con `tools/` todo lo de las fases B a E:
+
+| Para | Qué | Dónde está en el .grf |
+|---|---|---|
+| 0.9.6 | login, fondos de carga | `유저인터페이스/login_interface`, `basepic/loading*` |
+| 0.10.2 | Prontera (mapa, música) | `prontera.rsw/.gnd/.gat`, BGM del `mp3nametable.txt` |
+| 0.10.3 | NPCs: Kafra, Hollegren, estilista, maestros, vendedores, cuidador, guardias y adorno | `sprite/npc/4_f_kafra1…9`, `4_m_job_*`, etc. |
+| 0.10.3 | ventana de diálogo de NPC | `basic_interface/dialog_*` |
+| 0.10.4 | inventario y tienda, íconos de Poción Roja/Azul, Ala de Mosca/Mariposa | `basic_interface/itemwin_*`, `유저인터페이스/item/*` |
+| 0.11 | ventanas Status y Skill, íconos de pasivas | `basic_interface/statwin*`, `skill_*`, `item/` de habilidades |
+| 0.12 | íconos de ~250 ítems | `유저인터페이스/item/`, `collection/` |
+| 0.13 | sombreros ♂/♀ y escudos por clase | `sprite/악세사리/`, `sprite/방패/` |
+| 0.14 | efectos y sonidos de los 9 MVP | `texture/effect/*.str`, `wav/` |
+
+- **Posiciones de los NPCs** en Prontera: no vienen en el cliente; se toman de los scripts de **rAthena** (`npc/`), igual que las estadísticas de ítems.
+- Se agrega `tools/sacar_todo.py` que deja todo listo de una pasada y anota qué no se encontró.
 
 ---
 
 ## Fase B · Personaje que vive (0.10)
 
 ### 0.10.1 · 9 personajes y guardado nuevo
-- Selección estilo login de RO: 9 ranuras en 3 páginas; crear y borrar con confirmación.
-- Guardado en `ro-guardado` (estructura abajo). **Migración automática:** el personaje actual pasa a la ranura 1 con su zeny, mejoras Kafra, refinamiento, mascotas, Renacer y récords; las claves viejas se quedan de respaldo.
-- **Exportar e importar** el guardado desde Opciones (en la APK, función nueva en Java para guardar/abrir el archivo).
-- La partida sigue igual (elegir mundo, 15 min): solo cambia dónde se guarda.
-- ✔ cargar un guardado de la 0.9 y que no se pierda nada; exportar → borrar → importar.
+- **Pantalla de selección estilo RO** (`login_interface/win_select`): 9 ranuras en 3 páginas, personaje animado, nombre, clase, nivel y zeny; botones Jugar, Crear, Borrar (confirmación escribiendo el nombre).
+- **Guardado:** una clave `ro-guardado` (estructura abajo). Se escribe al terminar cada partida y al cambiar algo en la Kafra; copia de respaldo `ro-guardado-respaldo` de la versión anterior.
+- **Qué pasa de cuenta a personaje:** zeny, mejoras Kafra, refinamiento, mascotas y mascota activa, Renacer y récords. El almacén queda compartido.
+- **Migración:** al abrir la 0.10.1, si hay `ro-pj`/`ro-cuenta`/`ro-records` y no hay `ro-guardado`, se crea el personaje 1 con todo; las claves viejas no se borran.
+- **Exportar/Importar** en Opciones: PC descarga/abre un `.json`; Android usa una función nueva de la envoltura Java (guardar/abrir archivo).
+- La partida sigue igual (elegir mundo, 15 min).
+- **Dónde:** `cuenta.js` → `guardado.js` (nuevo), `personaje.js`, `ui.js`, `index.html`, Java.
+- ✔ guardado de la 0.9 → migra sin perder nada; crear 9, borrar 1; exportar → borrar todo → importar.
 
 ```json
 {
@@ -156,9 +187,10 @@ Descomprimir el RAR y sacar del `data.grf` todo lo que piden las fases B a E, pa
     "baseLevel": 1, "jobLevel": 1, "class": "novice", "exp": 0, "jobExp": 0,
     "stats": { "str": 1, "agi": 1, "vit": 1, "int": 1, "dex": 1, "luk": 1 },
     "statPoints": 0, "skills": {}, "skillPoints": 0, "zeny": 0,
+    "upgrades": {}, "refine": 0, "pets": [], "pet": null, "rebirth": 0, "records": {},
     "equipment": { "rightHand": null, "leftHand": null, "armor": null, "garment": null, "shoes": null,
                    "accessory1": null, "accessory2": null, "headTop": null, "headMid": null, "headLow": null },
-    "inventory": [], "pets": [], "location": "prontera", "records": {}, "rebirth": 0, "created": 0
+    "inventory": [], "location": "prontera", "created": 0
   }],
   "sharedStorage": [],
   "settings": {}
@@ -166,31 +198,46 @@ Descomprimir el RAR y sacar del `data.grf` todo lo que piden las fases B a E, pa
 ```
 
 ### 0.10.2 · Prontera
-- Al entrar con un personaje apareces en **Prontera**: zona segura, sin monstruos, con su música original. Caminas con los mismos controles.
-- Salida por la **puerta sur** al Campo de Prontera (la partida de 15 min de siempre, por ahora).
-- 🗂 mapa y música de Prontera (fase R).
-- ✔ entrar, caminar, salir por la puerta sur, volver.
+- Mapa completo de **Prontera** con su música, renderizado con las mismas herramientas (ya corregidas en la 0.9.4).
+- **Zona segura:** sin monstruos ni habilidades; el personaje camina con su animación normal; la mascota te sigue.
+- Al elegir personaje apareces en la plaza central (o donde guardaste con la Kafra, desde la 0.10.3).
+- **Puerta sur → Campo de Prontera:** al cruzarla empieza la partida de siempre (15 min, por ahora). Al terminar vuelves a Prontera.
+- HUD de ciudad: nombre del mapa, minimapa original, zeny; sin barra de habilidades.
+- **Dónde:** `tools/` (render de Prontera), `mapa.js` (portales), `juego.js` (modo ciudad), `datos.js` (`CIUDADES`).
+- ✔ entrar, caminar por la ciudad, salir por la puerta sur, terminar la partida y volver.
 
 ### 0.10.3 · NPCs de Prontera
-- Se habla tocándolos (o con clic), con la ventana de diálogo original.
-- **Con función:** Kafra (guardar, almacén compartido, teletransporte a los mundos + mejoras actuales), Hollegren (refinar, pasa de la Kafra a él), estilista (peinado y colores), cuidador de mascotas (elegir mascota).
-- **Todos los demás NPCs de Prontera** puestos en su lugar y usables: al hablarles dicen **"Próximamente"** hasta que tengan función (vendedores, maestros de clase, etc.).
+- Todos los NPCs de Prontera en su lugar (posiciones de rAthena), con su sprite, dirección y nombre encima. Se les habla tocándolos o con clic estando cerca; ventana de diálogo original (texto, "Siguiente", opciones).
+- **Con función ya:**
+  - **Kafra:** guardar posición, almacén compartido, teletransporte a los 6 mundos, mejoras permanentes (las de hoy).
+  - **Hollegren:** refinar (pasa de la Kafra a él).
+  - **Estilista:** peinado y colores (lo que hoy hace "Personaje").
+  - **Cuidador de mascotas:** elegir y comprar mascota (pasa de la Kafra a él).
+- **El resto (maestros de clase, vendedores, guardias, adorno):** al hablarles dicen **"Próximamente"**, con su nombre.
+- **Dónde:** `datos.js` (`NPCS`), `npc.js` (nuevo: diálogo), `render.js`, `ui.js`.
 - ✔ hablar con cada NPC; los de "Próximamente" no rompen nada.
 
 ### 0.10.4 · Inventario de consumibles y vendedor de herramientas
-- Inventario básico (solo consumibles por ahora) con su ventana original.
-- **Vendedor de herramientas:** Poción Roja, Poción Azul (lista para la 0.11.3), Ala de Mosca, Ala de Mariposa.
-- Atajos para usar pociones y alas en la barra.
-- ✔ comprar, usar en partida, que se guarde.
+- **Inventario** (ventana original `itemwin`), por ahora solo consumibles; se guarda por personaje.
+- **Vendedor de herramientas:** Poción Roja, Poción Azul (sirve desde la 0.11.3), Ala de Mosca, Ala de Mariposa, con precios de RO.
+- **Atajos:** la barra de abajo acepta ítems (arrastrar o tocar); teclas F1-F9 en PC.
+- Poción Roja en partida: cura al instante (las pociones que caen siguen igual).
+- ✔ comprar, usar en partida, quedan guardadas.
 
 ### 0.10.5 · Salidas de caza sin límite
-- **Sin límite de tiempo.** La dificultad, que hoy crece con el tiempo y crecería para siempre, pasa a **ciclos**: sube ~15 min y vuelve a empezar al matar al MVP.
-- **MVP que reaparecen** cada X minutos, con aviso.
-- **Morir:** pierdes 1% de la exp del nivel (sin bajar de nivel) y vuelves a Prontera. **Ala de Mariposa:** vuelves con todo. **Ala de Mosca:** te mueve a otro punto.
-- **Maestros de clase:** el cambio de clase se hace con ellos en Prontera (en la salida te avisa que ya puedes).
-- **Bajar zeny y exp** (40k zeny en el primer mapa es demasiado) ahora que el personaje no se reinicia.
-- Récords por personaje: mejor salida por mapa.
-- ✔ salir, morir y volver con −1%, Ala de Mariposa, MVP que reaparece, cambio de clase en Prontera.
+- **Sin reloj de 15 min.** La dificultad pasa a **ciclos**: sube ~15 min, sale el MVP y, al matarlo, vuelve a empezar algo más fuerte que el ciclo anterior.
+- **MVP que reaparecen** con aviso; jefes intermedios en cada ciclo.
+- **Morir:** pierdes 1% de la exp del nivel (no bajas de nivel) y vuelves a Prontera con lo recogido hasta ese momento (zeny, cartas, niveles).
+- **Ala de Mariposa:** vuelves a Prontera cuando quieras, sin pérdida. **Ala de Mosca:** te lleva a otro punto del mismo mapa.
+- **Maestros de clase:** el cambio de clase se hace con ellos. En la salida, al llegar al nivel, aviso "Ya puedes cambiar de clase en Prontera".
+- **Bajar zeny y exp:** zeny por monstruo de `exp × 2` a ~`exp × 0.5` y sin el ×1.5 al ganar (meta: en el primer mapa, una salida de 15 min da unos 4-8 mil zeny, no 40 mil). Se ajusta jugando.
+- **Récords** por personaje: tiempo de la mejor salida, MVP derrotados.
+- ✔ salir, morir (−1%), volver con Ala de Mariposa, ver reaparecer un MVP, cambiar de clase con el maestro.
+
+**Decisiones del dueño antes de la 0.10.5** (se preguntan al llegar):
+1. Cambio de clase solo en Prontera, o también en la salida con un objeto.
+2. Al morir, ¿se conserva el zeny recogido en la salida o se pierde una parte?
+3. Las mejoras al azar (cartas y habilidades al subir de nivel), ¿se reinician en cada salida o se quedan hasta la 0.11?
 
 ---
 
