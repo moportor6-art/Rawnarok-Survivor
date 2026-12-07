@@ -86,41 +86,51 @@ const CLASES = {
 const NIVEL_SEGUNDA_CLASE = 40;
 // Combos de cartas: tener todas las cartas del combo da un bono extra
 const COMBOS = [
-  { nombre: 'Praderas de Prontera', cartas: ['poring', 'drops', 'lunatic'], mods: { expPct: 0.1, luk: 5 }, desc: '+10% experiencia, +5 SUE' },
-  { nombre: 'Metamorfosis',         cartas: ['fabre', 'pupa'],              mods: { vidaMax: 80, vit: 2 },   desc: '+80 vida, +2 VIT' },
-  { nombre: 'Enjambre',             cartas: ['chonchon', 'rocker', 'mantis'], mods: { agi: 5, aspd: 0.08 }, desc: '+5 AGI, +8% vel. de ataque' },
+  { nombre: 'Praderas de Prontera', cartas: ['poring', 'drops', 'lunatic'], mods: { expPct: 0.1, luk: 5 }, desc: '+10% experiencia, +5 Suerte' },
+  { nombre: 'Metamorfosis',         cartas: ['fabre', 'pupa'],              mods: { vidaMax: 80, vit: 2 },   desc: '+80 vida, +2 Vitalidad' },
+  { nombre: 'Enjambre',             cartas: ['chonchon', 'rocker', 'mantis'], mods: { agi: 5, aspd: 0.08 }, desc: '+5 Agilidad, +8% vel. de ataque' },
   { nombre: 'Cazadores del bosque', cartas: ['andre', 'hydra', 'smokie'], mods: { dano: 0.12 },             desc: '+12% de todo el daño' },
 ];
 const PROB_CARTA = 0.006;   // que un monstruo suelte su carta (los que tienen carta)
 const NIVEL_CAMBIO_CLASE = 10;
 
 // Atributos de Ragnarok: cada elección suma +3 puntos.
+// Atributos con su nombre claro y el de RO al lado; 'mejor' = a qué clases conviene (se muestra al subir de nivel y en la pausa)
 const ATRIBUTOS = {
-  str: { nombre: 'FUE (STR)', desc: '+3% daño físico por punto' },
-  agi: { nombre: 'AGI',       desc: '+3% velocidad de ataque y +1% de movimiento por punto' },
-  vit: { nombre: 'VIT',       desc: '+8 vida máxima y regeneración por punto' },
-  int: { nombre: 'INT',       desc: '+3% daño mágico y +2% área por punto' },
-  dex: { nombre: 'DES (DEX)', desc: '+2% daño y +3% vel. de proyectil por punto' },
-  luk: { nombre: 'SUE (LUK)', desc: '+1.5% de crítico por punto' },
+  str: { nombre: 'Fuerza',       ro: 'STR', desc: '+3% daño físico por punto',                          mejor: 'Espadachín, Caballero, Mercader, Herrero' },
+  agi: { nombre: 'Agilidad',     ro: 'AGI', desc: '+3% vel. de ataque y +1% de movimiento por punto',   mejor: 'Ladrón, Asesino, Caballero, Cazador' },
+  vit: { nombre: 'Vitalidad',    ro: 'VIT', desc: '+8 vida máxima y más regeneración por punto',        mejor: 'todas (aguantar): Espadachín, Acólito' },
+  int: { nombre: 'Inteligencia', ro: 'INT', desc: '+3% daño mágico y +2% área por punto',               mejor: 'Mago, Wizard, Acólito, Sacerdote' },
+  dex: { nombre: 'Destreza',     ro: 'DEX', desc: '+2% daño y +3% vel. de proyectil por punto',         mejor: 'Arquero, Cazador, Mago, Wizard' },
+  luk: { nombre: 'Suerte',       ro: 'LUK', desc: '+1.5% de crítico por punto; más cartas y pociones',  mejor: 'Ladrón, Asesino, Herrero' },
+};
+// Clase meta (perfil de build): a qué 2ª clase quieres llegar. El Auto elige según 'pesos' (build clásica de RO).
+const METAS = {
+  knight:     { base: 'swordman', build: 'FUE-AGI', pesos: { agi: 4, str: 3, vit: 2, dex: 1 },   desc: 'Cuerpo a cuerpo rápido y fuerte' },
+  wizard:     { base: 'mage',     build: 'INT-DES', pesos: { int: 5, dex: 3, vit: 1 },           desc: 'Magia fuerte y rápida' },
+  hunter:     { base: 'archer',   build: 'DES-AGI', pesos: { dex: 5, agi: 3, luk: 1 },           desc: 'Flechas a distancia y halcón' },
+  priest:     { base: 'acolyte',  build: 'INT-VIT', pesos: { int: 4, vit: 3, dex: 2 },           desc: 'Luz sagrada, curación y aguante' },
+  assassin:   { base: 'thief',    build: 'AGI-FUE', pesos: { agi: 5, str: 3, luk: 2 },           desc: 'Muy rápido, críticos y veneno' },
+  blacksmith: { base: 'merchant', build: 'FUE-DES', pesos: { str: 4, dex: 3, vit: 2 },           desc: 'Golpes pesados y más botín' },
 };
 const PUNTOS_ATRIBUTO = 3;
 
 // Cartas: mejoras pasivas (hasta 3 de cada una).
 const CARTAS = {
-  poring:   { nombre: 'Carta Poring',   mods: { luk: 2, vidaMax: 10 },      desc: '+2 SUE, +10 vida' },
-  fabre:    { nombre: 'Carta Fabre',    mods: { vit: 1, vidaMax: 25 },      desc: '+1 VIT, +25 vida' },
-  lunatic:  { nombre: 'Carta Lunatic',  mods: { crit: 0.04 },               desc: '+4% de crítico' },
-  andre:    { nombre: 'Carta Andre',    mods: { danoFis: 0.12 },            desc: '+12% daño físico' },
-  hydra:    { nombre: 'Carta Hydra',    mods: { dano: 0.08 },               desc: '+8% todo el daño' },
-  chonchon: { nombre: 'Carta Chonchon', mods: { agi: 1, vel: 0.06 },        desc: '+1 AGI, +6% movimiento' },
-  pupa:     { nombre: 'Carta Pupa',     mods: { vidaMax: 50 },              desc: '+50 vida máxima' },
-  whisper:  { nombre: 'Carta Whisper',  mods: { esquiva: 0.06 },            desc: '+6% de esquivar golpes' },
-  drops:    { nombre: 'Carta Drops',    mods: { dex: 2 },                   desc: '+2 DES' },
-  rocker:   { nombre: 'Carta Rocker',   mods: { dex: 1, danoFis: 0.05 },    desc: '+1 DES, +5% daño físico' },
-  zerom:    { nombre: 'Carta Zerom',    mods: { dex: 3 },                   desc: '+3 DES' },
-  mantis:   { nombre: 'Carta Mantis',   mods: { str: 3 },                   desc: '+3 FUE' },
-  marc:     { nombre: 'Carta Marc',     mods: { iman: 0.3 },                desc: '+30% radio para recoger' },
-  smokie:   { nombre: 'Carta Smokie',   mods: { area: 0.1 },                desc: '+10% área de habilidades' },
+  poring:   { nombre: 'Carta Poring',   mods: { luk: 2, vidaMax: 10 },      desc: '+2 Suerte, +10 vida', clases: ['thief', 'merchant'] },
+  fabre:    { nombre: 'Carta Fabre',    mods: { vit: 1, vidaMax: 25 },      desc: '+1 Vitalidad, +25 vida', clases: ['swordman', 'acolyte'] },
+  lunatic:  { nombre: 'Carta Lunatic',  mods: { crit: 0.04 },               desc: '+4% de crítico', clases: ['thief', 'archer'] },
+  andre:    { nombre: 'Carta Andre',    mods: { danoFis: 0.12 },            desc: '+12% daño físico', clases: ['swordman', 'thief', 'merchant'] },
+  hydra:    { nombre: 'Carta Hydra',    mods: { dano: 0.08 },               desc: '+8% todo el daño', clases: null },
+  chonchon: { nombre: 'Carta Chonchon', mods: { agi: 1, vel: 0.06 },        desc: '+1 Agilidad, +6% movimiento', clases: ['thief', 'archer', 'swordman'] },
+  pupa:     { nombre: 'Carta Pupa',     mods: { vidaMax: 50 },              desc: '+50 vida máxima', clases: ['swordman', 'acolyte'] },
+  whisper:  { nombre: 'Carta Whisper',  mods: { esquiva: 0.06 },            desc: '+6% de esquivar golpes', clases: ['thief', 'archer'] },
+  drops:    { nombre: 'Carta Drops',    mods: { dex: 2 },                   desc: '+2 Destreza', clases: ['archer', 'mage'] },
+  rocker:   { nombre: 'Carta Rocker',   mods: { dex: 1, danoFis: 0.05 },    desc: '+1 Destreza, +5% daño físico', clases: ['archer', 'swordman'] },
+  zerom:    { nombre: 'Carta Zerom',    mods: { dex: 3 },                   desc: '+3 Destreza', clases: ['archer', 'mage'] },
+  mantis:   { nombre: 'Carta Mantis',   mods: { str: 3 },                   desc: '+3 Fuerza', clases: ['swordman', 'merchant', 'thief'] },
+  marc:     { nombre: 'Carta Marc',     mods: { iman: 0.3 },                desc: '+30% radio para recoger', clases: null },
+  smokie:   { nombre: 'Carta Smokie',   mods: { area: 0.1 },                desc: '+10% área de habilidades', clases: ['mage', 'acolyte'] },
 };
 const MAX_CARTA = 3;
 

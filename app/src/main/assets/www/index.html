@@ -104,13 +104,15 @@
   <button id="mundos-volver">Volver</button>
 </div>
 
-<div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div id="subir-ops" class="tarjetas"></div><button id="subir-cambiar">Cambiar opciones</button></div>
-<div id="clase" class="ventana"><h2 id="clase-titulo">Cambio de clase</h2><p id="clase-sub">Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div></div>
+<div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div class="auto-barra" data-barra></div><div id="subir-ops" class="tarjetas"></div><button id="subir-cambiar">Cambiar opciones</button></div>
+<div id="clase" class="ventana"><h2 id="clase-titulo">Cambio de clase</h2><p id="clase-sub">Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div><div id="clase-build" class="fila-botones" style="display:none"></div></div>
 
 <div id="pausa" class="ventana">
   <div class="ro-ventana"><div class="ro-titulo" id="pausa-info">Pausa</div>
     <div class="ro-cuerpo col">
+      <div class="auto-barra" data-barra></div>
       <div id="estado"></div>
+      <ul id="pausa-attr"></ul>
       <ul id="pausa-lista"></ul>
       <div class="fila-botones"><button id="p-seguir">Seguir</button><button id="p-salir">Abandonar</button></div>
     </div>

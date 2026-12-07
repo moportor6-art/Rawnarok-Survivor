@@ -488,13 +488,57 @@ function crearMonstruo(id) {
   return e;
 }
 
+// ---- Clase meta y Auto ----
+// La meta elegida en opciones; si no hay, la que sale de tu clase actual (Novato sin meta: ninguna)
+function metaActual() {
+  const elegida = OPC.datos.meta && METAS[OPC.datos.meta];
+  if (elegida) return OPC.datos.meta;
+  const cl = CLASES[G.P.clase], base = cl.base || G.P.clase;
+  return Object.keys(METAS).find(k => METAS[k].base === base) || '';
+}
+// ¿La carta conviene a la clase meta (o a tu clase)? null en 'clases' = a todas
+function cartaRecomendada(id) {
+  const c = CARTAS[id], m = metaActual();
+  return !c.clases || (!!m && c.clases.includes(METAS[m].base));
+}
+const nombresClases = l => l ? l.map(k => CLASES[k].nombre + '/' + CLASES[CLASES[k].segunda].nombre).join(', ') : 'todas las clases';
+// Elige la mejor opción para la build: habilidad nueva de tu clase → tu habilidad principal → atributo de la build → carta recomendada → lo demás
+function puntajeOpcion(o) {
+  const P = G.P, cl = CLASES[P.clase], m = metaActual(), pesos = m ? METAS[m].pesos : {};
+  const propias = P.clase === 'novice' ? [] : [...(cl.base ? CLASES[cl.base].habs : []), ...cl.habs];
+  if (o.tipo === 'hab') {
+    if (propias.includes(o.id) && !P.habs[o.id]) return 100;
+    if (o.id === cl.habs[0] || (cl.base && o.id === CLASES[cl.base].habs[0])) return 70;
+    return propias.includes(o.id) ? 55 : 25;
+  }
+  if (o.tipo === 'attr') return pesos[o.id] ? 30 + pesos[o.id] * 8 : 8;   // el atributo principal de la build (peso 5) empata con tu habilidad principal
+  if (o.tipo === 'carta') return cartaRecomendada(o.id) ? 35 : 12;
+  return 0;
+}
+function elegirAuto(ops) { return ops.slice().sort((a, b) => puntajeOpcion(b) - puntajeOpcion(a))[0]; }
+// Clase recomendada en un cambio de clase: la del camino de tu meta
+function claseRecomendada(lista) {
+  const m = OPC.datos.meta && METAS[OPC.datos.meta] ? OPC.datos.meta : '';
+  if (!m) return null;
+  return lista.find(k => k === METAS[m].base || k === m || CLASES[k].base === METAS[m].base) || null;
+}
+
 // ---- Subir de nivel ----
 function revisarSubida() {
   const P = G.P;
   if (P.clase === 'novice' && P.nivel >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
   const seg = CLASES[P.clase].segunda;
   if (seg && P.nivel >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
-  if (G.pendientes > 0) { G.pendientes--; UI.subida(opcionesSubida()); }
+  if (G.pendientes > 0) {
+    G.pendientes--;
+    const ops = opcionesSubida();
+    if (OPC.datos.auto && ops.length) {   // Auto: elige solo, sin pausar, y avisa qué tomó
+      const o = elegirAuto(ops);
+      aplicarOpcion(o);
+      G.textos.push({ x: G.P.x, y: G.P.y - 78, v: 'Auto: ' + o.titulo, t: 1.4, hab: true });
+      G.autoElegidas = (G.autoElegidas || 0) + 1;
+    } else UI.subida(ops);
+  }
 }
 function opcionesSubida() {
   const P = G.P, pool = [];
@@ -508,7 +552,7 @@ function opcionesSubida() {
     const n = P.cartas[id] || 0;
     if (n < MAX_CARTA) pool.push({ tipo: 'carta', id, peso: 1.2, titulo: CARTAS[id].nombre, sub: n ? `${n + 1}/${MAX_CARTA}` : 'Carta', desc: CARTAS[id].desc });
   }
-  for (const id in ATRIBUTOS) pool.push({ tipo: 'attr', id, peso: 0.8, titulo: ATRIBUTOS[id].nombre + ' +' + PUNTOS_ATRIBUTO, sub: 'Atributo', desc: ATRIBUTOS[id].desc });
+  for (const id in ATRIBUTOS) { const A = ATRIBUTOS[id]; pool.push({ tipo: 'attr', id, peso: 0.8, titulo: `${A.nombre} +${PUNTOS_ATRIBUTO}`, sub: `Atributo (${A.ro})`, desc: `${A.desc}. Mejor para: ${A.mejor}.` }); }
   const sale = [];
   while (sale.length < 3 && pool.length) {
     let r = Math.random() * pool.reduce((s, o) => s + o.peso, 0), i = 0;

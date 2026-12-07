@@ -80,15 +80,55 @@ const UI = (() => {
     if (o.tipo === 'nada') return img('assets/ui/items/pocion.png', 'icono');
     return null;
   }
+  // Barra "Clase meta + Auto" (en subir de nivel y en la pausa): el perfil de build que usa el Auto y que marca lo recomendado
+  function barrasAuto() {
+    for (const b of document.querySelectorAll('[data-barra]')) {
+      if (!b.firstChild) {
+        b.innerHTML = '<label>Clase meta <select class="b-meta"></select></label><label class="b-auto-l"><input type="checkbox" class="b-auto"> Auto</label><small class="b-build"></small>';
+        const sel = b.querySelector('.b-meta');
+        sel.add(new Option('Según mi clase', ''));
+        for (const k in METAS) sel.add(new Option(`${CLASES[METAS[k].base].nombre} → ${CLASES[k].nombre} (${METAS[k].build})`, k));
+        sel.onchange = () => { OPC.poner('meta', sel.value); barrasAuto(); if (G && G.modal === 'subir') subida(G.opsActuales); if (G && G.modal === 'pausa') pintarPausa(); };
+        b.querySelector('.b-auto').onchange = e => {
+          OPC.poner('auto', e.target.checked); barrasAuto();
+          if (e.target.checked && G && G.modal === 'subir') { aplicarOpcion(elegirAuto(G.opsActuales)); G.modal = null; ver(null); }   // elige esta también
+        };
+      }
+      b.querySelector('.b-meta').value = OPC.datos.meta;
+      b.querySelector('.b-auto').checked = OPC.datos.auto;
+      const m = G ? metaActual() : OPC.datos.meta;
+      b.querySelector('.b-build').textContent = m ? `${METAS[m].build}: ${METAS[m].desc}` : 'Elige una meta para que el Auto y las recomendaciones sigan su build';
+    }
+  }
+  // ¿Esta opción le sirve a tu build? (borde dorado)
+  function recomendada(o) {
+    if (o.tipo === 'carta') return cartaRecomendada(o.id) && !!metaActual();
+    if (o.tipo === 'attr') { const m = metaActual(); return !!(m && METAS[m].pesos[o.id] >= 3); }
+    return false;
+  }
+  function descOpcion(o) {
+    if (o.tipo !== 'carta') return o.desc;
+    let d = o.desc + '. Recomendada para: ' + nombresClases(CARTAS[o.id].clases) + '.';
+    for (const cb of COMBOS) if (cb.cartas.includes(o.id)) {
+      const faltan = cb.cartas.filter(k => k !== o.id && !(G.P.cartas[k] > 0)).map(k => CARTAS[k].nombre.replace('Carta ', ''));
+      d += ` Combo ${cb.nombre}: ` + (faltan.length ? 'faltan ' + faltan.join(', ') : '¡la completa!');
+    }
+    return d;
+  }
   function subida(ops) {
     G.modal = 'subir'; ENTRADA.soltar();
     $('subir-titulo').textContent = `¡Nivel base ${G.P.nivel}!`;
     const l = $('subir-ops'); l.innerHTML = '';
     if (!ops.length) ops = [{ tipo: 'nada', titulo: 'Poción blanca', sub: 'Todo al máximo', desc: 'Recupera toda la vida.' }];
-    for (const o of ops) l.appendChild(tarjeta(o.titulo, o.sub, o.desc, () => {
-      if (o.tipo === 'nada') G.P.vida = G.D.vidaMax; else aplicarOpcion(o);
-      G.modal = null; ver(null);
-    }, imagenOpcion(o)));
+    G.opsActuales = ops; barrasAuto();
+    for (const o of ops) {
+      const t = tarjeta(o.titulo, o.sub, descOpcion(o), () => {
+        if (o.tipo === 'nada') G.P.vida = G.D.vidaMax; else aplicarOpcion(o);
+        G.modal = null; ver(null);
+      }, imagenOpcion(o));
+      if (recomendada(o)) { t.classList.add('recom'); t.querySelector('small').textContent += ' · Recomendada'; }
+      l.appendChild(t);
+    }
     $('subir-cambiar').style.display = G.rerolls > 0 ? '' : 'none';
     $('subir-cambiar').textContent = `Cambiar opciones (${G.rerolls})`;
     ver('subir');
@@ -98,11 +138,30 @@ const UI = (() => {
     G.modal = 'clase'; ENTRADA.soltar();
     $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
     $('clase-sub').textContent = segunda ? 'Tu clase avanza: conservas todas tus habilidades' : 'Elige tu primera clase';
-    const l = $('clase-ops'); l.innerHTML = '';
+    const l = $('clase-ops'); l.innerHTML = ''; $('clase-build').style.display = 'none'; l.style.display = '';
+    const rec = claseRecomendada(lista);
+    const terminar = () => { G.modal = null; ver(null); };
     for (const id of lista) {
       const c = CLASES[id];
       const cv = document.createElement('canvas'); cv.width = 60; cv.height = 90; cv.dataset.clase = id;
-      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre, c.desc, () => { cambiarClase(id); G.modal = null; ver(null); }, cv);
+      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre + (id === rec ? ' · Recomendada' : ''), c.desc, () => {
+        cambiarClase(id);
+        // eligió otra clase distinta de su meta: ¿cambia también la build?
+        const nueva = Object.keys(METAS).find(k => METAS[k].base === (c.base || id));
+        if (rec && id !== rec && nueva && nueva !== OPC.datos.meta) {
+          l.style.display = 'none';
+          const b = $('clase-build'); b.style.display = ''; b.innerHTML = '';
+          const si = document.createElement('button'); si.textContent = `Cambiar build a ${CLASES[METAS[nueva].base].nombre} → ${CLASES[nueva].nombre} (${METAS[nueva].build})`;
+          si.onclick = () => { OPC.poner('meta', nueva); terminar(); };
+          const no = document.createElement('button'); no.textContent = 'Mantener mi build';
+          no.onclick = terminar;
+          b.append(si, no);
+          $('clase-sub').textContent = 'Elegiste una clase distinta a tu clase meta';
+          return;
+        }
+        terminar();
+      }, cv);
+      if (id === rec) t.classList.add('recom');
       l.appendChild(t);
     }
     ver('clase');
@@ -117,7 +176,18 @@ const UI = (() => {
     if (G.modal === 'pausa') { G.modal = null; G.pausa = false; ver(null); return; }
     if (G.modal) return;   // no se pausa encima de elegir mejora
     G.modal = 'pausa'; G.pausa = true; ENTRADA.soltar();
+    pintarPausa();
+    ver('pausa');
+  }
+  function pintarPausa() {
+    barrasAuto();
     const P = G.P, D = G.D, a = D.a;
+    const m = metaActual(), pesos = m ? METAS[m].pesos : {};
+    $('pausa-attr').innerHTML = '';
+    for (const k in ATRIBUTOS) {
+      const A = ATRIBUTOS[k];
+      $('pausa-attr').insertAdjacentHTML('beforeend', `<li class="${pesos[k] >= 3 ? 'build' : ''}"><b>${A.nombre} (${A.ro}) ${a[k]}</b> ${A.desc}. <i>Mejor para: ${A.mejor}</i></li>`);
+    }
     $('pausa-info').textContent = `Pausa · ${CLASES[P.clase].nombre} · Nv. ${P.nivel}`;
     // Ventana de estado original: atributos a la izquierda, valores de combate a la derecha
     const v = [a.str, a.agi, a.vit, a.int, a.dex, a.luk];
@@ -130,7 +200,6 @@ const UI = (() => {
     for (const id in P.habs) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/hab/${id}.png" alt="">${HABILIDADES[id].nombre} <b>Nv. ${P.habs[id]}</b></li>`);
     for (const id in P.cartas) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/items/carta.png" alt="">${CARTAS[id].nombre} <b>x${P.cartas[id]}</b></li>`);
     for (const cb of combosActivos()) l.insertAdjacentHTML('beforeend', `<li>★ <b>${cb.nombre}</b>&nbsp;${cb.desc}</li>`);
-    ver('pausa');
   }
   function fin(victoria, record) {
     ENTRADA.soltar();

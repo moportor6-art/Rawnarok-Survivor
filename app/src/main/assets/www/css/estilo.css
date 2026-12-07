@@ -134,3 +134,19 @@ button.flecha.activo { border-image-source: url(../assets/ui/boton_on.png); }
 .op-fila input[type=range] { width: 150px; }
 #fps { position: fixed; top: 4px; right: 50%; transform: translateX(50%); z-index: 50; display: none; pointer-events: none;
        font: bold 11px sans-serif; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+
+/* 0.9.5: clase meta + Auto, recomendados y atributos explicados */
+.auto-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin: 4px 0 8px; font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000; }
+.ro-cuerpo .auto-barra { color: #1b2a55; text-shadow: none; }
+.auto-barra select { font: inherit; font-size: 13px; padding: 2px 4px; border: 1px solid #8ea2cf; border-radius: 2px; background: #fff; color: #1b2a55; max-width: 72vw; }
+.auto-barra input[type=checkbox] { width: 18px; height: 18px; }
+.auto-barra .b-build { width: 100%; text-align: center; opacity: 0.9; font-size: 11px; }
+.tarjeta.recom { box-shadow: 0 0 0 3px #f2c94c, 0 0 12px #f2c94c; }
+#pausa-attr { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 520px; font-size: 11px; color: #1b2a55; }
+#pausa-attr li { padding: 2px 0; border-bottom: 1px dotted #c3cde6; }
+#pausa-attr li.build b { color: #b8860b; }
+#pausa-attr i { opacity: 0.75; }
+#pausa .ro-cuerpo { max-height: 90vh; overflow-y: auto; }
+#clase-build { flex-direction: column; gap: 8px; }
+#pausa .ro-cuerpo > * { flex-shrink: 0; }   /* con desplazamiento, la ventana de estado no se encoge */
+.tarjeta .t-cuerpo span { overflow-wrap: anywhere; }

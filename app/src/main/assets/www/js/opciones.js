@@ -10,6 +10,8 @@ const OPC = (() => {
     fps: 0,                 // 0 = sin límite (la frecuencia de la pantalla), 30 o 60
     musica: 0.6, efectosVol: 0.8, monstruosVol: 0.8,
     fondo: false,           // seguir sonando al minimizar la app
+    auto: false,            // elegir solo las mejoras al subir de nivel (sin pausar)
+    meta: '',               // clase meta (perfil de build): id de METAS o '' = según tu clase
   };
   let o = Object.assign({}, BASE);
   try {

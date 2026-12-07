@@ -111,7 +111,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Los 6 mapas se regeneraron desde el `data.grf`.
 - ✔ cada mapa termina de cargar; la mascota no pisa paredes, pasea y te sigue.
 
-### 0.9.5 · Atributos y cartas claros + Auto
+### ✅ 0.9.5 · Atributos y cartas claros + Auto
 Hoy: los atributos dicen "FUE (STR) · +3% daño físico por punto" y las 14 cartas solo su bono (`datos.js`, `ATRIBUTOS` y `CARTAS`).
 - **Nombres claros, con el de RO al lado:** Fuerza (STR), Agilidad (AGI), Vitalidad (VIT), Inteligencia (INT), Destreza (DEX), Suerte (LUK).
 - **Para qué sirve y a quién conviene**, en las opciones al subir de nivel y en la ventana de estado de la pausa:
@@ -246,6 +246,7 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 - **Cambio de clase:** en la salida (ventana con "Más tarde") o con los maestros de clase en Prontera.
 - **Dos barras:** nivel base/Job permanentes (lentos) + nivel de salida temporal (rápido, mejoras al azar).
 - **Bajar zeny y exp:** zeny por monstruo de `exp × 2` a ~`exp × 0.5` y sin el ×1.5 al ganar (meta: en el primer mapa, una salida de 15 min da unos 4-8 mil zeny, no 40 mil). Se ajusta jugando.
+- **Nivel recomendado por mundo** (como los mapas de RO): Campo de Prontera 1-15 · Alcantarillas 10-25 · Bosque de Payon 20-35 · Aldea Orca 30-50 · Desierto de Morroc 35-55 · Glast Heim 50-70 (se ajusta jugando). Se ve en el teletransporte de la Kafra. Si tu nivel base supera el rango por más de 10, la exp baja (−25% por cada 5 niveles de más, mínimo 10%), para que convenga ir a mapas más difíciles.
 - **Récords** por personaje: tiempo de la mejor salida, MVP derrotados.
 - ✔ salir, morir (−1%), volver con Ala de Mariposa, ver reaparecer un MVP, cambiar de clase con el maestro.
 

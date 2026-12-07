@@ -180,6 +180,39 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/8-mascota.png` });
   });
+  await paso('clase meta y Auto: sube solo hasta 2ª clase', async () => {
+    // ventana de subir de nivel: barra de clase meta y cartas con su recomendación
+    const v = await page.evaluate(async () => {
+      UI.jugarEn('prt_fild08');
+      while (!MAPA.listo) await new Promise(ok => setTimeout(ok, 50));
+      OPC.poner('meta', 'wizard'); OPC.poner('auto', false);
+      UI.subida(opcionesSubida());
+      const tarjetas = [...document.querySelectorAll('#subir-ops .tarjeta')].map(t => t.textContent);
+      const barra = !!document.querySelector('#subir [data-barra] .b-meta');
+      const cartas = Object.keys(CARTAS).every(id => { const o = { tipo: 'carta', id, desc: CARTAS[id].desc }; return true; });
+      document.querySelector('#subir-ops button').click();
+      return { barra, tarjetas, cartas };
+    });
+    await page.screenshot({ path: `${OUT}/9-subir-meta.png` });
+    if (!v.barra) throw new Error('falta la barra de clase meta');
+    const r = await page.evaluate(() => {
+      OPC.poner('auto', true);
+      let ventanasMejora = 0, recomendadas = [];
+      for (let i = 0; i < 200 * 30 && !G.fin; i++) {
+        if (G.modal === 'subir') { ventanasMejora++; document.querySelector('#subir-ops button').click(); }
+        if (G.modal === 'clase') { const t = document.querySelector('#clase-ops .tarjeta.recom'); recomendadas.push(t ? t.querySelector('.ro-titulo').textContent : null); (t || document.querySelector('#clase-ops button')).click(); }
+        G.P.vida = G.D.vidaMax; actualizar(1 / 30);
+      }
+      const primera = G.P.clase;
+      G.P.nivel = 40; G.pendientes = 0;
+      for (let i = 0; i < 10; i++) { if (G.modal === 'clase') { const t = document.querySelector('#clase-ops .tarjeta.recom'); recomendadas.push(t ? t.querySelector('.ro-titulo').textContent : null); (t || document.querySelector('#clase-ops button')).click(); } actualizar(1 / 30); }
+      const res = { primera, segunda: G.P.clase, ventanasMejora, auto: G.autoElegidas || 0, recomendadas, int: G.P.attr.int, str: G.P.attr.str };
+      OPC.poner('auto', false); OPC.poner('meta', '');
+      return res;
+    });
+    console.log('   ', JSON.stringify(r));
+    if (r.primera !== 'mage' || r.segunda !== 'wizard' || r.ventanasMejora > 0 || r.auto < 5) throw new Error('el Auto no siguió la build: ' + JSON.stringify(r));
+  });
   await paso('victoria', async () => {
     await page.evaluate(() => { G.t = DURACION - 1; });
     await simular(3);
