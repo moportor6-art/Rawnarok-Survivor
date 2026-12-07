@@ -144,7 +144,10 @@ const UI = (() => {
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
-    $('op-musica').value = AUDIO.vol.musica; $('op-efectos').value = AUDIO.vol.efectos;
+    const O = OPC.datos;
+    $('op-calidad').value = O.calidad; $('op-efx').value = O.efectos; $('op-fps').value = String(O.fps);
+    $('op-verfps').checked = O.verFps; $('op-cadaveres').checked = O.cadaveres; $('op-numeros').checked = O.numeros; $('op-fondo').checked = O.fondo;
+    $('op-musica').value = O.musica; $('op-efectos').value = O.efectosVol; $('op-monstruos').value = O.monstruosVol;
     $('op-upd').style.display = NATIVO && info.enabled !== false ? '' : 'none';
     ver('opciones');
   }
@@ -276,8 +279,13 @@ const UI = (() => {
   $('op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
   $('op-reset').onclick = () => NATIVO && NATIVO.updReset();
   $('op-volver').onclick = menu;
-  $('op-musica').oninput = e => AUDIO.volumen('musica', +e.target.value);
-  $('op-efectos').oninput = e => AUDIO.volumen('efectos', +e.target.value);
+  $('op-musica').oninput = e => OPC.poner('musica', +e.target.value);
+  $('op-efectos').oninput = e => OPC.poner('efectosVol', +e.target.value);
+  $('op-monstruos').oninput = e => OPC.poner('monstruosVol', +e.target.value);
+  $('op-calidad').onchange = e => OPC.poner('calidad', e.target.value);
+  $('op-efx').onchange = e => OPC.poner('efectos', e.target.value);
+  $('op-fps').onchange = e => OPC.poner('fps', +e.target.value);
+  for (const [id, k] of [['op-verfps', 'verFps'], ['op-cadaveres', 'cadaveres'], ['op-numeros', 'numeros'], ['op-fondo', 'fondo']]) $(id).onchange = e => OPC.poner(k, e.target.checked);
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;
@@ -285,5 +293,5 @@ const UI = (() => {
   $('mundos-volver').onclick = menu;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones };
 })();

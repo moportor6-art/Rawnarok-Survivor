@@ -95,7 +95,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - **Angeling y los jefes:** nacen en el borde de la vista (no lejos), se reubican si se atoran y la barra del HUD sale cuando entran en pantalla.
 - ✔ ningún monstruo más de 5 s sin camino; cada jefe visible en menos de 30 s.
 
-### 0.9.3 · Opciones: gráficos, FPS y sonido
+### ✅ 0.9.3 · Opciones: gráficos, FPS y sonido
 - **Gráficos:** calidad (resolución del canvas Alta/Media/Baja), efectos todos/reducidos, cadáveres sí/no, números de daño sí/no, mostrar FPS.
 - **FPS:** 30, 60 o sin límite (en el WebView de Android el máximo es la frecuencia de la pantalla, 120 Hz en el Poco). Sin límite queda por defecto.
 - **Sonido:** música, efectos y sonidos de monstruos por separado; silenciar al minimizar.

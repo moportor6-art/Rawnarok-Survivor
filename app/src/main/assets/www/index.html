@@ -9,6 +9,7 @@
 </head>
 <body>
 <canvas id="lienzo"></canvas>
+<div id="fps"></div>
 <div id="juego"></div>
 <div id="joy"><div id="joy-pomo"></div></div>
 
@@ -44,8 +45,19 @@
 </div>
 
 <div id="opciones" class="ventana"><div class="ro-ventana"><div class="ro-titulo">Opciones</div><div class="ro-cuerpo col">
-  <label>Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
-  <label>Efectos <input id="op-efectos" type="range" min="0" max="1" step="0.05"></label>
+  <h3 class="op-sec">Gráficos</h3>
+  <label class="op-fila">Calidad <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+  <label class="op-fila">Efectos <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label>
+  <label class="op-fila">FPS <select id="op-fps"><option value="0">Sin límite</option><option value="60">60</option><option value="30">30</option></select></label>
+  <label class="op-fila">Mostrar FPS <input id="op-verfps" type="checkbox"></label>
+  <label class="op-fila">Monstruos al morir <input id="op-cadaveres" type="checkbox"></label>
+  <label class="op-fila">Números de daño <input id="op-numeros" type="checkbox"></label>
+  <h3 class="op-sec">Sonido</h3>
+  <label class="op-fila">Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
+  <label class="op-fila">Efectos <input id="op-efectos" type="range" min="0" max="1" step="0.05"></label>
+  <label class="op-fila">Monstruos <input id="op-monstruos" type="range" min="0" max="1" step="0.05"></label>
+  <label class="op-fila">Sonar al minimizar <input id="op-fondo" type="checkbox"></label>
+  <h3 class="op-sec">Actualizador</h3>
   <p id="op-version"></p>
   <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
   <button id="op-volver">Volver</button>
@@ -109,6 +121,7 @@
 
 <div id="salir" class="ventana"><div class="ro-ventana"><div class="ro-titulo">¿Salir de Ragnarok Survivor?</div><div class="ro-cuerpo col"><p id="salir-web"></p><div class="fila-botones"><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div></div></div></div>
 
+<script src="js/opciones.js"></script>
 <script src="js/sprites-datos.js"></script>
 <script src="js/pj-datos.js"></script>
 <script src="js/personaje.js"></script>

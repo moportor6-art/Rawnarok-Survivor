@@ -1,0 +1,34 @@
+'use strict';
+// Opciones del jugador (localStorage 'ro-opciones'): gráficos, FPS y sonido. El volumen viejo ('ro-vol') se migra aquí.
+const OPC = (() => {
+  const BASE = {
+    calidad: 'alta',        // resolución del lienzo: alta (hasta 2x), media (1.5x), baja (1x)
+    efectos: 'todos',       // todos | reducidos (menos efectos a la vez)
+    cadaveres: true,        // animación de muerte de los monstruos
+    numeros: true,          // números de daño sobre los monstruos
+    verFps: false,          // contador de FPS en pantalla
+    fps: 0,                 // 0 = sin límite (la frecuencia de la pantalla), 30 o 60
+    musica: 0.6, efectosVol: 0.8, monstruosVol: 0.8,
+    fondo: false,           // seguir sonando al minimizar la app
+  };
+  let o = Object.assign({}, BASE);
+  try {
+    const viejo = JSON.parse(localStorage.getItem('ro-vol') || 'null');   // volumen de las versiones anteriores
+    if (viejo) { if (viejo.musica !== undefined) o.musica = viejo.musica; if (viejo.efectos !== undefined) o.efectosVol = o.monstruosVol = viejo.efectos; }
+    Object.assign(o, JSON.parse(localStorage.getItem('ro-opciones') || '{}'));
+  } catch (e) { /* nada */ }
+  const avisos = [];
+  function poner(k, v) {
+    o[k] = v;
+    try { localStorage.setItem('ro-opciones', JSON.stringify(o)); } catch (e) { /* nada */ }
+    for (const f of avisos) f(k, v);
+  }
+  const DPR = { alta: 2, media: 1.5, baja: 1 };
+  return {
+    get datos() { return o; },
+    poner,
+    alCambiar: f => avisos.push(f),
+    dprMax: () => DPR[o.calidad] || 2,
+    maxEfectos: () => (o.efectos === 'reducidos' ? 35 : 90),
+  };
+})();

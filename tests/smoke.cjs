@@ -97,6 +97,28 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0) throw new Error('animación mal: ' + JSON.stringify(r));
   });
   await paso('pausa', async () => { await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
+  await paso('opciones: gráficos, FPS y sonido', async () => {
+    await page.evaluate(() => { G.pausa = true; UI.opciones(); });
+    await page.waitForSelector('#opciones', { state: 'visible' });
+    await page.selectOption('#op-calidad', 'baja'); await page.selectOption('#op-fps', '30'); await page.selectOption('#op-efx', 'reducidos');
+    await page.check('#op-verfps'); await page.uncheck('#op-numeros'); await page.uncheck('#op-cadaveres');
+    await page.fill('#op-monstruos', '0.3');
+    await page.screenshot({ path: `${OUT}/5b-opciones.png` });
+    const r = await page.evaluate(async () => {
+      const guardado = JSON.parse(localStorage.getItem('ro-opciones') || '{}');
+      const lienzo = document.getElementById('lienzo'), ancho = lienzo.width;
+      let n = 0; const cuenta = () => { n++; }; const orig = RENDER.dibujar; RENDER.dibujar = () => { cuenta(); orig(); };
+      await new Promise(ok => setTimeout(ok, 1000)); RENDER.dibujar = orig;
+      return { guardado, cuadros: n, fps: document.getElementById('fps').textContent, ancho, esperado: Math.round(innerWidth * Math.min(1, devicePixelRatio)) };
+    });
+    console.log('   ', JSON.stringify({ cuadros: r.cuadros, fps: r.fps }));
+    const g = r.guardado;
+    if (g.calidad !== 'baja' || g.fps !== 30 || g.efectos !== 'reducidos' || !g.verFps || g.numeros || g.cadaveres || g.monstruosVol !== 0.3) throw new Error('no se guardaron: ' + JSON.stringify(g));
+    if (r.cuadros > 40) throw new Error('el límite de 30 FPS no se respeta: ' + r.cuadros);
+    if (r.ancho !== r.esperado) throw new Error('la calidad baja no cambió la resolución');
+    // deja todo como estaba para el resto de la prueba
+    await page.evaluate(() => { for (const [k, v] of Object.entries({ calidad: 'alta', fps: 0, efectos: 'todos', verFps: false, numeros: true, cadaveres: true, monstruosVol: 0.8 })) OPC.poner(k, v); UI.menu(); });
+  });
   await paso('los 6 mundos cargan y se juegan', async () => {
     for (const id of await page.evaluate(() => MUNDOS.map(m => m.id))) {
       const r = await page.evaluate(async id => {

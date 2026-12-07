@@ -5,12 +5,13 @@ const RENDER = (() => {
   const VISTA = 380;   // unidades del mundo visibles en vertical (igual en PC y en el teléfono)
   let W = 0, H = 0, esc = 1, dpr = 1;
   function ajustar() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(OPC.dprMax(), window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
     lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
     esc = H / VISTA;
   }
   window.addEventListener('resize', ajustar); ajustar();
+  OPC.alCambiar(k => { if (k === 'calidad') ajustar(); });
   const radioVista = () => Math.hypot(W, H) / 2 / esc;
   const radioCorto = () => Math.min(W, H) / 2 / esc;   // hasta aquí se ve seguro en cualquier dirección
 
@@ -238,7 +239,7 @@ const RENDER = (() => {
 
     // Monstruos y jugador ordenados por altura (los de abajo tapan a los de arriba)
     const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
-    for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
+    if (OPC.datos.cadaveres) for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
     vis.push(P);
     if (G.mascota) vis.push(G.mascota);
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
@@ -261,7 +262,9 @@ const RENDER = (() => {
 
     // Números de daño estilo RO
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+    const numeros = OPC.datos.numeros;
     for (const x of G.textos) {
+      if (!numeros && typeof x.v === 'number' && !x.propio && !x.cura) continue;   // opción: sin números de daño a monstruos
       ctx.globalAlpha = Math.min(1, x.t * 2);
       ctx.font = `bold ${x.hab ? 13 : x.crit ? 15 : 11}px sans-serif`;
       ctx.fillStyle = x.hab ? '#fff3a0' : x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';

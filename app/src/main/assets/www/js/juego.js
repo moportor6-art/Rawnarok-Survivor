@@ -8,7 +8,7 @@ const elegir = arr => arr[(Math.random() * arr.length) | 0];
 // Efecto original de RO (horneado desde su .str) en un punto del mundo; los pies del objetivo son su origen
 function efecto(id, x, y, esc = 1) {
   const E = window.EFECTOS && EFECTOS[id];
-  if (!E || G.fx.length > 90) return false;
+  if (!E || G.fx.length > OPC.maxEfectos()) return false;
   const d = E.cuadros.length * E.ms / 1000;
   G.fx.push({ tipo: 'ro', ef: id, x, y, esc, t: d, d });
   return true;
@@ -113,7 +113,7 @@ function golpear(e, base, fis, ef = {}) {
   e.vida -= d; e.golpe = 0.12;
   if (ef.impacto) efecto(ef.impacto, e.x, e.y, ef.escImp || 1);
   if (ef.sonImp) AUDIO.sfx(ef.sonImp, 0.5);
-  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 3), 0.5);
+  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 3), 0.5, 'monstruo');
   if (ef.lento) e.lento = 1.5;
   if (ef.aturdir && !e.m.jefe) e.aturdido = ef.aturdir;
   if (ef.veneno) e.veneno = { t: 3, dps: ef.veneno * (fis ? D.fis : D.mag) };
@@ -126,7 +126,7 @@ function golpear(e, base, fis, ef = {}) {
 }
 function morir(e) {
   G.muertes++;
-  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7);
+  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7, 'monstruo');
   const dur = RENDER.duracion(e.spr, 4);   // el monstruo hace su animación de muerte
   if (G.cadaveres.length > 80) G.cadaveres.shift();
   if (dur) G.cadaveres.push({ id: e.spr, esc: e.m.escala || 1, x: e.x, y: e.y, dir: RENDER.dirDe(G.P.x - e.x, G.P.y - e.y), t: 0, dur: dur + 0.25 });
@@ -327,7 +327,7 @@ function actualizar(dt) {
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
-    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5); } herirJugador(e.dano); }
+    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano); }
     if (e.m.jefe && !e.visto && d < RENDER.radioCorto() + e.m.tam) e.visto = true;   // la barra del jefe sale cuando entra en pantalla
     if (d > 900) { reubicar(e); continue; }   // los rezagados vuelven cerca (jefes incluidos)
     // Atascos: sin camino hasta ti (se le acaba el campo o quedó en un rincón) o fuera de la vista sin acercarse → se reubica

@@ -1,10 +1,17 @@
 'use strict';
 // Arranque y bucle principal.
-let ultimoT = performance.now();
+let ultimoT = performance.now(), fpsN = 0, fpsT = 0;
+const fpsCaja = document.getElementById('fps');
 function bucle(ahora) {
   requestAnimationFrame(bucle);
+  // Límite de FPS (opción): 30 o 60 se salta cuadros; sin límite = la frecuencia de la pantalla
+  const lim = OPC.datos.fps;
+  if (lim && ahora - ultimoT < 1000 / lim - 2) return;
   const dt = Math.min(0.05, (ahora - ultimoT) / 1000);
   ultimoT = ahora;
+  fpsN++;
+  if (ahora - fpsT >= 500) { fpsCaja.textContent = Math.round(fpsN * 1000 / (ahora - fpsT)) + ' FPS'; fpsN = 0; fpsT = ahora; }
+  fpsCaja.style.display = OPC.datos.verFps ? 'block' : 'none';
   if (G && !G.pausa && !G.fin && !G.modal) actualizar(dt);
   RENDER.dibujar();
   UI.hud(dt);
@@ -19,7 +26,7 @@ window.psBack = () => {
   return 'exit';
 };
 // Al minimizar la app: pausa
-window.juegoSilencio = si => { AUDIO.silencio(si); if (si && G && !G.fin && !G.modal) UI.pausa(); };
+window.juegoSilencio = si => { if (!si || !OPC.datos.fondo) AUDIO.silencio(si); if (si && G && !G.fin && !G.modal) UI.pausa(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.fin && !G.modal) UI.pausa(); });
 
 UI.menu();
