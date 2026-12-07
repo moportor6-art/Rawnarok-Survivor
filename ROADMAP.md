@@ -67,68 +67,78 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 
 ## Cómo se lee lo que sigue
 
-- Las versiones grandes van **partidas en entregas** (0.10.1, 0.10.2…). Cada entrega se publica sola, se puede jugar y no rompe el guardado.
-- En cada entrega: **qué cambia**, **dónde** (archivos), **🗂 data.grf** cuando hace falta sacar recursos nuevos (hay que pedirle el RAR al dueño) y **✔ prueba** (qué se agrega a `tests/smoke.cjs`).
-- Orden: arreglos → personaje permanente → sistemas de RO (Job/SP, equipo) → contenido (MVP) → pulido → 1.0.
+- **Pasos chicos y rápidos.** Cada paso es una actualización que se publica sola, se juega y no rompe el guardado. Al terminarlo: número en `app/build.gradle`, ✅ aquí y la prueba (`tests/smoke.cjs`) en verde.
+- En cada paso: **qué cambia**, **dónde** y **✔ prueba**. 🗂 = usa recursos del `data.grf` (ya entregado: RAR de 13 partes, dic 2026).
+- El modo Survivor se queda siempre: salidas densas y habilidades automáticas. Lo MMO se va sumando alrededor.
 
-| Versión | Entregas | Peso | ¿Necesita data.grf? |
-|---|---|---|---|
-| 0.9.1 Arreglos | 1 | chica | no |
-| 0.9.2 Opciones | 1 | chica | no |
-| 0.9.3 Claridad + Auto | 1 | chica | no |
-| 0.10 Personajes + Prontera | 3 | **grande** | sí (Prontera, NPCs, íconos) |
-| 0.11 Job, Status y SP | 2 | media | sí (íconos de pasivas, ventanas) |
-| 0.12 Equipo | 3 | **grande** | sí (íconos de ítems) + rAthena |
-| 0.13 Equipo visible y slots | 2 | media | sí (sprites de sombreros y escudos) |
-| 0.14 Ataques de MVP | 2 | media | sí (efectos .str y sonidos) |
-| 0.15 Pulido | 2 | media | no |
-| 1.0 Estable | 1 | media | no |
+| Fase | Pasos | Qué se gana |
+|---|---|---|
+| **A · Arreglos y comodidad** | 0.9.1 → 0.9.5 | el juego actual se siente bien |
+| **R · Recursos** | R | se saca del .grf todo lo de B a E de una vez |
+| **B · Personaje que vive** | 0.10.1 → 0.10.5 | 9 personajes, Prontera, salidas sin límite |
+| **C · Atributos, Job y SP** | 0.11.1 → 0.11.4 | el personaje crece como en RO |
+| **D · Equipo** | 0.12.1 → 0.13.3 | ~250 ítems, equipo visible, slots |
+| **E · Cierre** | 0.14.1 → 1.0 | MVP con ataques, logros, balance final |
 
 ---
 
-## 🔴 0.9.1 · Arreglos de animación y de monstruos
-Lo más visible hoy. Causas ya ubicadas en el código:
+## Fase A · Arreglos y comodidad
 
-- **La cara se mueve como loca al quedarte quieto.** En RO la acción 0 (quieto) de la cabeza no es una animación: sus 3 cuadros son *mirar al frente / izquierda / derecha* y el cliente elige uno. `personaje.js` (`deLista`) los recorre con el tiempo. Arreglo: en quieto usar siempre el cuadro 0 de la cabeza (y el que toque al girar).
-- **La pose de ataque se queda congelada.** `render.js` pone la guardia (acción 4) durante 3 s después de cada habilidad y la revisa **antes** que andar; como las habilidades salen solas cada pocos segundos, casi nunca se ve caminar y el personaje se desliza en guardia. Arreglo: andar tiene prioridad sobre guardia y la guardia dura ~1 s.
-- **Monstruos atrapados en los bordes.** El campo de caminos (`mapa.js`, `campo()`) solo cubre 90 celdas alrededor del jugador; fuera de él o en celdas sin camino (`dist = -1`) el monstruo va en línea recta y se pega a muros y orillas. Arreglos: si no tiene camino, reubicarlo con `puntoAparicion()` tras ~2 s atascado (hoy solo pasa a más de 900 px y **nunca** con jefes); el empuje de los golpes y la separación entre monstruos no deben dejarlo en celdas sin camino.
-- **Angeling (y otros jefes) no aparece o no se mueve bien.** El jefe nace fuera de la vista, la barra del HUD sale de inmediato, Angeling camina lento (vel 50) y, como los jefes no se reubican, si se atora no llega nunca. Arreglo: los jefes nacen más cerca (en el borde de la vista), se reubican si se atoran y la barra del HUD aparece cuando entran en pantalla.
-- **Dónde:** `personaje.js`, `render.js`, `juego.js` (monstruos y `aparecerMonstruos`), `mapa.js`.
-- **✔ prueba:** quedarse quieto 5 s y revisar que el cuadro de la cabeza no cambie; caminar justo después de atacar debe usar la acción 1; ningún monstruo vivo más de 5 s sin camino; cada jefe visible en menos de 30 s tras aparecer.
+### 0.9.1 · Animación del personaje
+- **La cara se mueve sola al quedarte quieto.** En RO, la cabeza en quieto tiene 3 cuadros (mirar al frente, izquierda y derecha) y el cliente elige uno; el juego los va alternando con el tiempo (`personaje.js`, `deLista`). Arreglo: en quieto, la cabeza usa un solo cuadro.
+- **La pose de ataque se queda congelada.** La guardia (acción 4) dura 3 s tras cada habilidad y se revisa antes que andar (`render.js`); como las habilidades salen solas, casi nunca se ve caminar. Arreglo: andar manda sobre la guardia y la guardia dura ~1 s.
+- ✔ quieto 5 s sin cambio de cabeza; al caminar después de atacar se usa la acción 1.
 
-## 🔴 0.9.2 · Opciones gráficas y de sonido
-Hoy Opciones solo tiene volumen de música y efectos, más el actualizador.
+### 0.9.2 · Monstruos y jefes que no se atoran
+- El campo de caminos (`mapa.js`) cubre 90 celdas alrededor de ti; fuera de él, o en celdas sin camino, el monstruo va en línea recta y se pega a muros y orillas. Los jefes nunca se reubican.
+- Arreglo: monstruo que pasa ~2 s sin avanzar se reubica en un punto con camino; el empuje de los golpes y la separación entre monstruos no los dejan en celdas sin camino; también aplica a jefes.
+- **Angeling y los jefes:** nacen en el borde de la vista (no lejos), se reubican si se atoran y la barra del HUD sale cuando entran en pantalla.
+- ✔ ningún monstruo más de 5 s sin camino; cada jefe visible en menos de 30 s.
 
-- **Gráficos:** calidad de imagen (resolución del canvas: hoy `dpr` máx. 2 → Alta 2, Media 1.5, Baja 1), efectos (todos / reducidos: menos de 90 a la vez), cadáveres sí/no, números de daño sí/no, mostrar FPS.
-- **FPS:** 30, 60 o **sin límite**. Aclaración: en el WebView de Android "sin límite" llega hasta la frecuencia de la pantalla (120 Hz en el Poco); más que eso no se puede. Hoy el juego ya corre a la frecuencia de la pantalla sin opción de bajarla.
-- **Sonido:** música, efectos, sonidos de monstruos aparte, silenciar al minimizar (ya lo hace; se vuelve opción).
-- **Guardado:** nueva clave `ro-opciones` (`ro-vol` se migra adentro).
-- **Dónde:** `index.html` (ventana `opciones`), `ui.js`, `render.js`, `principal.js`, `audio.js`.
-- **✔ prueba:** cambiar cada opción, recargar y ver que se conserva; correr partida en Baja y en Alta.
+### 0.9.3 · Opciones: gráficos, FPS y sonido
+- **Gráficos:** calidad (resolución del canvas Alta/Media/Baja), efectos todos/reducidos, cadáveres sí/no, números de daño sí/no, mostrar FPS.
+- **FPS:** 30, 60 o sin límite (en el WebView de Android el máximo es la frecuencia de la pantalla, 120 Hz en el Poco). Sin límite queda por defecto.
+- **Sonido:** música, efectos y sonidos de monstruos por separado; silenciar al minimizar.
+- Se guarda en `ro-opciones` (`ro-vol` se migra).
+- ✔ cada opción se conserva al recargar.
 
-## 🔴 0.9.3 · Claridad de atributos y cartas + Auto
-- **Atributos con explicación clara:** nombre + para qué sirve + a qué clases conviene. Ej.: "DES (DEX): +2% daño y +3% vel. de proyectil · mejor para Arquero, Cazador, Mago". Va en `ATRIBUTOS` de `datos.js`, en las cartas de subir de nivel y en la ventana de estado de la pausa.
-- **Cartas:** cada carta de `CARTAS` gana un campo `clases` y la ventana muestra "Recomendada para: …"; las que sirven a tu clase actual se marcan.
-- **Auto (versión Survivor):** como hoy los atributos salen en las opciones al subir de nivel (+3 cada uno) y no hay puntos para repartir, Auto aquí significa **elegir solo la opción al subir de nivel** según un perfil por clase: Mago INT-DEX, Espadachín STR-VIT-AGI, Ladrón AGI-STR, Arquero DEX-AGI, Acólito INT-VIT, Mercader STR-VIT. Prioriza habilidades de la clase, luego atributos del perfil, luego cartas recomendadas. Interruptor en la pausa y en la ventana de subir de nivel; apagado elige el jugador. No pausa el juego mientras está encendido.
-- El reparto de puntos a mano con botón Auto llega en la **0.11.1**, cuando exista la ventana Status.
-- **Dónde:** `datos.js`, `juego.js` (`opcionesSubida`, `aplicarOpcion`), `ui.js`.
-- **✔ prueba:** partida con Auto encendido que llegue a 2ª clase sin tocar nada.
+### 0.9.4 · Atributos y cartas claros + Auto
+- Cada atributo con nombre claro, qué hace y a qué clases conviene. Ej.: "DES (Destreza): +2% daño y +3% vel. de proyectil · mejor para Arquero, Cazador, Mago".
+- Cada carta dice "Recomendada para: …" y se marca si sirve a tu clase.
+- **Auto al subir de nivel** con perfil elegible (Mago INT-DES, Guerrero FUE-AGI, Ladrón AGI-FUE, Arquero DES-AGI, Acólito INT-VIT, Mercader FUE-VIT): elige solo la opción sin pausar. Apagado, eliges tú.
+- ✔ partida con Auto que llega sola a 2ª clase.
+
+### 0.9.5 · Menú e identidad estilo RO
+- Pantalla de inicio y menús con las piezas originales de la interfaz de RO (ventana de login, botones, fondos): fácil de entender y sin romper la estética.
+- Menú ordenado: Jugar, Personaje, Opciones (con pestañas Gráficos / Sonido / Controles / Actualizador), Salir.
+- **Cómodo en PC:** la interfaz se escala bien en pantallas grandes, con ratón y teclado (Esc para atrás); en el teléfono, botones grandes.
+- **Ícono:** el ícono de Ragnarok que entregó el dueño, para la APK y el menú. Es arte de fan, no del .grf; se usa por decisión del dueño.
+- 🗂 piezas de la interfaz de login y de `basic_interface`.
+- ✔ el menú se recorre con táctil, ratón y teclado.
 
 ---
 
-## 🟡 0.10 · Personajes permanentes + Prontera (el giro grande, en 3 entregas)
-Objetivo: pasar de "una partida" a "un personaje que vive". Es el cambio más delicado por el guardado, por eso primero va el guardado solo y después el mundo.
+## Fase R · Sacar recursos (una sola vez)
+Descomprimir el RAR y sacar del `data.grf` todo lo que piden las fases B a E, para no volver a abrirlo en cada paso:
+- Mapa de **Prontera** (completo: el tamaño de la APK no es prioridad para el dueño).
+- Sprites de NPC: Kafra, Hollegren, estilista, vendedores, maestros de clase, cuidador de mascotas y los NPCs de adorno de Prontera.
+- Interfaz: diálogo de NPC, tienda, inventario, equipo, Status, Skill, barras de Job y SP, login.
+- Íconos de ítems y consumibles (Poción Roja/Azul, Ala de Mosca/Mariposa), de pasivas y de los ~250 ítems de la fase D.
+- Sprites de sombreros (arriba, medio, abajo) y escudos ♂/♀ por clase.
+- Efectos .str y sonidos de los ataques de los 9 MVP.
+- Música de Prontera.
 
-### 0.10.1 · Guardado nuevo y 9 personajes
-- Selección estilo login de RO: 9 ranuras en 3 páginas, crear y borrar (con confirmación), vista del personaje animado con su clase y nivel.
-- Guardado nuevo en una sola clave `ro-guardado` (estructura de abajo). Cada personaje guarda nivel, clase, habilidades, atributos, zeny, mascotas y refinamiento; el almacén es compartido.
-- **Migración automática:** el `ro-pj` actual se vuelve el personaje 1 y recibe el zeny, mejoras Kafra, refinamiento, mascotas y Renacer de `ro-cuenta`; `ro-records` pasa a récords del personaje 1. Las claves viejas se dejan como respaldo una versión más.
-- **Exportar e importar** el guardado (texto/archivo) desde Opciones. En la APK hace falta una función nueva en la envoltura Java para guardar/abrir el archivo.
-- Mientras tanto la partida sigue igual (elegir mundo, 15 min): esta entrega solo cambia **dónde** se guarda.
-- **Dónde:** `cuenta.js` (se vuelve `guardado.js`), `personaje.js`, `ui.js`, `index.html`, Java (exportar/importar).
-- **✔ prueba:** cargar un `localStorage` de la 0.9 y comprobar que el personaje 1 conserva todo; exportar → borrar → importar.
+---
 
-Estructura de guardado:
+## Fase B · Personaje que vive (0.10)
+
+### 0.10.1 · 9 personajes y guardado nuevo
+- Selección estilo login de RO: 9 ranuras en 3 páginas; crear y borrar con confirmación.
+- Guardado en `ro-guardado` (estructura abajo). **Migración automática:** el personaje actual pasa a la ranura 1 con su zeny, mejoras Kafra, refinamiento, mascotas, Renacer y récords; las claves viejas se quedan de respaldo.
+- **Exportar e importar** el guardado desde Opciones (en la APK, función nueva en Java para guardar/abrir el archivo).
+- La partida sigue igual (elegir mundo, 15 min): solo cambia dónde se guarda.
+- ✔ cargar un guardado de la 0.9 y que no se pierda nada; exportar → borrar → importar.
+
 ```json
 {
   "version": 10,
@@ -145,111 +155,119 @@ Estructura de guardado:
   "settings": {}
 }
 ```
-(`jobLevel`, `skillPoints` y `equipment` quedan listos pero vacíos hasta la 0.11 y la 0.12.)
 
-### 0.10.2 · Prontera, ciudad segura
-- Mapa real de **Prontera** con su música original, con las mismas herramientas de mapas. Prontera es mucho más grande que los campos (≈ 312×392 celdas): se recorta a la zona centro-sur (fuente, Kafra, tiendas, puerta sur) para no inflar la APK (hoy los 6 mapas pesan 42 MB).
-- NPCs con sus sprites originales, se habla tocándolos: **Kafra** (guardar, almacén compartido, teletransporte a los mundos + los servicios actuales), **vendedor de herramientas** (Poción Roja, Ala de Mosca, Ala de Mariposa), **Hollegren** (refinar, pasa aquí desde la Kafra), **estilista** (peinado y colores, lo que hoy hace "Personaje"), **maestros de clase** (el cambio de clase se hace solo aquí), **cuidador de mascotas**.
-- Al entrar con un personaje apareces en Prontera. El menú "Elegir mundo" se vuelve el teletransporte de la Kafra.
-- **🗂 data.grf:** `prontera` (.rsw/.gnd/.gat/.rsm), sprites de NPC (Kafra, Hollegren, estilista, maestros, vendedor), íconos de Ala de Mosca/Mariposa, ventana de diálogo de NPC y de tienda de `basic_interface`.
-- **Dónde:** `tools/` (sacar y renderizar el mapa), `mapa.js` (zona segura, sin monstruos), `ui.js` (diálogos y tiendas), `datos.js` (NPCs).
-- **✔ prueba:** entrar a Prontera, hablar con cada NPC, comprar una poción, refinar, teletransportarse.
+### 0.10.2 · Prontera
+- Al entrar con un personaje apareces en **Prontera**: zona segura, sin monstruos, con su música original. Caminas con los mismos controles.
+- Salida por la **puerta sur** al Campo de Prontera (la partida de 15 min de siempre, por ahora).
+- 🗂 mapa y música de Prontera (fase R).
+- ✔ entrar, caminar, salir por la puerta sur, volver.
 
-### 0.10.3 · Salidas de caza sin límite
-- Salir caminando por la **puerta sur** al Campo de Prontera; desde la Kafra, a los otros mundos.
-- **Sin límite de tiempo.** Hoy la dificultad sube con el tiempo de la partida (aparición `1.2 + t/25` y vida `1 + t/300` en `juego.js`): sin límite crecería para siempre, así que se cambia por **ciclos**: la oleada sube durante ~15 min y vuelve a empezar al matar al MVP; la dificultad base la pone el mapa.
-- Los **MVP reaparecen** cada X minutos (con aviso); los jefes intermedios por ciclo.
-- Al morir: **−1% de la exp del nivel** (sin bajar de nivel) y vuelves a Prontera con lo recogido. **Ala de Mariposa:** vuelves con todo. **Ala de Mosca:** te mueve a otro punto del mapa.
-- Las mejoras al azar al subir de nivel siguen dentro de la salida; los niveles, zeny y cartas ya son del personaje.
-- **Balance de zeny y exp** (40k zeny en una partida del primer mapa es demasiado): con un personaje que ya no se reinicia, bajar el zeny por monstruo (hoy `exp × 2`, ×1.5 al ganar) y ajustar la curva de exp. Se fija aquí; el ajuste fino queda para la 1.0.
-- El récord por mapa pasa a "mejor salida" (tiempo y muertes).
-- **✔ prueba:** salir por la puerta sur, morir y volver con −1%, usar Ala de Mariposa, ver reaparecer un MVP.
+### 0.10.3 · NPCs de Prontera
+- Se habla tocándolos (o con clic), con la ventana de diálogo original.
+- **Con función:** Kafra (guardar, almacén compartido, teletransporte a los mundos + mejoras actuales), Hollegren (refinar, pasa de la Kafra a él), estilista (peinado y colores), cuidador de mascotas (elegir mascota).
+- **Todos los demás NPCs de Prontera** puestos en su lugar y usables: al hablarles dicen **"Próximamente"** hasta que tengan función (vendedores, maestros de clase, etc.).
+- ✔ hablar con cada NPC; los de "Próximamente" no rompen nada.
 
----
+### 0.10.4 · Inventario de consumibles y vendedor de herramientas
+- Inventario básico (solo consumibles por ahora) con su ventana original.
+- **Vendedor de herramientas:** Poción Roja, Poción Azul (lista para la 0.11.3), Ala de Mosca, Ala de Mariposa.
+- Atajos para usar pociones y alas en la barra.
+- ✔ comprar, usar en partida, que se guarde.
 
-## 🟡 0.11 · Job Level, Status y SP (en 2 entregas)
-
-### 0.11.1 · Nivel de Job y ventana Status
-- **Nivel base y nivel de Job separados**, con barras de Base y Job como en RO. Los puntos de habilidad salen del Job.
-- Cambio de clase en el maestro: Job 10 para 1ª clase y Job 40 para 2ª (hoy es nivel base 10 y 40).
-- **Ventana Status original** (Str…Luk con sus botones +). Los puntos de atributo por nivel base siguen la tabla de RO pre-renewal, adaptada a la velocidad del Survivor.
-- **Botón Auto** que reparte según la build de la clase (los perfiles de la 0.9.3) y reparto a mano cuando quieras. Con esto, las opciones de "+3 atributo" salen de las mejoras al azar.
-- **🗂 data.grf:** piezas de la ventana Status y de las barras de Job de `basic_interface`.
-- **✔ prueba:** subir de Job, repartir a mano y con Auto, cambio de clase en el maestro con Job 10.
-
-### 0.11.2 · SP, ventana Skill y pasivas
-- **SP:** barra azul; cada habilidad gasta SP. Se recupera con INT, Poción Azul o **sentándote** (acción de RO "sentado"). Las habilidades se siguen lanzando solas, pero solo si alcanza el SP; con poco SP se prioriza el ataque básico.
-- **Ventana Skill original**: subir habilidades con puntos de Job, con requisitos como en RO.
-- **Pasivas clásicas** por clase: Sword Mastery, Increase HP Recovery, Owl's Eye, Vulture's Eye, Double Attack, Increase SP Recovery, Demon Bane, Divine Protection, Enlarge Weight Limit, Discount… (lista exacta por clase al empezar la entrega).
-- Las mejoras al azar tipo Survivor quedan como **bonos temporales** de cada salida (se pierden al volver a Prontera).
-- **🗂 data.grf:** íconos de las pasivas nuevas, ventana Skill, Poción Azul, sprite de sentado (ya viene en el cuerpo de cada clase).
-- **✔ prueba:** quedarse sin SP y recuperarlo sentado; cada clase con sus pasivas.
+### 0.10.5 · Salidas de caza sin límite
+- **Sin límite de tiempo.** La dificultad, que hoy crece con el tiempo y crecería para siempre, pasa a **ciclos**: sube ~15 min y vuelve a empezar al matar al MVP.
+- **MVP que reaparecen** cada X minutos, con aviso.
+- **Morir:** pierdes 1% de la exp del nivel (sin bajar de nivel) y vuelves a Prontera. **Ala de Mariposa:** vuelves con todo. **Ala de Mosca:** te mueve a otro punto.
+- **Maestros de clase:** el cambio de clase se hace con ellos en Prontera (en la salida te avisa que ya puedes).
+- **Bajar zeny y exp** (40k zeny en el primer mapa es demasiado) ahora que el personaje no se reinicia.
+- Récords por personaje: mejor salida por mapa.
+- ✔ salir, morir y volver con −1%, Ala de Mariposa, MVP que reaparece, cambio de clase en Prontera.
 
 ---
 
-## 🟡 0.12 · Equipo (≈250 ítems, en 3 entregas)
-Datos de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`): ataque, defensa, peso, nivel, clases que lo usan, slots. Íconos y nombres del `.grf`. Se convierten con una herramienta nueva `tools/hacer_items.py` a `js/items-datos.js` (generado).
+## Fase C · Atributos, Job y SP (0.11)
 
-### 0.12.1 · Inventario, equipo y armas (~70 ítems)
-- **Ventanas originales de inventario y equipo**; equipar/quitar; el arma da ATK y cambia el daño.
-- El refinamiento actual del arma pasa al arma equipada.
-- **Armas:** Knife (1201), Cutter, Main Gauche, Dirk, Dagger, Stiletto · Sword (1101), Falchion, Blade, Rapier, Scimitar, Saber · Katana, Slayer, Bastard Sword, Two-Handed Sword, Claymore · Bow (1701), Composite Bow, Great Bow, Crossbow, Arbalest · Rod, Wand, Staff, Arc Wand (1601+) · Mace, Club, Morning Star · Spear, Pike, Javelin · Axe, Battle Axe · Jur, Katar · Knuckle básicos.
-- **Vendedor de armas** en Prontera; cada mapa suelta las suyas.
-- **🗂 data.grf:** íconos (`item\`), ventanas de inventario y equipo.
+### 0.11.1 · Nivel de Job
+- Nivel base y **nivel de Job** separados, con sus barras como en RO. El cambio de clase pide Job 10 (1ª) y Job 40 (2ª).
+- ✔ subir de Job y cambiar de clase con el maestro.
 
-### 0.12.2 · Armaduras, escudos, capas y botas (~90 ítems)
-- **Armaduras:** Cotton Shirt (2301), Jacket, Adventurer's Suit, Mantle, Coat, Mink Coat, Padded Armor, Chain Mail, Full Plate, Silk Robe, Saint's Robe, Mage Coat, Thief Clothes, Tights…
-- **Escudos:** Guard, Buckler, Shield, Mirror Shield (nivel bajo-medio). **Capas:** Hood, Muffler, Manteau. **Botas:** Sandals, Shoes, Boots, Greaves.
-- **DEF y MDEF reales** (hoy no hay defensa: el daño de los monstruos entra completo).
-- **Vendedor de armaduras** en Prontera.
+### 0.11.2 · Ventana Status y Auto
+- Puntos de atributo por nivel base con la **ventana Status original** (Str…Luk con sus +).
+- **Botón Auto** con el perfil elegido (los de la 0.9.4) y reparto a mano cuando quieras. Las opciones "+3 atributo" del Survivor salen de las mejoras al azar.
+- ✔ repartir a mano y con Auto.
 
-### 0.12.3 · Accesorios, sombreros y botín por mapa (~90 ítems)
-- **Accesorios:** Ring, Earring, Necklace, Glove, Brooch, Rosary, Clip, Critical Ring, Safety Ring (Kafra Ring opcional).
-- **Sombreros icónicos** (~30-40, nivel bajo-medio): Poring Hat, Bunny Band, Raccoon Hat, Panda Hat, Straw Hat, Magician Hat, Headset, Safety Helmet… (en esta entrega dan sus bonos; se **ven** en la 0.13.1).
-- **Botín por mapa:** cada mundo suelta lo suyo según los drops de rAthena de sus monstruos.
-- **✔ prueba (las 3):** equipar cada tipo, ver el cambio en la ventana de estado, comprar y vender.
+### 0.11.3 · SP
+- Barra azul; cada habilidad gasta SP. Se recupera con INT, Poción Azul o **sentándote** (acción de RO). Las habilidades siguen saliendo solas si alcanza el SP; con poco SP, ataque básico.
+- ✔ quedarse sin SP y recuperarlo sentado.
 
----
-
-## 🟡 0.13 · Equipo visible y slots (en 2 entregas)
-
-### 0.13.1 · Sombreros y escudos visibles
-- Sombreros (arriba, medio, abajo) y escudos dibujados sobre el personaje como en RO, con sus anclajes y en las 8 direcciones; `hacer_pj.py` saca sus capas.
-- **🗂 data.grf:** sprites de accesorios (`악세사리`) ♂/♀ y de escudos por clase.
-
-### 0.13.2 · Slots de cartas y refinar cada pieza
-- Las cartas se insertan en los slots del equipo (como en RO, ya no como mejora al azar). Las cartas que ya tiene el personaje se guardan en el inventario.
-- **Hollegren** refina cada pieza (arma +10 con sus probabilidades actuales; armaduras con su tabla).
-- **✔ prueba:** insertar carta, refinar armadura, ver el sombrero en las 8 direcciones.
+### 0.11.4 · Ventana Skill y pasivas
+- **Ventana Skill original**: puntos de Job, requisitos como en RO.
+- **Pasivas clásicas** por clase (Sword Mastery, Increase HP Recovery, Owl's Eye, Vulture's Eye, Double Attack, Increase SP Recovery, Demon Bane, Divine Protection, Discount…).
+- Las mejoras al azar tipo Survivor quedan como **bonos temporales** de cada salida.
+- ✔ cada clase con sus pasivas.
 
 ---
 
-## 🟢 0.14 · Ataques especiales de los MVP (en 2 entregas)
-Hoy los MVP son jefes fuertes sin habilidades propias. Cada uno recibe 2-3 ataques con sus efectos .str y sonidos originales, avisados para poder esquivarlos.
+## Fase D · Equipo (0.12 y 0.13)
+Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + íconos y nombres del `.grf`, convertidos con `tools/hacer_items.py` → `js/items-datos.js`.
 
-- **0.14.1:** Baphomet, Golden Thief Bug, Moonlight Flower, Eddga.
-- **0.14.2:** Orc Lord, Orc Hero, Osiris, Phreeoni, Dark Lord.
-- **🗂 data.grf:** efectos .str y .wav de sus habilidades (ej. Earthquake, Meteor Storm del Dark Lord, invocaciones).
-- **✔ prueba:** cada MVP usa sus ataques al menos una vez.
+### 0.12.1 · Armas e inventario completo
+- Ventanas originales de inventario y equipo; equipar y quitar; el arma da ATK. El refinamiento actual pasa al arma equipada.
+- ~70 armas: Knife (1201), Cutter, Main Gauche, Dirk, Dagger, Stiletto · Sword (1101), Falchion, Blade, Rapier, Scimitar, Saber · Katana, Slayer, Bastard Sword, Two-Handed Sword, Claymore · Bow (1701), Composite Bow, Great Bow, Crossbow, Arbalest · Rod, Wand, Staff, Arc Wand (1601+) · Mace, Club, Morning Star · Spear, Pike, Javelin · Axe, Battle Axe · Jur, Katar · Knuckle básicos.
 
-## 🟢 0.15 · Pulido (en 2 entregas)
-- **0.15.1 · Logros y opciones completas:** logros (primer MVP, cada mundo, refinar +10, 2ª clase, Renacer…) con su ventana; récords por personaje. Opciones que faltan: vibración (función nueva en Java), joystick fijo, tamaño del HUD.
-- **0.15.2 · Tamaño y rendimiento en Android:** la APK pesa ~85 MB (mapas 42 MB, música 12 MB, sprites 11 MB). Cargar solo el mapa en curso, revisar la calidad de los mosaicos y pasar a WebGL solo si en el teléfono baja de 60 FPS con 320 monstruos.
+### 0.12.2 · Armaduras, escudos, capas y botas
+- ~90 piezas: Cotton Shirt (2301), Jacket, Adventurer's Suit, Mantle, Coat, Mink Coat, Padded Armor, Chain Mail, Full Plate, Silk Robe, Saint's Robe, Mage Coat, Thief Clothes, Tights… · Guard, Buckler, Shield, Mirror Shield · Hood, Muffler, Manteau · Sandals, Shoes, Boots, Greaves.
+- **DEF y MDEF reales** (hoy el daño de los monstruos entra completo).
 
-## 🟢 1.0 · Versión estable
-- **Balance final** por mapa y por clase con todo lo anterior (equipo, SP, Job). Hoy en la simulación sin moverse el Acólito y el Ladrón a veces no llegan a nivel 40 en 15 min.
-- **Pruebas a fondo** en teléfono (Poco F8 Ultra del dueño) y PC, sin errores conocidos.
+### 0.12.3 · Accesorios y sombreros
+- ~90 piezas: Ring, Earring, Necklace, Glove, Brooch, Rosary, Clip, Critical Ring, Safety Ring · sombreros icónicos (~30-40): Poring Hat, Bunny Band, Raccoon Hat, Panda Hat, Straw Hat, Magician Hat, Headset, Safety Helmet…
+
+### 0.12.4 · Tiendas y botín por mapa
+- Vendedores de armas y armaduras en Prontera (dejan de decir "Próximamente").
+- Cada mundo suelta lo suyo según los drops de rAthena de sus monstruos.
+- ✔ (0.12.x) equipar cada tipo, ver el cambio en Status, comprar y vender.
+
+### 0.13.1 · Sombreros visibles
+- Arriba, medio y abajo dibujados sobre la cabeza en las 8 direcciones, como en RO.
+
+### 0.13.2 · Escudos visibles
+- El escudo en la mano, por clase y sexo.
+
+### 0.13.3 · Slots de cartas y refinar cada pieza
+- Las cartas se insertan en los slots del equipo; las que ya tiene el personaje pasan al inventario.
+- Hollegren refina cada pieza (arma con sus probabilidades actuales; armaduras con su tabla).
+- ✔ insertar carta, refinar armadura, ver sombrero y escudo en las 8 direcciones.
+
+---
+
+## Fase E · Cierre
+
+### 0.14.1 · Ataques de MVP (1ª tanda)
+- Baphomet, Golden Thief Bug, Moonlight Flower y Eddga: 2-3 ataques cada uno, con sus efectos y sonidos originales y aviso para esquivar.
+
+### 0.14.2 · Ataques de MVP (2ª tanda)
+- Orc Lord, Orc Hero, Osiris, Phreeoni y Dark Lord.
+
+### 0.15.1 · Logros
+- Primer MVP, cada mundo, refinar +10, 2ª clase, Renacer…, con su ventana; por personaje.
+
+### 0.15.2 · Opciones que faltan
+- Vibración (función nueva en Java), joystick fijo, tamaño del HUD.
+
+### 1.0 · Versión estable
+- **Balance final** por mapa y por clase con todo puesto (equipo, Job, SP).
+- **Pruebas a fondo** en el teléfono del dueño y en PC, sin errores conocidos.
 
 ---
 
 ## 🔵 Después de la 1.0
-- **Modo clásico** (clic para atacar, monstruos repartidos por el mapa, sin oleadas) **junto** al modo Survivor, que se mantiene.
-- Quests con guías y flechas claras (estilo tutorial + indicadores en el mapa).
+- **Modo clásico** (clic para atacar, monstruos repartidos, sin oleadas) junto al Survivor.
+- **Quests con guías y flechas** (tutorial + indicadores en el mapa), muy fáciles de entender.
 - Clases 2-2: Cruzado, Sabio, Bardo/Bailarina, Monje, Pícaro, Alquimista.
-- Más mundos, monstruos e ítems por tandas: drops de cada mapa → Glast Heim / Morroc altos + materiales de refinado → cartas completas y consumibles → el resto por categorías.
-- Desbloquear los mundos en orden; halcón sobre el hombro del Cazador; agua animada; en las Alcantarillas, no ver el agua fuera de los pasillos.
+- Ítems por tandas: drops de cada mapa → Glast Heim / Morroc altos + materiales de refinado → cartas completas y consumibles → el resto por categorías.
+- Más mundos y monstruos; desbloquear mundos en orden; halcón en el hombro del Cazador; agua animada; en las Alcantarillas no ver el agua fuera de los pasillos.
 
 ## Riesgos
-- **Guardado (0.10.1):** es lo más delicado; por eso va solo, con migración probada y respaldo de las claves viejas.
-- **Tamaño de la APK:** Prontera y el equipo visible suman peso; se recorta Prontera y la 0.15.2 revisa todo.
-- **data.grf:** de la 0.10.2 en adelante casi todas las entregas necesitan recursos nuevos; conviene que el dueño suba el RAR una vez y se saque todo lo de 0.10 a 0.14 de una sola pasada.
+- **Guardado (0.10.1):** lo más delicado; va solo, con migración probada y respaldo.
+- **Cambio de clase solo en Prontera (0.10.5):** cambia el ritmo del Survivor; si se siente lento, se puede permitir en la salida con un objeto.
+- **Tamaño de la APK:** sube con Prontera y el equipo; no es prioridad para el dueño (teléfono de 16 GB de RAM), así que no se recorta contenido.

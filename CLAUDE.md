@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.0.** Siguen 0.9.1-0.9.3 (arreglos, opciones, claridad + Auto), 0.10 (personajes + Prontera), 0.11 (Job, Status, SP), 0.12 (equipo), 0.13 (equipo visible), 0.14 (MVP), 0.15 (pulido) y la **1.0** estable. Las versiones grandes van en entregas (0.10.1, 0.10.2…).
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.0.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -88,14 +88,16 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-El plan exacto, partido en entregas, está en `ROADMAP.md` (con causas de los bugs, archivos, recursos del .grf y prueba de cada entrega). Siguiente: **0.9.1**.
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Siguiente: **0.9.1**.
 
-1. **0.9.1 arreglos:** cara que tiembla en quieto (la cabeza recorre sus 3 cuadros de mirada en `personaje.js`), pose de guardia que tapa el andar (`render.js`), monstruos y jefes atascados fuera del campo de caminos (`mapa.js`, `juego.js`), Angeling que no llega.
-2. **0.9.2** opciones gráficas, FPS (30/60/sin límite = frecuencia de pantalla) y sonido. **0.9.3** explicación de atributos y cartas por clase + Auto al subir de nivel.
-3. **0.10.1** guardado nuevo con 9 personajes y migración de `ro-pj`, `ro-cuenta`, `ro-records`; exportar/importar. **0.10.2** Prontera con NPCs. **0.10.3** salidas sin límite, MVP que reaparecen, −1% exp al morir, Ala de Mariposa, bajar zeny/exp.
-4. **0.11** Job + Status con Auto; SP + Skill + pasivas. **0.12** equipo en 3 tandas (rAthena pre-re). **0.13** equipo visible y slots. **0.14** ataques de los 9 MVP. **0.15** logros, opciones restantes, tamaño de la APK.
-5. **1.0** balance final y pruebas en teléfono (Poco F8 Ultra del dueño) y PC. **Después:** modo clásico, quests, clases 2-2, más contenido.
-6. Detalle anotado: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
+- **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 atributos y cartas claros + Auto · 0.9.5 menú estilo RO, cómodo en PC, ícono del dueño.
+- **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).
+- **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 consumibles y vendedor · 0.10.5 salidas sin límite, −1% exp, alas, maestros de clase, bajar zeny/exp.
+- **C · 0.11.1-0.11.4:** Job, Status + Auto, SP, Skill + pasivas.
+- **D · 0.12.1-0.13.3:** equipo rAthena por tipo, tiendas y botín, sombreros y escudos visibles, slots y refinar piezas.
+- **E · 0.14.1-1.0:** ataques de los 9 MVP, logros, opciones restantes, balance y pruebas.
+- El tamaño de la APK no es prioridad para el dueño: no se recorta contenido por peso.
+- Detalle: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
 
 ## Estado de la cuenta del jugador (localStorage)
 
