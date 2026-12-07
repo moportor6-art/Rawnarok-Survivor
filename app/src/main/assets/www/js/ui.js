@@ -209,7 +209,12 @@ const UI = (() => {
     ver('fin');
   }
 
-  function opciones() {
+  let origenOpc = 'menu';
+  function opciones(origen = 'menu') {
+    origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
+    if (origenOpc === 'pausa') G.modal = 'opciones';
+    pestanaOpc('graficos');
+    $('op-joy').value = OPC.datos.joy; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -304,6 +309,7 @@ const UI = (() => {
   // HUD: se refresca unas 10 veces por segundo
   let hudT = 0;
   function hud(dt) {
+    $('teclas-ayuda').style.display = OPC.datos.teclas && G && !G.modal && !G.fin ? 'block' : 'none';
     if (!G || (hudT -= dt) > 0) return; hudT = 0.1;
     const P = G.P;
     const pv = P.vida / G.D.vidaMax;
@@ -347,7 +353,50 @@ const UI = (() => {
   $('salir-no').onclick = menu;
   $('op-buscar').onclick = () => NATIVO && NATIVO.updCheck();
   $('op-reset').onclick = () => NATIVO && NATIVO.updReset();
-  $('op-volver').onclick = menu;
+  // Opciones: pestañas, volver al lugar de donde se abrió (menú o pausa)
+  function pestanaOpc(id) {
+    for (const b of document.querySelectorAll('.op-tabs button')) b.classList.toggle('activo', b.dataset.op === id);
+    for (const p of document.querySelectorAll('.op-pag')) p.style.display = p.dataset.pag === id ? '' : 'none';
+  }
+  for (const b of document.querySelectorAll('.op-tabs button')) b.onclick = () => pestanaOpc(b.dataset.op);
+  function volverOpciones() {
+    if (origenOpc === 'pausa' && G && !G.fin) { G.modal = 'pausa'; pintarPausa(); ver('pausa'); } else menu();
+  }
+  $('op-volver').onclick = volverOpciones;
+  $('p-opciones').onclick = () => opciones('pausa');
+  $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
+  $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
+  $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
+  // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto
+  function escalaUI() {
+    const v = OPC.datos.ui, f = v === 'auto' ? Math.max(1, Math.min(2.2, Math.min(innerWidth / 900, innerHeight / 430))) : +v;
+    document.documentElement.style.setProperty('--ui', f.toFixed(3));
+  }
+  escalaUI(); window.addEventListener('resize', escalaUI); OPC.alCambiar(k => { if (k === 'ui') escalaUI(); });
+  // Teclado: Esc/P = pausa o atrás, Enter = botón principal de la ventana, 1-3 = elegir mejora o clase
+  const visible = id => $(id).style.display === 'flex';
+  window.addEventListener('keydown', e => {
+    const enCampo = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
+    if (e.code === 'Escape' || (e.code === 'KeyP' && !enCampo)) {
+      if (visible('opciones')) volverOpciones();
+      else if (G && !G.fin) { if (!G.modal || G.modal === 'pausa') pausa(); }
+      else if (G && G.fin) menu();
+      else if (['crear', 'mundos', 'kafra', 'salir'].some(visible)) menu();
+      return;
+    }
+    if (enCampo) return;
+    if (e.code === 'Enter' || e.code === 'NumpadEnter') {
+      const v = VENTANAS.find(visible); const b = v && $(v).querySelector('[data-enter]');
+      if (b && document.activeElement?.tagName !== 'BUTTON') { b.click(); e.preventDefault(); }
+      return;
+    }
+    const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code];
+    if (n !== undefined) {
+      const l = visible('subir') ? $('subir-ops') : visible('clase') && $('clase-ops').style.display !== 'none' ? $('clase-ops') : null;
+      const t = l && l.querySelectorAll('.tarjeta')[n];
+      if (t) t.click();
+    }
+  });
   $('op-musica').oninput = e => OPC.poner('musica', +e.target.value);
   $('op-efectos').oninput = e => OPC.poner('efectosVol', +e.target.value);
   $('op-monstruos').oninput = e => OPC.poner('monstruosVol', +e.target.value);
@@ -362,5 +411,5 @@ const UI = (() => {
   $('mundos-volver').onclick = menu;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones };
 })();

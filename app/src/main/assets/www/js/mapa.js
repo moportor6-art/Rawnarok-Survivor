@@ -5,7 +5,7 @@ const MAPA = (() => {
   const mosaicos = new Map();   // "i_j" -> imagen ya decodificada
   // Todo el mapa (suelo y hojas de objetos) se carga y se decodifica UNA vez al entrar, con pantalla de carga.
   // Antes se cargaba a pedazos mientras caminabas y se soltaba: en Payon y la Aldea Orca eso trababa el juego.
-  let total = 0, hechos = 0;
+  let total = 0, hechos = 0, cargaIdx = 0;
   function preparar(src, poner) {
     total++;
     const im = new Image(); im.src = src;
@@ -21,7 +21,7 @@ const MAPA = (() => {
     const bin = atob(M.col.bits), n = M.col.w * M.col.h;
     col = new Uint8Array(n);
     for (let i = 0; i < n; i++) col[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-    total = hechos = 0;
+    total = hechos = 0; cargaIdx = (Math.random() * 4) | 0;   // ilustración original de carga (basepic/loading00-03)
     const este = nuevo;
     hojas = new Array(M.hojas).fill(null);
     for (let h = 0; h < M.hojas; h++) preparar(`assets/mapas/${nuevo}/h${h}.webp`, b => { if (id === este) hojas[h] = b; });
@@ -109,5 +109,5 @@ const MAPA = (() => {
   }
 
   return { cargar, libre, mover, rumbo, distEn, actualizarCampo, dibujarSuelo, objetosVisibles, dibujarObjeto,
-           get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; } };
+           get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; }, get cargaIdx() { return cargaIdx; } };
 })();

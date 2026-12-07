@@ -20,7 +20,7 @@ requestAnimationFrame(bucle);
 
 // Botón atrás de Android: en partida pausa; en una ventana vuelve al menú; en el menú pregunta si salir
 window.psBack = () => {
-  if (G && !G.fin) { if (!G.modal || G.modal === 'pausa') UI.pausa(); return 'ok'; }
+  if (G && !G.fin) { if (G.modal === 'opciones') UI.volverOpciones(); else if (!G.modal || G.modal === 'pausa') UI.pausa(); return 'ok'; }
   if (G && G.fin) { UI.menu(); return 'ok'; }
   for (const id of ['opciones', 'crear', 'mundos', 'kafra', 'salir']) if ($(id).style.display === 'flex') { UI.menu(); return 'ok'; }
   return 'exit';

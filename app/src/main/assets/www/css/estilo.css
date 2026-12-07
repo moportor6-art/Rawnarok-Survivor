@@ -150,3 +150,18 @@ button.flecha.activo { border-image-source: url(../assets/ui/boton_on.png); }
 #clase-build { flex-direction: column; gap: 8px; }
 #pausa .ro-cuerpo > * { flex-shrink: 0; }   /* con desplazamiento, la ventana de estado no se encoge */
 .tarjeta .t-cuerpo span { overflow-wrap: anywhere; }
+
+/* 0.9.6: inicio con la pantalla de título original de RO (rag_title), interfaz escalable en PC, Opciones en pestañas */
+#menu { background: #f6c1cf url(../assets/ui/inicio.webp) left center / contain no-repeat; align-items: flex-end; justify-content: center; padding-right: max(5vw, 16px); }
+@media (max-aspect-ratio: 5/4) { #menu { background-position: center top; align-items: center; justify-content: flex-end; padding-right: 16px; } }
+.menu-caja { box-shadow: 0 4px 18px rgba(0,0,0,0.45); }
+.menu-caja .ro-titulo { display: flex; align-items: center; gap: 4px; }
+.m-icono { width: 16px; height: 16px; image-rendering: auto; }
+.ventana > *, #hud > *:not(#h-exp-barra):not(#h-aviso) { zoom: var(--ui, 1); }
+.op-tabs { display: flex; gap: 2px; width: 100%; border-bottom: 1px solid #8ea2cf; }
+.op-tabs button { min-width: 0; flex: 1; min-height: 30px; padding: 0 6px; font-size: 12px; border-width: 0 4px; opacity: 0.65; }
+.op-tabs button.activo { opacity: 1; }
+.op-pag { display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 150px; }
+.op-ayuda { font-size: 11px; color: #3f4a6a; text-align: left; }
+#teclas-ayuda { display: none; position: fixed; left: 8px; bottom: 6px; z-index: 4; pointer-events: none; font: 600 11px sans-serif; color: #fff; text-shadow: 0 1px 2px #000; zoom: var(--ui, 1); }
+#opciones .ro-ventana { width: min(430px, 94vw); }

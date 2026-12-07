@@ -78,6 +78,17 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => RENDER.dibujar());
     await page.screenshot({ path: `${OUT}/4-mvp.png` });
   });
+  await paso('menú estilo RO: fondo original, teclado y escala en PC', async () => {
+    const r = await page.evaluate(() => ({ fondo: getComputedStyle(document.getElementById('menu')).backgroundImage, ui: getComputedStyle(document.documentElement).getPropertyValue('--ui').trim() }));
+    if (!r.fondo.includes('inicio.webp')) throw new Error('el menú no usa el fondo de título original');
+    await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(300);
+    await page.evaluate(() => { G.pausa = true; UI.ver('menu'); });
+    await page.screenshot({ path: `${OUT}/1d-menu-pc.png` });
+    await page.evaluate(() => { UI.ver(null); G.pausa = false; });
+    const grande = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui').trim());
+    await page.setViewportSize({ width: 915, height: 412 }); await page.waitForTimeout(300);
+    if (!(+grande > 2)) throw new Error('la interfaz no crece en pantalla grande: ' + grande);
+  });
   await paso('animación: cabeza quieta y andar antes que la guardia', async () => {
     const r = await page.evaluate(() => {
       // quieto: el dibujo no debe cambiar con el tiempo (antes la cabeza recorría sus 3 cuadros de mirada)
@@ -98,12 +109,25 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   await paso('pausa', async () => { await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
   await paso('opciones: gráficos, FPS y sonido', async () => {
-    await page.evaluate(() => { G.pausa = true; UI.opciones(); });
-    await page.waitForSelector('#opciones', { state: 'visible' });
+    // desde la pausa, con pestañas, y al volver regresa a la pausa
+    await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' });
+    await page.click('#p-opciones'); await page.waitForSelector('#opciones', { state: 'visible' });
     await page.selectOption('#op-calidad', 'baja'); await page.selectOption('#op-fps', '30'); await page.selectOption('#op-efx', 'reducidos');
     await page.check('#op-verfps'); await page.uncheck('#op-numeros'); await page.uncheck('#op-cadaveres');
-    await page.fill('#op-monstruos', '0.3');
     await page.screenshot({ path: `${OUT}/5b-opciones.png` });
+    await page.click('.op-tabs button[data-op="sonido"]');
+    await page.fill('#op-monstruos', '0.3');
+    await page.click('.op-tabs button[data-op="controles"]');
+    await page.selectOption('#op-joy', 'grande');
+    await page.screenshot({ path: `${OUT}/5c-opciones-controles.png` });
+    await page.keyboard.press('Escape');   // Esc en Opciones = volver
+    await page.waitForSelector('#pausa', { state: 'visible' });
+    if (!(await page.evaluate(() => G.modal === 'pausa'))) throw new Error('Opciones no volvió a la pausa');
+    await page.keyboard.press('Escape');   // Esc en la pausa = seguir jugando
+    if (!(await page.evaluate(() => !G.modal && !G.pausa))) throw new Error('Esc no quitó la pausa');
+    const joy = await page.evaluate(() => document.getElementById('joy').style.width);
+    if (joy !== '136px') throw new Error('el tamaño del joystick no cambió: ' + joy);
+    await page.evaluate(() => OPC.poner('joy', 'normal'));
     const r = await page.evaluate(async () => {
       const guardado = JSON.parse(localStorage.getItem('ro-opciones') || '{}');
       const lienzo = document.getElementById('lienzo'), ancho = lienzo.width;

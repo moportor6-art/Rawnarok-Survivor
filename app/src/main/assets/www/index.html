@@ -11,6 +11,7 @@
 <canvas id="lienzo"></canvas>
 <div id="fps"></div>
 <div id="juego"></div>
+<div id="teclas-ayuda">WASD/flechas: moverse · Esc: pausa</div>
 <div id="joy"><div id="joy-pomo"></div></div>
 
 <div id="hud">
@@ -30,11 +31,10 @@
 </div>
 
 <div id="menu" class="ventana">
-  <h1>Ragnarok <span>Survivor</span></h1>
   <div class="ro-ventana menu-caja">
-    <div class="ro-titulo">Menú</div>
+    <div class="ro-titulo"><img src="icono.png" class="m-icono" alt="">Ragnarok Survivor</div>
     <div class="ro-cuerpo col">
-      <button id="m-jugar">Jugar</button>
+      <button id="m-jugar" data-enter>Jugar</button>
       <button id="m-personaje">Personaje</button>
       <button id="m-kafra">Servicios Kafra</button>
       <button id="m-opciones">Opciones</button>
@@ -45,22 +45,32 @@
 </div>
 
 <div id="opciones" class="ventana"><div class="ro-ventana"><div class="ro-titulo">Opciones</div><div class="ro-cuerpo col">
-  <h3 class="op-sec">Gráficos</h3>
-  <label class="op-fila">Calidad <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
-  <label class="op-fila">Efectos <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label>
-  <label class="op-fila">FPS <select id="op-fps"><option value="0">Sin límite</option><option value="60">60</option><option value="30">30</option></select></label>
-  <label class="op-fila">Mostrar FPS <input id="op-verfps" type="checkbox"></label>
-  <label class="op-fila">Monstruos al morir <input id="op-cadaveres" type="checkbox"></label>
-  <label class="op-fila">Números de daño <input id="op-numeros" type="checkbox"></label>
-  <h3 class="op-sec">Sonido</h3>
-  <label class="op-fila">Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
-  <label class="op-fila">Efectos <input id="op-efectos" type="range" min="0" max="1" step="0.05"></label>
-  <label class="op-fila">Monstruos <input id="op-monstruos" type="range" min="0" max="1" step="0.05"></label>
-  <label class="op-fila">Sonar al minimizar <input id="op-fondo" type="checkbox"></label>
-  <h3 class="op-sec">Actualizador</h3>
-  <p id="op-version"></p>
-  <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
-  <button id="op-volver">Volver</button>
+  <div class="op-tabs"><button data-op="graficos" class="activo">Gráficos</button><button data-op="sonido">Sonido</button><button data-op="controles">Controles</button><button data-op="actualizador">Actualizador</button></div>
+  <div class="op-pag" data-pag="graficos">
+    <label class="op-fila">Calidad <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
+    <label class="op-fila">Efectos <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label>
+    <label class="op-fila">FPS <select id="op-fps"><option value="0">Sin límite</option><option value="60">60</option><option value="30">30</option></select></label>
+    <label class="op-fila">Mostrar FPS <input id="op-verfps" type="checkbox"></label>
+    <label class="op-fila">Monstruos al morir <input id="op-cadaveres" type="checkbox"></label>
+    <label class="op-fila">Números de daño <input id="op-numeros" type="checkbox"></label>
+  </div>
+  <div class="op-pag" data-pag="sonido">
+    <label class="op-fila">Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
+    <label class="op-fila">Efectos <input id="op-efectos" type="range" min="0" max="1" step="0.05"></label>
+    <label class="op-fila">Monstruos <input id="op-monstruos" type="range" min="0" max="1" step="0.05"></label>
+    <label class="op-fila">Sonar al minimizar <input id="op-fondo" type="checkbox"></label>
+  </div>
+  <div class="op-pag" data-pag="controles">
+    <label class="op-fila">Tamaño del joystick <select id="op-joy"><option value="chico">Chico</option><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
+    <label class="op-fila">Tamaño de la interfaz <select id="op-ui"><option value="auto">Automático</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+    <label class="op-fila">Ver teclas (PC) <input id="op-teclas" type="checkbox"></label>
+    <p class="op-ayuda">Teclado: WASD o flechas para moverte · Esc/P pausa y atrás · Enter aceptar · 1-3 elegir mejora. Mando: stick y Start.</p>
+  </div>
+  <div class="op-pag" data-pag="actualizador">
+    <p id="op-version"></p>
+    <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
+  </div>
+  <button id="op-volver" data-enter>Volver</button>
 </div></div></div>
 
 <div id="crear" class="ventana">
@@ -114,12 +124,12 @@
       <div id="estado"></div>
       <ul id="pausa-attr"></ul>
       <ul id="pausa-lista"></ul>
-      <div class="fila-botones"><button id="p-seguir">Seguir</button><button id="p-salir">Abandonar</button></div>
+      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
     </div>
   </div>
 </div>
 
-<div id="fin" class="ventana"><div class="ro-ventana"><div class="ro-titulo" id="fin-titulo"></div><div class="ro-cuerpo col"><p id="fin-info"></p><div class="fila-botones"><button id="f-otra">Otra vez</button><button id="f-menu">Menú</button></div></div></div></div>
+<div id="fin" class="ventana"><div class="ro-ventana"><div class="ro-titulo" id="fin-titulo"></div><div class="ro-cuerpo col"><p id="fin-info"></p><div class="fila-botones"><button id="f-otra" data-enter>Otra vez</button><button id="f-menu">Menú</button></div></div></div></div>
 
 <div id="salir" class="ventana"><div class="ro-ventana"><div class="ro-titulo">¿Salir de Ragnarok Survivor?</div><div class="ro-cuerpo col"><p id="salir-web"></p><div class="fila-botones"><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div></div></div></div>
 

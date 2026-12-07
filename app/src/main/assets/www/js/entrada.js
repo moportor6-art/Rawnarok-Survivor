@@ -4,9 +4,16 @@ const ENTRADA = (() => {
   const teclas = {};
   const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
   const base = document.getElementById('joy'), pomo = document.getElementById('joy-pomo');
-  const R = 52;
+  const RADIOS = { chico: 40, normal: 52, grande: 68 };
+  let R = 52;
+  function tamJoy() {   // tamaño del joystick (opción): el círculo y el pomo se ajustan
+    R = RADIOS[OPC.datos.joy] || 52;
+    base.style.width = base.style.height = 2 * R + 'px';
+    const p = Math.round(R * 0.77); pomo.style.width = pomo.style.height = p + 'px'; pomo.style.left = pomo.style.top = (R - p / 2 - 2) + 'px';
+  }
+  tamJoy(); OPC.alCambiar(k => { if (k === 'joy') tamJoy(); });
   const enJuego = () => G && !G.pausa && !G.fin && !G.modal;
-  window.addEventListener('keydown', e => { teclas[e.code] = true; if ((e.code === 'Escape' || e.code === 'KeyP') && G && !G.fin) UI.pausa(); });
+  window.addEventListener('keydown', e => { teclas[e.code] = true; });   // Esc, P, Enter y 1-3 los maneja ui.js
   window.addEventListener('keyup', e => { teclas[e.code] = false; });
   function poner(x, y) {
     joy.ox = x; joy.oy = y; joy.dx = joy.dy = 0;

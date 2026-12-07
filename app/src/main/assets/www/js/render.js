@@ -135,6 +135,7 @@ const RENDER = (() => {
     sombra(m.x, m.y + 2, 8);
     sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
   }
+  const CARGA = [0, 1, 2, 3].map(i => { const im = new Image(); im.src = `assets/ui/carga/${i}.webp`; return im; });
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
   function jugador(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
@@ -206,12 +207,14 @@ const RENDER = (() => {
   function dibujar() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!G) { ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H); return; }
-    if (!MAPA.listo) {   // pantalla de carga mientras se decodifica el mapa (la partida está detenida)
-      ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Cargando ' + G.mundo.nombre + '…', W / 2, H / 2 - 12);
-      ctx.fillStyle = '#3a4a7a'; ctx.fillRect(W / 2 - 110, H / 2 + 2, 220, 8);
-      ctx.fillStyle = '#7fb2ff'; ctx.fillRect(W / 2 - 110, H / 2 + 2, 220 * MAPA.progreso, 8);
+    if (!MAPA.listo) {   // pantalla de carga con la ilustración original de RO mientras se decodifica el mapa (la partida está detenida)
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      const im = CARGA[MAPA.cargaIdx];
+      if (im.complete && im.naturalWidth) { const k = Math.min(W / im.naturalWidth, (H - 40) / im.naturalHeight); const w = im.naturalWidth * k, h = im.naturalHeight * k; ctx.drawImage(im, (W - w) / 2, (H - 40 - h) / 2, w, h); }
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Cargando ' + G.mundo.nombre + '…', W / 2, H - 24);
+      ctx.fillStyle = '#2a3354'; ctx.fillRect(W / 2 - 160, H - 16, 320, 7);
+      ctx.fillStyle = '#7fb2ff'; ctx.fillRect(W / 2 - 160, H - 16, 320 * MAPA.progreso, 7);
       return;
     }
     const P = G.P, M = MAPA.datos, vw = W / esc, vh = H / esc;

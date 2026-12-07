@@ -12,6 +12,9 @@ const OPC = (() => {
     fondo: false,           // seguir sonando al minimizar la app
     auto: false,            // elegir solo las mejoras al subir de nivel (sin pausar)
     meta: '',               // clase meta (perfil de build): id de METAS o '' = según tu clase
+    joy: 'normal',          // tamaño del joystick: chico | normal | grande
+    ui: 'auto',             // tamaño de la interfaz: auto (según la pantalla) o 1, 1.25, 1.5, 2
+    teclas: false,          // ayuda de teclas en pantalla (PC)
   };
   let o = Object.assign({}, BASE);
   try {

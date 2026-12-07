@@ -146,7 +146,7 @@ Hoy: los atributos dicen "FUE (STR) · +3% daño físico por punto" y las 14 car
 - **Dónde:** `datos.js` (textos, `clases` de cartas, `PERFILES`), `juego.js` (`opcionesSubida`, elegir solo), `ui.js` (subir de nivel, pausa).
 - ✔ partida con Auto y clase meta que llega sola a 2ª clase (la recomendada); cada carta tiene su recomendación.
 
-### 0.9.6 · Menú e identidad estilo RO
+### ✅ 0.9.6 · Menú e identidad estilo RO
 - **Pantalla de inicio:** fondo con una ilustración de carga original (`basepic/loading00-03.jpg`), logo y la ventana de login de RO (`login_interface/win_login`, botones originales) con: Jugar, Personaje, Servicios Kafra, Opciones, Salir.
 - **Opciones con pestañas:** Gráficos · Sonido · Controles · Actualizador. Controles: tamaño del joystick y mostrar teclas en PC (la parte de joystick fijo y tamaño del HUD sigue en la 0.15.2).
 - **Opciones dentro de la partida:** desde la pausa, sin salir al menú (hoy solo desde el menú principal).
