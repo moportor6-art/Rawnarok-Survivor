@@ -56,11 +56,14 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Jefes por mapa: Thief Bug gigantes y Golden Thief Bug · Vagabond Wolf, Moonlight Flower y Eddga · High Orc gigante, Orc Lord y Orc Hero · Frilldora gigante, Osiris y Phreeoni · Bloody Knight, Raydric gigante y Dark Lord.
 - Herramienta `tools/sacar_mapa.py` para sacar cualquier mapa del .grf; sprites en WebP sin pérdida (más livianos).
 
-## 0.9 · Progresión entre partidas
-- Los monstruos sueltan su carta (raro); combos de cartas.
-- Zeny y tienda Kafra con mejoras permanentes; refinamiento +1 a +10 con riesgo de romper.
-- Mascotas que acompañan y dan bonos.
-- Renacer (Trans): reiniciar con bonos y clases trascendentes.
+## ✅ 0.9 · Progresión entre partidas
+- Los monstruos con carta la sueltan a veces (brilla en el suelo); 4 combos de cartas con bono extra (Praderas de Prontera, Metamorfosis, Enjambre, Cazadores del bosque).
+- Zeny por cada monstruo, jefe y MVP (más si ganas); se guarda entre partidas.
+- Servicios Kafra (con su ilustración original): 10 mejoras permanentes (vida, daño, velocidad, suerte, imán, experiencia, zeny, Pergamino de cambio para re-elegir mejoras, Hoja de Yggdrasil para revivir).
+- Refinar el arma +1 a +10 con las probabilidades de RO; desde +5 puede romperse y volver a +0; efecto y sonido originales de éxito y fallo.
+- 6 mascotas que te siguen y dan bonos: Poring, Lunatic, Spore, Smokie, Savage Babe y Baby Desert Wolf.
+- Renacer (con 3 mundos superados, hasta 3 veces): bonos permanentes y la 2ª clase llega trascendente: Lord Knight, High Wizard, Sniper, High Priest, Assassin Cross o Whitesmith (sprites, ropa y armas reales).
+- `CLAUDE.md`: guía para que otra sesión de Claude retome el proyecto (estructura, herramientas, pruebas, reglas y lo que falta).
 
 ## 1.0 · Versión estable
 - Balance completo por mapa y por clase, récords y logros.

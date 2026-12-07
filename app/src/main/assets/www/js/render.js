@@ -129,6 +129,10 @@ const RENDER = (() => {
     }
   }
 
+  function mascota(m) {   // tu mascota: el sprite del monstruo, un poco más pequeño
+    sombra(m.x, m.y + 2, 8);
+    sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
+  }
   function jugador(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
     if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
@@ -155,11 +159,12 @@ const RENDER = (() => {
   }
 
   const ICONOS = {};
-  for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
+  for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja'], ['carta', 'carta']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
   function botin(b) {
     const ic = ICONOS[b.tipo];
     if (ic.complete && ic.naturalWidth) {
-      const t = (b.grande ? 22 : b.tipo === 'caja' ? 24 : 15), bote = Math.sin(G.t * 4 + b.x) * 1.5;
+      const t = (b.grande ? 22 : b.tipo === 'caja' || b.tipo === 'carta' ? 24 : 15), bote = Math.sin(G.t * 4 + b.x) * 1.5;
+      if (b.tipo === 'carta') { ctx.globalAlpha = 0.5 + Math.sin(G.t * 8) * 0.3; ctx.fillStyle = '#fff6a0'; ctx.beginPath(); ctx.arc(b.x, b.y - 12, 16, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // brillo de carta
       sombra(b.x, b.y + 1, t * 0.35);
       ctx.imageSmoothingEnabled = false; ctx.drawImage(ic, b.x - t / 2, b.y - t + bote, t, t); ctx.imageSmoothingEnabled = true;
       return;
@@ -231,9 +236,10 @@ const RENDER = (() => {
     const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
     for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
     vis.push(P);
+    if (G.mascota) vis.push(G.mascota);
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
+    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     for (const p of G.proyectiles) {
       if (p.sprite && sprite(p.sprite, 0, dirDe(p.vx, p.vy), p.edad, p.x, p.y + 10)) continue;   // el halcón
@@ -274,5 +280,17 @@ const RENDER = (() => {
     c.imageSmoothingEnabled = false;
     c.drawImage(HOJAS[id], fx, fy, w, h, cv.width / 2 - ox * k, cv.height - 4 - oy * k, w * k, h * k);   // los pies sobre el borde de abajo
   }
-  return { dibujar, radioVista, duracion, dirDe, miniatura };
+  function efectoEn(cv, id, t, esc = 1) {
+    const c = cv.getContext('2d'), D = EF[id], im = HOJAS_EF[id];
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (!D || !im.complete) return false;
+    const i = Math.floor(t * 1000 / D.ms);
+    if (i >= D.cuadros.length) return false;
+    const [fx, fy, w, h, ox, oy] = D.cuadros[i];
+    c.globalCompositeOperation = 'lighter';
+    c.drawImage(im, fx, fy, w, h, cv.width / 2 - ox * esc, cv.height * 0.8 - oy * esc, w * esc, h * esc);
+    c.globalCompositeOperation = 'source-over';
+    return true;
+  }
+  return { dibujar, radioVista, duracion, dirDe, miniatura, efectoEn };
 })();

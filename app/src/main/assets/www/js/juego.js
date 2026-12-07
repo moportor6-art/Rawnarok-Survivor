@@ -27,8 +27,13 @@ function nuevaPartida(mapa = 'prt_fild08') {
   G.P.vida = G.D.vidaMax;
   G.mapa = mapa;
   G.mundo = MUNDOS.find(m => m.id === mapa) || MUNDOS[0];
+  const mc = CUENTA.mods();
+  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.combos = new Set();
+  const pet = CUENTA.datos.mascota;
+  G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
   [G.P.x, G.P.y] = MAPA.datos.inicio;
+  if (G.mascota) { G.mascota.x = G.P.x - 20; G.mascota.y = G.P.y + 10; }
 }
 
 // ---- Estadísticas derivadas ----
@@ -41,6 +46,8 @@ function sumarMods() {
   for (const id in P.habs) if (HABILIDADES[id].tipo === 'pasiva') sumar(HABILIDADES[id].mods, P.habs[id]);
   for (const id in P.buffs) sumar(HABILIDADES[id].mods, P.habs[id]);   // mejoras temporales activas
   for (const id in P.cartas) sumar(CARTAS[id].mods, P.cartas[id]);
+  for (const cb of combosActivos()) sumar(cb.mods);   // combos de cartas
+  sumar(CUENTA.mods());   // mejoras de la Kafra, refinamiento, mascota y Renacer
   return m;
 }
 function recalcular() {
@@ -53,7 +60,7 @@ function recalcular() {
     mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.dano || 0),
     cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
-    vidaMax: Math.round(100 + a.vit * 8 + (m.vidaMax || 0)),
+    vidaMax: Math.round((100 + a.vit * 8 + (m.vidaMax || 0)) * (1 + (m.vidaPct || 0))),
     regen: a.vit * 0.08,
     area: 1 + a.int * 0.02 + (m.area || 0),
     velProy: 1 + a.dex * 0.03,
@@ -62,6 +69,8 @@ function recalcular() {
     iman: 55 * (1 + (m.iman || 0)),
     botin: 1 + (m.botin || 0),
     doble: Math.min(0.8, m.doble || 0),
+    exp: 1 + (m.expPct || 0),
+    zeny: 1 + (m.zenyPct || 0) + (m.botin || 0),
   };
   if (antes && G.D.vidaMax > antes) P.vida += G.D.vidaMax - antes;   // la vida nueva llega llena
   P.vida = Math.min(P.vida, G.D.vidaMax);
@@ -127,7 +136,10 @@ function morir(e) {
     if (G.jefe === e) G.jefe = null;
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
-  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp });
+  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp });
+  G.zeny += (e.m.exp * 2 + (e.m.mvp ? 1500 : e.m.jefe ? 300 : 0)) * G.mundo.mult.exp * D.zeny;
+  // Carta del monstruo (rara): se recoge como el botín
+  if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
 }
 function herirJugador(d) {
@@ -137,7 +149,15 @@ function herirJugador(d) {
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
   P.vida -= d; P.inv = 0.45; P.golpe = 0.15; P.herido = 0.25;
   G.textos.push({ x: P.x, y: P.y - 26, v: d, t: 0.8, propio: true });
-  if (P.vida <= 0) { P.vida = 0; terminar(false); }
+  if (P.vida <= 0) {
+    if (G.revivir > 0) {   // Hoja de Yggdrasil
+      G.revivir--; P.vida = G.D.vidaMax / 2; P.inv = 2;
+      efecto('recovery', P.x, P.y, 0.5); AUDIO.sfx('_heal_effect.wav', 0.8);
+      G.aviso = { txt: '¡La Hoja de Yggdrasil te revive!', t: 3 };
+      return;
+    }
+    P.vida = 0; terminar(false);
+  }
 }
 
 // ---- Habilidades ----
@@ -264,6 +284,7 @@ function actualizar(dt) {
   const dir = ENTRADA.dir();
   MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
+  moverMascota(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }
@@ -401,6 +422,14 @@ function recoger(b) {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
   } else if (b.tipo === 'caja') G.pendientes++;
+  else if (b.tipo === 'carta') {
+    const n = P.cartas[b.id] || 0;
+    if (n < MAX_CARTA) { P.cartas[b.id] = n + 1; recalcular(); }
+    else G.zeny += 500;   // si ya tienes 3, la vendes
+    G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + CARTAS[b.id].nombre + '!', t: 1.6, hab: true });
+    AUDIO.sfx('ef_coin.wav', 0.8);
+    revisarCombos();
+  }
 }
 
 function aparecerMonstruos(dt) {
@@ -446,7 +475,7 @@ function revisarSubida() {
   const P = G.P;
   if (P.clase === 'novice' && P.nivel >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
   const seg = CLASES[P.clase].segunda;
-  if (seg && P.nivel >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([seg], true); return; }
+  if (seg && P.nivel >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
   if (G.pendientes > 0) { G.pendientes--; UI.subida(opcionesSubida()); }
 }
 function opcionesSubida() {
@@ -474,6 +503,7 @@ function aplicarOpcion(o) {
   const P = G.P;
   if (o.tipo === 'hab') P.habs[o.id] = (P.habs[o.id] || 0) + 1;
   else if (o.tipo === 'carta') P.cartas[o.id] = (P.cartas[o.id] || 0) + 1;
+  if (o.tipo === 'carta') setTimeout(revisarCombos, 0);
   else if (o.tipo === 'attr') P.attr[o.id] += PUNTOS_ATRIBUTO;
   recalcular();
 }
@@ -487,6 +517,8 @@ function cambiarClase(id) {
 
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
+  if (victoria) G.zeny *= 1.5;   // ganar paga más
+  CUENTA.ganar(G.zeny);
   const recs = leerRecords(), r = recs[G.mapa] || {};
   const nuevo = G.t > (r.t || 0) || (victoria && !r.gano);
   if (nuevo) { recs[G.mapa] = { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes, gano: victoria || !!r.gano }; try { localStorage.setItem('ro-records', JSON.stringify(recs)); } catch (e) { /* nada */ } }
@@ -499,4 +531,26 @@ function leerRecords() {
   try { r = JSON.parse(localStorage.getItem('ro-records') || '{}'); } catch (e) { r = {}; }
   if (!r.prt_fild08) try { const v = JSON.parse(localStorage.getItem('ro-record') || 'null'); if (v) r.prt_fild08 = v; } catch (e) { /* nada */ }
   return r;
+}
+
+// ---- Combos de cartas ----
+function combosActivos() {
+  const P = G && G.P;
+  return P ? COMBOS.filter(cb => cb.cartas.every(id => P.cartas[id] > 0)) : [];
+}
+function revisarCombos() {
+  if (!G) return;
+  for (const cb of combosActivos()) if (!G.combos.has(cb.nombre)) {
+    G.combos.add(cb.nombre);
+    G.aviso = { txt: '¡Combo de cartas: ' + cb.nombre + '!', t: 3 };
+    recalcular();
+  }
+}
+// ---- Mascota: te sigue de cerca ----
+function moverMascota(dt) {
+  const m = G.mascota, P = G.P;
+  if (!m) return;
+  const tx = P.x - P.dx * 26 - 14, ty = P.y - P.dy * 18 + 8, dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
+  if (d > 600) { m.x = tx; m.y = ty; return; }
+  if (d > 8) { const v = Math.min(d * 3, G.D.vel * 1.3) * dt; m.x += dx / d * v; m.y += dy / d * v; m.anda += dt; m.dx = dx; m.dy = dy; } else m.anda = 0;
 }

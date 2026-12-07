@@ -19,7 +19,7 @@ OUT = os.path.join(WWW, 'assets/efectos'); os.makedirs(OUT, exist_ok=True)
 EFECTOS = ['hit', 'firehit1', 'firehit2', 'fire', 'firewall', 'icecrash', 'arrowstorm', 'windhit', 'holyhit', 'cure', 'recovery',
            'invenom', 'steal_coin', 'cartrevolution', 'earthhit', 'spell', 'h_levelup', 'joblvup', 'mvp',
            'bowling', 'brandish', 'twohand', 'stormgust', 'meteor1', 'lord', 'landmine', 'claymore', 'magnus', 'sanctuary', 'kyrie',
-           'sonicblow', 'venomdust', 'black_hammerfall', 'adrenaline', 'maximizepower']
+           'sonicblow', 'venomdust', 'black_hammerfall', 'adrenaline', 'maximizepower', 'bs_refinesuccess', 'bs_refinefailed']
 
 datos = {}
 for n in EFECTOS:

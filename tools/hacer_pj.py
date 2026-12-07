@@ -15,7 +15,11 @@ OUT = os.path.join(WWW, 'assets/pj'); os.makedirs(OUT, exist_ok=True)
 CLASES = {'novice': ('초보자', '단검'), 'swordman': ('검사', '검'), 'mage': ('마법사', '롯드'), 'archer': ('궁수', '활'),
           'acolyte': ('성직자', '클럽'), 'thief': ('도둑', '단검'), 'merchant': ('상인', '도끼'),
           'knight': ('기사', '검'), 'wizard': ('위저드', '롯드'), 'hunter': ('헌터', '활'), 'priest': ('프리스트', '클럽'),
-          'assassin': ('어세신', '카타르_카타르'), 'blacksmith': ('제철공', '도끼')}
+          'assassin': ('어세신', '카타르_카타르'), 'blacksmith': ('제철공', '도끼'),
+          # Trascendentes (Renacer): usan el arma de su 2ª clase, como en RO
+          'lordknight': ('로드나이트', '검', '기사'), 'highwizard': ('하이위저드', '롯드', '위저드'), 'sniper': ('스나이퍼', '활', '헌터'),
+          'highpriest': ('하이프리', '클럽', '프리스트'), 'assassincross': ('어쌔신크로스', '카타르_카타르', '어세신'),
+          'whitesmith': ('화이트스미스', '도끼', '제철공')}
 SEXOS = {'m': '남', 'f': '여'}
 PEINADOS = range(1, 24)
 PALETAS, PIDX = [], {}
@@ -33,13 +37,14 @@ def capa(base, png):
     return d
 
 datos = dict(cuerpo={}, cabeza={}, arma={}, paletas=None)
-for cl, (kr, arma) in CLASES.items():
+for cl, (kr, arma, *carpeta) in CLASES.items():
+    ca = carpeta[0] if carpeta else kr
     for s, sk in SEXOS.items():
         d = capa(os.path.join(SP, '몸통', sk, f'{kr}_{sk}'), f'cuerpo_{cl}_{s}.png')
         d['ropa'] = [paleta(pal_archivo(os.path.join(PAL, '몸', f'{kr}_{sk}_{n}.pal'))) for n in range(1, 9)
                      if os.path.exists(os.path.join(PAL, '몸', f'{kr}_{sk}_{n}.pal'))]
         datos['cuerpo'][f'{cl}_{s}'] = d
-        datos['arma'][f'{cl}_{s}'] = capa(os.path.join(SP, kr, f'{kr}_{sk}_{arma}'), f'arma_{cl}_{s}.png')
+        datos['arma'][f'{cl}_{s}'] = capa(os.path.join(SP, ca, f'{ca}_{sk}_{arma}'), f'arma_{cl}_{s}.png')
         print(cl, s, len(d['cuadros']), 'cuadros', len(d['ropa']), 'colores de ropa')
 for s, sk in SEXOS.items():
     for n in PEINADOS:

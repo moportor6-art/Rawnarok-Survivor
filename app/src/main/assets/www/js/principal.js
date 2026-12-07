@@ -15,7 +15,7 @@ requestAnimationFrame(bucle);
 window.psBack = () => {
   if (G && !G.fin) { if (!G.modal || G.modal === 'pausa') UI.pausa(); return 'ok'; }
   if (G && G.fin) { UI.menu(); return 'ok'; }
-  for (const id of ['opciones', 'crear', 'mundos', 'salir']) if ($(id).style.display === 'flex') { UI.menu(); return 'ok'; }
+  for (const id of ['opciones', 'crear', 'mundos', 'kafra', 'salir']) if ($(id).style.display === 'flex') { UI.menu(); return 'ok'; }
   return 'exit';
 };
 // Al minimizar la app: pausa

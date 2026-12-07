@@ -95,6 +95,31 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       console.log('   ', JSON.stringify(r));
     }
   });
+  await paso('Kafra: mejoras, refinar, mascotas y partida con mascota', async () => {
+    await page.evaluate(() => { CUENTA.ganar(60000); G = null; UI.kafra('mejoras'); });
+    await page.waitForSelector('#kafra', { state: 'visible' });
+    await page.click('#k-lista .k-fila button');
+    await page.click('.k-tabs button[data-tab="refinar"]');
+    await page.click('#k-lista .k-fila button');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/8-kafra-refinar.png` });
+    await page.click('.k-tabs button[data-tab="mascotas"]');
+    await page.click('#k-lista .k-fila button');
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/8-kafra-mascotas.png` });
+    const c = await page.evaluate(() => ({ mejoras: Object.keys(CUENTA.datos.mejoras).length, mascota: CUENTA.datos.mascota }));
+    if (!c.mejoras || !c.mascota) throw new Error('la Kafra no guardó: ' + JSON.stringify(c));
+    const r = await page.evaluate(async () => {
+      UI.jugarEn('prt_fild08'); await new Promise(ok => setTimeout(ok, 600));
+      G.botin.push({ x: G.P.x + 5, y: G.P.y, tipo: 'carta', id: 'poring' });
+      for (let i = 0; i < 90; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+      RENDER.dibujar();
+      return { mascota: !!G.mascota, poring: G.P.cartas.poring || 0, zeny: G.zeny };
+    });
+    if (!r.mascota || !r.poring) throw new Error('partida sin mascota o sin carta: ' + JSON.stringify(r));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/8-mascota.png` });
+  });
   await paso('victoria', async () => {
     await page.evaluate(() => { G.t = DURACION - 1; });
     await simular(3);

@@ -5,8 +5,8 @@ const $ = id => document.getElementById(id);
 const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const UI = (() => {
-  const VENTANAS = ['menu', 'opciones', 'crear', 'mundos', 'subir', 'clase', 'pausa', 'fin', 'salir'];
-  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear', 'mundos'].includes(id) ? 'block' : 'none'; }
+  const VENTANAS = ['menu', 'opciones', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir'];
+  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
     G = null; ver('menu'); AUDIO.tema('01');
@@ -89,8 +89,11 @@ const UI = (() => {
       if (o.tipo === 'nada') G.P.vida = G.D.vidaMax; else aplicarOpcion(o);
       G.modal = null; ver(null);
     }, imagenOpcion(o)));
+    $('subir-cambiar').style.display = G.rerolls > 0 ? '' : 'none';
+    $('subir-cambiar').textContent = `Cambiar opciones (${G.rerolls})`;
     ver('subir');
   }
+  function cambiarOpciones() { if (G && G.rerolls > 0) { G.rerolls--; subida(opcionesSubida()); } }
   function cambioClase(lista, segunda = false) {
     G.modal = 'clase'; ENTRADA.soltar();
     $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
@@ -126,12 +129,14 @@ const UI = (() => {
     const l = $('pausa-lista'); l.innerHTML = '';
     for (const id in P.habs) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/hab/${id}.png" alt="">${HABILIDADES[id].nombre} <b>Nv. ${P.habs[id]}</b></li>`);
     for (const id in P.cartas) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/items/carta.png" alt="">${CARTAS[id].nombre} <b>x${P.cartas[id]}</b></li>`);
+    for (const cb of combosActivos()) l.insertAdjacentHTML('beforeend', `<li>★ <b>${cb.nombre}</b>&nbsp;${cb.desc}</li>`);
     ver('pausa');
   }
   function fin(victoria, record) {
     ENTRADA.soltar();
     $('fin-titulo').textContent = victoria ? '¡Sobreviviste!' : 'Has muerto';
     $('fin-info').textContent = `${G.mundo.nombre} · ${mmss(G.t)} · Nv. ${G.P.nivel} ${CLASES[G.P.clase].nombre} · ${G.muertes} monstruos${record ? ' · ¡Nuevo récord!' : ''}`;
+    $('fin-info').textContent += ` · +${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`;
     ver('fin');
   }
 
@@ -142,6 +147,72 @@ const UI = (() => {
     $('op-musica').value = AUDIO.vol.musica; $('op-efectos').value = AUDIO.vol.efectos;
     $('op-upd').style.display = NATIVO && info.enabled !== false ? '' : 'none';
     ver('opciones');
+  }
+
+  // ---- Servicios Kafra: mejoras permanentes, refinar, mascotas y Renacer ----
+  let pestaña = 'mejoras';
+  const fmt = n => Math.floor(n).toLocaleString('es-MX');
+  const DICE = { mejoras: '¡Bienvenido a los Servicios Kafra! ¿Qué mejora deseas?', refinar: 'Refinar tu arma la hace más fuerte… desde +5 puede romperse.',
+                 mascotas: 'Estas mascotas buscan dueño. Solo puedes llevar una.', renacer: 'Renacer te hará trascender. Empezarás de cero, pero más fuerte.' };
+  function kafra(tab) {
+    if (tab) pestaña = tab;
+    const C = CUENTA.datos, l = $('k-lista');
+    $('k-zeny').textContent = fmt(C.zeny);
+    $('k-dice').textContent = DICE[pestaña];
+    for (const b of document.querySelectorAll('.k-tabs button')) b.classList.toggle('activo', b.dataset.tab === pestaña);
+    l.innerHTML = '';
+    const fila = (titulo, desc, boton, puede, alHacer, extra) => {
+      const d = document.createElement('div'); d.className = 'k-fila';
+      d.innerHTML = `<div class="k-txt"><b></b><br><span></span></div><button></button>`;
+      d.querySelector('b').textContent = titulo; d.querySelector('span').textContent = desc;
+      const b = d.querySelector('button'); b.textContent = boton; b.disabled = !puede; b.onclick = alHacer;
+      if (extra) d.prepend(extra);
+      l.appendChild(d); return d;
+    };
+    if (pestaña === 'mejoras') {
+      for (const id in CUENTA.MEJORAS) {
+        const m = CUENTA.MEJORAS[id], n = C.mejoras[id] || 0, lleno = n >= m.max, p = CUENTA.costo(id);
+        fila(`${m.nombre}  ${n}/${m.max}`, m.desc, lleno ? 'Al máximo' : `${fmt(p)} z`, !lleno && C.zeny >= p,
+             () => { if (CUENTA.comprar(id)) AUDIO.sfx('ef_coin.wav', 0.8); kafra(); });
+      }
+    } else if (pestaña === 'refinar') {
+      const r = C.refino, p = CUENTA.costoRefino();
+      l.insertAdjacentHTML('beforeend', `<div class="k-grande">Tu arma: +${r}</div>`);
+      fila(r >= 10 ? 'Refinamiento máximo' : `Refinar a +${r + 1}`, r >= 10 ? '+60% de daño.' : `Probabilidad: ${Math.round(CUENTA.PROB[r] * 100)}% · cada + da +6% de daño${r >= 4 ? ' · si falla, vuelve a +0' : ''}`,
+           r >= 10 ? '—' : `${fmt(p)} z`, r < 10 && C.zeny >= p, () => {
+             const ok = CUENTA.refinar();
+             if (ok === null) return;
+             AUDIO.sfx(ok ? 'bs_refine_success.wav' : 'bs_refine_failed.wav', 0.9);
+             $('k-dice').textContent = ok ? '¡Éxito! Tu arma brilla con más fuerza.' : '¡Oh no! El refinamiento falló…';
+             animarEfecto(ok ? 'bs_refinesuccess' : 'bs_refinefailed');
+             const t = pestaña; setTimeout(() => { if (pestaña === t) { const d = $('k-dice').textContent; kafra(); $('k-dice').textContent = d; } }, 50);
+           });
+    } else if (pestaña === 'mascotas') {
+      for (const id in CUENTA.MASCOTAS) {
+        const m = CUENTA.MASCOTAS[id], tiene = C.mascotas.includes(id), lleva = C.mascota === id;
+        const cv = document.createElement('canvas'); cv.width = 50; cv.height = 56; cv.dataset.pet = id;
+        fila(m.nombre + (lleva ? ' (contigo)' : ''), m.desc, tiene ? (lleva ? 'Dejar' : 'Llevar') : `Adoptar ${fmt(m.precio)} z`,
+             tiene || C.zeny >= m.precio, () => { if (tiene) CUENTA.llevar(id); else if (CUENTA.adoptar(id)) AUDIO.sfx('ef_coin.wav', 0.8); kafra(); }, cv);
+      }
+      const t0 = performance.now();
+      (function anim() {
+        if ($('kafra').style.display !== 'flex' || pestaña !== 'mascotas') return;
+        for (const cv of l.querySelectorAll('canvas[data-pet]')) RENDER.miniatura(cv, cv.dataset.pet, (performance.now() - t0) / 1000);
+        requestAnimationFrame(anim);
+      })();
+    } else {
+      const sup = MUNDOS.filter(m => (leerRecords()[m.id] || {}).gano).length;
+      l.insertAdjacentHTML('beforeend', `<div class="k-grande">Renacimientos: ${C.renacer} / 3</div>`);
+      fila('Renacer', `Necesitas ${CUENTA.MUNDOS_PARA_RENACER} mundos superados (llevas ${sup}). Las mejoras y el refinamiento vuelven a 0; ganas para siempre +25% vida, +10% daño y +10% experiencia por cada renacer, y tu 2ª clase será trascendente (Lord Knight, High Wizard, Sniper, High Priest, Assassin Cross o Whitesmith).`,
+           C.renacer >= 3 ? 'Al máximo' : 'Renacer', CUENTA.puedeRenacer(), () => {
+             if (CUENTA.renacer()) { AUDIO.sfx('st_job_level_up.wav', 0.9); animarEfecto('joblvup'); $('k-dice').textContent = '¡Has trascendido!'; setTimeout(() => kafra(), 1500); }
+           });
+    }
+    ver('kafra');
+  }
+  function animarEfecto(id) {
+    const t0 = performance.now();
+    (function paso() { if (RENDER.efectoEn($('k-efecto'), id, (performance.now() - t0) / 1000, 0.7)) requestAnimationFrame(paso); })();
   }
 
   // Barra de atajos: íconos de las habilidades aprendidas con su recarga
@@ -174,6 +245,7 @@ const UI = (() => {
     $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
     $('h-tiempo').textContent = mmss(G.t);
     $('h-muertes').textContent = G.muertes;
+    $('h-zeny').textContent = Math.floor(G.zeny).toLocaleString('es-MX');
     const j = G.jefe && G.jefe.vida > 0 ? G.jefe : null;
     $('h-jefe').style.display = j ? 'block' : 'none';
     if (j) { $('h-jefe-nombre').textContent = (j.m.mvp ? 'MVP ' : '') + j.m.nombre; $('h-jefe-vida').style.width = (j.vida / j.vidaMax * 100) + '%'; }
@@ -184,6 +256,10 @@ const UI = (() => {
   $('m-jugar').onclick = empezar;
   $('m-opciones').onclick = opciones;
   $('m-personaje').onclick = () => crear(menu);
+  $('m-kafra').onclick = () => kafra();
+  $('k-volver').onclick = menu;
+  for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
+  $('subir-cambiar').onclick = cambiarOpciones;
   $('c-clase-a').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, -1); pintarCrear(); };
   $('c-clase-s').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, 1); pintarCrear(); };
   $('c-sexo-m').onclick = () => { borrador.sexo = 'm'; pintarCrear(); };
@@ -209,5 +285,5 @@ const UI = (() => {
   $('mundos-volver').onclick = menu;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra };
 })();

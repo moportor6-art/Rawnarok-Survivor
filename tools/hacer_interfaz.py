@@ -60,4 +60,6 @@ os.makedirs(os.path.join(OUT, 'minimapas'), exist_ok=True)
 for m in ('prt_fild08', 'prt_sewb4', 'pay_fild08', 'gef_fild10', 'moc_fild17', 'glast_01'):
     im = img(U + f'map/{m}.bmp').convert('RGB'); im.thumbnail((160, 160), Image.LANCZOS)
     im.save(os.path.join(OUT, 'minimapas', m + '.webp'), quality=82)
+# La Kafra (ilustración original) para la tienda
+im = img(U + 'illust/kafra_01.bmp'); im.save(os.path.join(OUT, 'kafra.png'))
 print('listo')

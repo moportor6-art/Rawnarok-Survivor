@@ -69,14 +69,29 @@ const CLASES = {
   thief:    { nombre: 'Ladrón',      color: '#6d6d6d', habs: ['envenenar', 'doblegolpe', 'piedra'], desc: 'Rápido, veneno y golpes dobles.', mods: { vel: 0.1 } , segunda: 'assassin' },
   merchant: { nombre: 'Mercader',    color: '#c9873a', habs: ['mammonite', 'carro', 'descuento'], desc: 'Golpes caros y más botín.', segunda: 'blacksmith' },
   // Segundas clases (nivel 40): conservan las habilidades de su primera clase
-  knight:     { nombre: 'Caballero', base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Bowling Bash y lanza: el muro del grupo.', mods: { vidaMax: 120 } },
-  wizard:     { nombre: 'Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Magia de área devastadora.', mods: { vidaMax: 40 } },
-  hunter:     { nombre: 'Cazador',   base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Halcón y trampas.', mods: { vidaMax: 60 } },
-  priest:     { nombre: 'Sacerdote', base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Exorcismo, santuario y escudo divino.', mods: { vidaMax: 70 } },
-  assassin:   { nombre: 'Asesino',   base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Katar, críticos y veneno.', mods: { vidaMax: 60, vel: 0.1 } },
-  blacksmith: { nombre: 'Herrero',   base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Martillo, furia y fuerza al máximo.', mods: { vidaMax: 90 } },
+  knight:     { nombre: 'Caballero', base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Bowling Bash y lanza: el muro del grupo.', mods: { vidaMax: 120 }, trans: 'lordknight' },
+  wizard:     { nombre: 'Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Magia de área devastadora.', mods: { vidaMax: 40 }, trans: 'highwizard' },
+  hunter:     { nombre: 'Cazador',   base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Halcón y trampas.', mods: { vidaMax: 60 }, trans: 'sniper' },
+  priest:     { nombre: 'Sacerdote', base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Exorcismo, santuario y escudo divino.', mods: { vidaMax: 70 }, trans: 'highpriest' },
+  assassin:   { nombre: 'Asesino',   base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Katar, críticos y veneno.', mods: { vidaMax: 60, vel: 0.1 }, trans: 'assassincross' },
+  blacksmith: { nombre: 'Herrero',   base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Martillo, furia y fuerza al máximo.', mods: { vidaMax: 90 }, trans: 'whitesmith' },
+  // Trascendentes (después de Renacer): la 2ª clase llega como su versión trans, con las mismas habilidades y más poder
+  lordknight:    { nombre: 'Lord Knight',    base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Caballero trascendente.', mods: { vidaMax: 200, dano: 0.1 } },
+  highwizard:    { nombre: 'High Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Wizard trascendente.', mods: { vidaMax: 80, dano: 0.15 } },
+  sniper:        { nombre: 'Sniper',         base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Cazador trascendente.', mods: { vidaMax: 100, dano: 0.12 } },
+  highpriest:    { nombre: 'High Priest',    base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Sacerdote trascendente.', mods: { vidaMax: 120, dano: 0.12 } },
+  assassincross: { nombre: 'Assassin Cross', base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Asesino trascendente.', mods: { vidaMax: 100, vel: 0.1, dano: 0.12 } },
+  whitesmith:    { nombre: 'Whitesmith',     base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Herrero trascendente.', mods: { vidaMax: 150, dano: 0.1 } },
 };
 const NIVEL_SEGUNDA_CLASE = 40;
+// Combos de cartas: tener todas las cartas del combo da un bono extra
+const COMBOS = [
+  { nombre: 'Praderas de Prontera', cartas: ['poring', 'drops', 'lunatic'], mods: { expPct: 0.1, luk: 5 }, desc: '+10% experiencia, +5 SUE' },
+  { nombre: 'Metamorfosis',         cartas: ['fabre', 'pupa'],              mods: { vidaMax: 80, vit: 2 },   desc: '+80 vida, +2 VIT' },
+  { nombre: 'Enjambre',             cartas: ['chonchon', 'rocker', 'mantis'], mods: { agi: 5, aspd: 0.08 }, desc: '+5 AGI, +8% vel. de ataque' },
+  { nombre: 'Cazadores del bosque', cartas: ['andre', 'hydra', 'smokie'], mods: { dano: 0.12 },             desc: '+12% de todo el daño' },
+];
+const PROB_CARTA = 0.006;   // que un monstruo suelte su carta (los que tienen carta)
 const NIVEL_CAMBIO_CLASE = 10;
 
 // Atributos de Ragnarok: cada elección suma +3 puntos.
