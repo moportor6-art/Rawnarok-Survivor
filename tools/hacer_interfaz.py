@@ -26,7 +26,11 @@ def img(ruta):
 HABS = dict(golpe='nv_basic', primeros='nv_firstaid', bash='sm_bash', magnum='sm_magnum', maestria='sm_sword',
             firebolt='mg_firebolt', coldbolt='mg_coldbolt', firewall='mg_firewall', doble='ac_double', lluvia='ac_shower',
             carga='ac_chargearrow', luz='al_holylight', heal='al_heal', ruwach='al_ruwach', envenenar='tf_poison',
-            doblegolpe='tf_double', piedra='tf_throwstone', mammonite='mc_mammonite', carro='mc_cartrevolution', descuento='mc_discount')
+            doblegolpe='tf_double', piedra='tf_throwstone', mammonite='mc_mammonite', carro='mc_cartrevolution', descuento='mc_discount',
+            bowling='kn_bowlingbash', brandish='kn_brandishspear', quicken='kn_twohandquicken', stormgust='wz_stormgust', meteor='wz_meteor',
+            vermilion='wz_vermilion', blitz='ht_blitzbeat', landmine='ht_landmine', claymore='ht_claymoretrap', magnus='pr_magnus',
+            sanctuary='pr_sanctuary', kyrie='pr_kyrie', sonic='as_sonicblow', venomdust='as_venomdust', katar='as_katar',
+            hammerfall='bs_hammerfall', adrenaline='bs_adrenaline', maximize='bs_maximize')
 for k, v in HABS.items(): img(U + f'item/{v}.bmp').save(os.path.join(OUT, 'hab', k + '.png'))
 
 CARTAS = dict(poring='포링카드', fabre='파브르카드', lunatic='루나틱카드', andre='ill_andre_card', hydra='히드라카드',

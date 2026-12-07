@@ -19,7 +19,7 @@ function nuevaPartida() {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
          herido: 0, ataca: 0, atkAcc: 10, fx: 0, fy: 1, ultAtk: -9,
-         attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {}, cdMax: {} },
+         attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {}, cdMax: {}, buffs: {}, escudo: 0 },
     enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [], nombres: {},
     aparecer: 0, jefesHechos: 0, jefe: null, aviso: null, D: null,
   };
@@ -34,8 +34,11 @@ function nuevaPartida() {
 function sumarMods() {
   const P = G.P, m = {};
   const sumar = (mods, k = 1) => { for (const c in mods) m[c] = (m[c] || 0) + mods[c] * k; };
-  if (CLASES[P.clase].mods) sumar(CLASES[P.clase].mods);
+  const cl = CLASES[P.clase];
+  if (cl.base && CLASES[cl.base].mods) sumar(CLASES[cl.base].mods);   // la 2ª clase conserva lo de su 1ª
+  if (cl.mods) sumar(cl.mods);
   for (const id in P.habs) if (HABILIDADES[id].tipo === 'pasiva') sumar(HABILIDADES[id].mods, P.habs[id]);
+  for (const id in P.buffs) sumar(HABILIDADES[id].mods, P.habs[id]);   // mejoras temporales activas
   for (const id in P.cartas) sumar(CARTAS[id].mods, P.cartas[id]);
   return m;
 }
@@ -47,7 +50,7 @@ function recalcular() {
     a,
     fis: 1 + a.str * 0.03 + a.dex * 0.02 + (m.danoFis || 0) + (m.dano || 0),
     mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.dano || 0),
-    cd: 1 / (1 + a.agi * 0.03),
+    cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
     vidaMax: Math.round(100 + a.vit * 8 + (m.vidaMax || 0)),
     regen: a.vit * 0.08,
@@ -102,6 +105,7 @@ function golpear(e, base, fis, ef = {}) {
   if (ef.sonImp) AUDIO.sfx(ef.sonImp, 0.5);
   AUDIO.sfx(AUDIO.sonidoDe(e.id, 3), 0.5);
   if (ef.lento) e.lento = 1.5;
+  if (ef.aturdir && !e.m.jefe) e.aturdido = ef.aturdir;
   if (ef.veneno) e.veneno = { t: 3, dps: ef.veneno * (fis ? D.fis : D.mag) };
   if (ef.empuje && !e.m.jefe) {
     const dx = e.x - G.P.x, dy = e.y - G.P.y, l = Math.hypot(dx, dy) || 1;
@@ -129,6 +133,7 @@ function herirJugador(d) {
   const P = G.P;
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
+  if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
   P.vida -= d; P.inv = 0.45; P.golpe = 0.15; P.herido = 0.25;
   G.textos.push({ x: P.x, y: P.y - 26, v: d, t: 0.8, propio: true });
   if (P.vida <= 0) { P.vida = 0; terminar(false); }
@@ -138,7 +143,7 @@ function herirJugador(d) {
 function usarHabilidad(id, lv) {
   const h = HABILIDADES[id], P = G.P, D = G.D;
   const dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
-  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp };
+  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, aturdir: h.aturdir, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp };
   switch (h.tipo) {
     case 'cerca': {
       const [e] = masCercanos(P.x, P.y, 1, h.alcance);
@@ -180,11 +185,51 @@ function usarHabilidad(id, lv) {
       return true;
     }
     case 'lluvia': {
-      const [e] = masCercanos(P.x, P.y, 1, 380);
-      if (!e) return false;
+      const n = h.n ? h.n + Math.floor((lv - 1) / 2) : 1;   // Meteor Storm: varios impactos en enemigos distintos
+      const cerca = masCercanos(P.x, P.y, n > 1 ? 10 : 1, 380);
+      if (!cerca.length) return false;
       const r = h.radio * D.area;
-      vecinos(e.x, e.y, r, o => { if (Math.hypot(o.x - e.x, o.y - e.y) <= r + o.m.tam) golpear(o, dano, h.fis, ef); });
-      if (!(h.efecto && efecto(h.efecto, e.x, e.y, h.esc * D.area))) G.fx.push({ tipo: 'lluvia', x: e.x, y: e.y, r, t: 0.45, d: 0.45, color: h.color });
+      for (let k = 0; k < n; k++) {
+        const e = n > 1 ? elegir(cerca) : cerca[0];
+        vecinos(e.x, e.y, r, o => { if (Math.hypot(o.x - e.x, o.y - e.y) <= r + o.m.tam) golpear(o, dano, h.fis, ef); });
+        if (!(h.efecto && efecto(h.efecto, e.x + (k ? azar(-20, 20) : 0), e.y, h.esc * D.area))) G.fx.push({ tipo: 'lluvia', x: e.x, y: e.y, r, t: 0.45, d: 0.45, color: h.color });
+      }
+      return true;
+    }
+    case 'buff': {   // mejora temporal (Two-Hand Quicken, Adrenaline Rush, Maximize Power)
+      if (!masCercanos(P.x, P.y, 1, 300).length) return false;
+      P.buffs[id] = h.dura; recalcular();
+      efecto(h.efecto, P.x, P.y, h.esc);
+      return true;
+    }
+    case 'escudo': {   // Kyrie Eleison
+      if (P.escudo > 0) return false;
+      P.escudo = h.absorbe * lv;
+      efecto(h.efecto, P.x, P.y, h.esc);
+      return true;
+    }
+    case 'trampa': {   // Land Mine / Claymore: se coloca entre tú y el enemigo, explota al pisarla
+      const [e] = masCercanos(P.x, P.y, 1, 320);
+      if (!e || G.zonas.filter(z => z.hab === id).length >= 2 + lv) return false;
+      const x = P.x + (e.x - P.x) * 0.7, y = P.y + (e.y - P.y) * 0.7;
+      G.zonas.push({ trampa: true, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, ef: h.efecto, esc: h.esc, sonExp: h.sonExp, arma: 0.4, t: 20, tick: 0, edad: 0 });
+      return true;
+    }
+    case 'zona': {   // Magnus Exorcismus, Venom Dust (en los enemigos) y Sanctuary (en ti)
+      let x = P.x, y = P.y;
+      if (!h.enJugador) { const [e] = masCercanos(P.x, P.y, 1, 340); if (!e) return false; x = e.x; y = e.y; }
+      else if (!masCercanos(P.x, P.y, 1, 300).length && P.vida >= D.vidaMax) return false;
+      G.zonas.push({ circ: true, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, cura: h.cura ? h.cura * lv : 0, ef: { veneno: h.veneno },
+                     color: h.color, t: h.dura, dura: h.dura, tick: 0, edad: 0 });
+      efecto(h.efecto, x, y, h.esc * D.area);
+      return true;
+    }
+    case 'halcon': {   // Blitz Beat: el halcón vuela al enemigo y salta a otros
+      const [e] = masCercanos(P.x, P.y, 1, 420);
+      if (!e) return false;
+      const a = Math.atan2(e.y - P.y, e.x - P.x);
+      G.proyectiles.push({ x: P.x, y: P.y - 30, vx: Math.cos(a) * h.vel, vy: Math.sin(a) * h.vel, t: 2, dano, fis: false, ef, r: 8, edad: 0,
+                           sprite: 'halcon', rebotes: h.rebotes + Math.floor(lv / 2), vel: h.vel, tocados: new Set(), sonImp: h.sonido });
       return true;
     }
     case 'muro': {
@@ -220,6 +265,7 @@ function actualizar(dt) {
   MAPA.actualizarCampo(dt, P.x, P.y);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
+  for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }
   P.vida = Math.min(D.vidaMax, P.vida + D.regen * dt);
 
   // Habilidades (todas automáticas)
@@ -247,6 +293,7 @@ function actualizar(dt) {
     if (e.vida <= 0) continue;
     if (e.veneno) { e.veneno.t -= dt; e.vida -= e.veneno.dps * dt; if (e.vida <= 0) { morir(e); continue; } if (e.veneno.t <= 0) e.veneno = null; }
     e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
+    if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
     const v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
     const r = MAPA.rumbo(e.x, e.y) || { x: dx / d, y: dy / d };   // rodea árboles y acantilados
@@ -268,7 +315,14 @@ function actualizar(dt) {
     p.edad += dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt;
     vecinos(p.x, p.y + 10, 30, e => {
-      if (p.t > 0 && Math.hypot(e.x - p.x, e.y - (p.y + 10)) < e.m.tam + p.r) { golpear(e, p.dano, p.fis, p.ef); p.t = 0; }
+      if (p.t > 0 && Math.hypot(e.x - p.x, e.y - (p.y + 10)) < e.m.tam + p.r && !(p.tocados && p.tocados.has(e))) {
+        golpear(e, p.dano, p.fis, p.ef); p.t = 0;
+        if (p.rebotes > 0) {   // salta al siguiente enemigo que no haya tocado
+          p.tocados.add(e); p.rebotes--;
+          const sig = masCercanos(p.x, p.y, 6, 260).find(o => !p.tocados.has(o));
+          if (sig) { const a = Math.atan2(sig.y - p.y, sig.x - p.x); p.vx = Math.cos(a) * p.vel; p.vy = Math.sin(a) * p.vel; p.t = 1.2; AUDIO.sfx(p.sonImp, 0.4); }
+        }
+      }
     });
   }
   G.proyectiles = G.proyectiles.filter(p => p.t > 0);
@@ -276,6 +330,26 @@ function actualizar(dt) {
   // Zonas (muros de fuego)
   for (const z of G.zonas) {
     z.t -= dt; z.tick -= dt; z.edad += dt;
+    if (z.trampa) {
+      if (z.edad < z.arma) continue;
+      let pisada = false;
+      vecinos(z.x, z.y, 22, e => { if (Math.hypot(e.x - z.x, e.y - z.y) < 18 + e.m.tam) pisada = true; });
+      if (pisada) {
+        vecinos(z.x, z.y, z.r, e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.m.tam) golpear(e, z.dano, z.fis); });
+        efecto(z.ef, z.x, z.y, z.esc); AUDIO.sfx(z.sonExp, 0.6); z.t = 0;
+      }
+      continue;
+    }
+    if (z.circ) {
+      if (z.tick <= 0) {
+        z.tick = 0.5;
+        if (z.dano) vecinos(z.x, z.y, z.r, e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.m.tam) golpear(e, z.dano, z.fis, z.ef); });
+        if (z.cura && Math.hypot(P.x - z.x, P.y - z.y) <= z.r && P.vida < D.vidaMax) {
+          const c = Math.min(z.cura, D.vidaMax - P.vida); P.vida += c; G.textos.push({ x: P.x, y: P.y - 30, v: '+' + Math.round(c), t: 0.7, cura: true });
+        }
+      }
+      continue;
+    }
     if (z.tick <= 0) {
       z.tick = 0.4;
       const mx = (z.x1 + z.x2) / 2, my = (z.y1 + z.y2) / 2, r = Math.hypot(z.x2 - z.x1, z.y2 - z.y1) / 2 + 20;
@@ -320,7 +394,7 @@ function recoger(b) {
   if (b.tipo === 'exp') {
     P.exp += b.v;
     const antes = P.nivel;
-    while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.5 + P.nivel * P.nivel * 0.1); G.pendientes++; }
+    while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.2 + P.nivel * P.nivel * 0.07); G.pendientes++; }
     if (P.nivel > antes) { efecto('h_levelup', P.x, P.y, 0.6); AUDIO.sfx('levelup.wav', 0.8); }
   } else if (b.tipo === 'pocion') {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
@@ -369,12 +443,15 @@ function crearMonstruo(id) {
 // ---- Subir de nivel ----
 function revisarSubida() {
   const P = G.P;
-  if (P.clase === 'novice' && P.nivel >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(); return; }
+  if (P.clase === 'novice' && P.nivel >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
+  const seg = CLASES[P.clase].segunda;
+  if (seg && P.nivel >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([seg], true); return; }
   if (G.pendientes > 0) { G.pendientes--; UI.subida(opcionesSubida()); }
 }
 function opcionesSubida() {
   const P = G.P, pool = [];
-  const habs = [...CLASES.novice.habs, ...(P.clase === 'novice' ? [] : CLASES[P.clase].habs)];
+  const cl = CLASES[P.clase];
+  const habs = [...CLASES.novice.habs, ...(cl.base ? CLASES[cl.base].habs : []), ...(P.clase === 'novice' ? [] : cl.habs)];
   for (const id of habs) {
     const lv = P.habs[id] || 0, h = HABILIDADES[id];
     if (lv < h.max) pool.push({ tipo: 'hab', id, peso: 3, titulo: h.nombre, sub: lv ? `Nivel ${lv + 1}` : 'Nueva habilidad', desc: h.desc });

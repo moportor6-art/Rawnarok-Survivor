@@ -21,6 +21,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!f.startsWith(WWW) || !fs.existsSync(f)) { errores.push('falta archivo: ' + u.pathname); return r.fulfill({ status: 404, body: '' }); }
     r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
+  const CLASES_SEGUNDA = c => ['knight', 'wizard', 'hunter', 'priest', 'assassin', 'blacksmith'].includes(c);
   const paso = async (nombre, fn) => { await fn(); console.log('ok ·', nombre); };
 
   await page.goto(HOST);
@@ -57,6 +58,12 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     console.log('   ', JSON.stringify(r));
     if (r.nivel < 10 || r.clase === 'novice') throw new Error('no llegó al cambio de clase');
     await page.screenshot({ path: `${OUT}/3-clase.png` });
+  });
+  await paso('segunda clase a nivel 40', async () => {
+    await page.evaluate(() => { const P = G.P; P.exp = 0; while (P.nivel < 40) { P.nivel++; } G.pendientes = 0; });
+    const r = await simular(2);
+    if (!CLASES_SEGUNDA(r.clase)) throw new Error('no cambió a 2ª clase: ' + r.clase);
+    await page.screenshot({ path: `${OUT}/3b-segunda.png` });
   });
   await paso('jefe Baphomet', async () => {
     await page.evaluate(() => { G.t = 719; });

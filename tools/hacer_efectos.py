@@ -17,7 +17,9 @@ OUT = os.path.join(WWW, 'assets/efectos'); os.makedirs(OUT, exist_ok=True)
 
 # id del juego -> archivo .str (sin extensión)
 EFECTOS = ['hit', 'firehit1', 'firehit2', 'fire', 'firewall', 'icecrash', 'arrowstorm', 'windhit', 'holyhit', 'cure', 'recovery',
-           'invenom', 'steal_coin', 'cartrevolution', 'earthhit', 'spell', 'h_levelup', 'joblvup', 'mvp']
+           'invenom', 'steal_coin', 'cartrevolution', 'earthhit', 'spell', 'h_levelup', 'joblvup', 'mvp',
+           'bowling', 'brandish', 'twohand', 'stormgust', 'meteor1', 'lord', 'landmine', 'claymore', 'magnus', 'sanctuary', 'kyrie',
+           'sonicblow', 'venomdust', 'black_hammerfall', 'adrenaline', 'maximizepower']
 
 datos = {}
 for n in EFECTOS:

@@ -139,7 +139,12 @@ const RENDER = (() => {
     else if (P.ataca > 0) { acc = P.atkAcc; t = 0.35 - P.ataca; unaVez = true; dir = dirDe(P.fx, P.fy); }
     else if (acc === 4) dir = dirDe(P.fx, P.fy);   // en guardia mira al último enemigo
     else if (P.anda > 0) { acc = 1; t = P.anda; }
-    if (PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez)) { ctx.globalAlpha = 1; return; }
+    const listoPJ = PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez);
+    if (P.escudo > 0) {   // Kyrie Eleison: burbuja de luz
+      ctx.globalAlpha = 0.35 + Math.sin(G.t * 6) * 0.1; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, y - 24, 20, 30, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    if (listoPJ) { ctx.globalAlpha = 1; return; }
     ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 5, y - 7 + paso, 4, 8); ctx.fillRect(x + 1, y - 7 - paso, 4, 8);   // piernas
     ctx.fillStyle = P.golpe > 0 ? '#fff' : cl.color; ctx.beginPath(); ctx.roundRect(x - 8, y - 22, 16, 17, 4); ctx.fill();   // cuerpo
     ctx.fillStyle = '#f5d3ae'; ctx.beginPath(); ctx.arc(x, y - 30, 10, 0, 7); ctx.fill();                                  // cabeza
@@ -196,7 +201,20 @@ const RENDER = (() => {
     ctx.setTransform(dpr * esc, 0, 0, dpr * esc, -cx * esc * dpr, -cy * esc * dpr);
     MAPA.dibujarSuelo(ctx, cx, cy, vw, vh);
 
-    for (const z of G.zonas) {   // muros de fuego
+    for (const z of G.zonas) {   // muros de fuego, trampas y zonas
+      if (z.trampa) {   // trampa armada: placa metálica que parpadea
+        const on = z.edad >= z.arma && Math.floor(z.edad * 3) % 2;
+        ctx.fillStyle = 'rgba(40,40,40,0.75)'; ctx.beginPath(); ctx.ellipse(z.x, z.y, 7, 4, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = on ? '#ff5a3a' : '#9aa0a8'; ctx.beginPath(); ctx.arc(z.x, z.y - 1, 2.2, 0, 7); ctx.fill();
+        continue;
+      }
+      if (z.circ) {   // zona: círculo tenue que se desvanece
+        const k = Math.min(1, z.t / 0.6, z.edad / 0.3);
+        ctx.globalAlpha = 0.22 * k; ctx.fillStyle = z.color || '#fff';
+        ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r, z.r * 0.55, 0, 0, 7); ctx.fill();
+        ctx.globalAlpha = 0.6 * k; ctx.strokeStyle = z.color || '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+        continue;
+      }
       if (z.ef) {   // el Fire Wall original: varias columnas de fuego a lo largo del muro
         const l = Math.hypot(z.x2 - z.x1, z.y2 - z.y1), n = Math.max(2, Math.round(l / 24));
         for (let i = 0; i <= n; i++) cuadroEf(z.ef, z.edad + i * 0.07, z.x1 + (z.x2 - z.x1) * i / n, z.y1 + (z.y2 - z.y1) * i / n + 6, z.esc, true);
@@ -217,6 +235,7 @@ const RENDER = (() => {
     for (const e of vis) e === P ? jugador(P) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     for (const p of G.proyectiles) {
+      if (p.sprite && sprite(p.sprite, 0, dirDe(p.vx, p.vy), p.edad, p.x, p.y + 10)) continue;   // el halcón
       if (p.vuelo && cuadroEf(p.vuelo, p.edad, p.x, p.y + 10, p.escVuelo, true)) continue;
       if (p.flecha) {   // flecha: asta con punta brillante en la dirección del vuelo
         const l = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / l, uy = p.vy / l;

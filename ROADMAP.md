@@ -42,9 +42,12 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Arma clásica visible de cada clase: daga (Novato, Ladrón), espada, vara, arco, maza y hacha; postura de guardia y ataque con arma como en RO.
 - Tu nombre aparece en la ventana de información.
 
-## 0.7 · Segundas clases
-- Cambio a 2ª clase a nivel 40: Caballero, Wizard, Cazador (con halcón), Sacerdote, Asesino, Herrero.
-- Sus habilidades icónicas: Bowling Bash, Storm Gust, Blitz Beat, Magnus Exorcismus, Sonic Blow, Cart Termination…
+## ✅ 0.7 · Segundas clases
+- Cambio a 2ª clase a nivel 40 (conservas las habilidades de la 1ª): Caballero, Wizard, Cazador, Sacerdote, Asesino y Herrero, con cuerpo ♂/♀, colores de ropa y arma reales (espada, vara, arco, maza, katar doble, hacha).
+- 18 habilidades con sus efectos, íconos y sonidos originales: Bowling Bash, Brandish Spear, Two-Hand Quicken · Storm Gust, Meteor Storm, Lord of Vermilion · Blitz Beat (el halcón salta entre enemigos), Land Mine, Claymore Trap · Magnus Exorcismus, Sanctuary (te cura), Kyrie Eleison (escudo) · Sonic Blow, Venom Dust, Katar Mastery · Hammer Fall (aturde), Adrenaline Rush, Maximize Power.
+- Mecánicas nuevas: trampas, zonas que duran, halcón, escudo, mejoras temporales y aturdir.
+- Balance: más daño para Mago, Acólito, Ladrón y Mercader; curva de experiencia más suave en niveles altos.
+- Los efectos de luz se desvanecen en los bordes (sin cortes rectos).
 
 ## 0.8 · Mundo de Rune-Midgard
 - Elegir mapa (cada uno es un nivel de dificultad) con su música y monstruos: Prontera, Payon, Geffen, desierto de Morroc, Alcantarillas de Prontera, Glast Heim.

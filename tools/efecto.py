@@ -73,6 +73,9 @@ def homografia(src, dst):
     return np.linalg.lstsq(np.array(A, float), np.array(B, float), rcond=None)[0]
 
 LIENZO = 640
+_d = np.minimum.reduce([np.arange(LIENZO)[None, :].repeat(LIENZO, 0), np.arange(LIENZO)[::-1][None, :].repeat(LIENZO, 0),
+                        np.arange(LIENZO)[:, None].repeat(LIENZO, 1), np.arange(LIENZO)[::-1][:, None].repeat(LIENZO, 1)])
+BORDE = np.clip(_d / 90.0, 0, 1)[:, :, None].astype(np.float32)
 def renderizar(efecto, base_tex, paso=2, escala=1.0):
     """Devuelve lista de imágenes RGB (luz sumada sobre negro) cada 'paso' cuadros, y ms por cuadro."""
     cache = {}
@@ -105,6 +108,7 @@ def renderizar(efecto, base_tex, paso=2, escala=1.0):
             if e['dst'] == 6:   # mezcla normal (no aditiva): se aproxima sumando menos
                 luz *= 0.8
             acc += luz
+        acc *= BORDE   # la luz se apaga suave cerca del borde del lienzo (sin cortes rectos)
         cuadros.append(Image.fromarray((np.clip(acc, 0, 1) * 255).astype(np.uint8), 'RGB'))
     ms = 1000 / max(1, efecto['fps']) * paso
     return cuadros, ms

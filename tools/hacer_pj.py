@@ -13,7 +13,9 @@ SRC, WWW = sys.argv[1], sys.argv[2]
 SP, PAL = os.path.join(SRC, 'data/sprite/인간족'), os.path.join(SRC, 'data/palette')
 OUT = os.path.join(WWW, 'assets/pj'); os.makedirs(OUT, exist_ok=True)
 CLASES = {'novice': ('초보자', '단검'), 'swordman': ('검사', '검'), 'mage': ('마법사', '롯드'), 'archer': ('궁수', '활'),
-          'acolyte': ('성직자', '클럽'), 'thief': ('도둑', '단검'), 'merchant': ('상인', '도끼')}
+          'acolyte': ('성직자', '클럽'), 'thief': ('도둑', '단검'), 'merchant': ('상인', '도끼'),
+          'knight': ('기사', '검'), 'wizard': ('위저드', '롯드'), 'hunter': ('헌터', '활'), 'priest': ('프리스트', '클럽'),
+          'assassin': ('어세신', '카타르_카타르'), 'blacksmith': ('제철공', '도끼')}
 SEXOS = {'m': '남', 'f': '여'}
 PEINADOS = range(1, 24)
 PALETAS, PIDX = [], {}

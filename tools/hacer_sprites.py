@@ -16,10 +16,12 @@ MONSTRUOS = {
     'poring': 'poring', 'lunatic': 'lunatic', 'fabre': 'fabre', 'drops': 'drops', 'chonchon': 'chocho',
     'pupa': 'pupa', 'rocker': 'rocker', 'poporing': 'poporing', 'savage': 'savage_babe', 'wolf': 'wolf',
     'angeling': 'angeling', 'deviling': 'deviling', 'baphomet': 'baphomet',
+    'halcon': '../이팩트/매',   # el halcón del Cazador (Blitz Beat)
 }
 # clase -> nombre coreano del cuerpo (masculino)
 CLASES = {'novice': '초보자', 'swordman': '검사', 'mage': '마법사', 'archer': '궁수',
-          'acolyte': '성직자', 'thief': '도둑', 'merchant': '상인'}
+          'acolyte': '성직자', 'thief': '도둑', 'merchant': '상인',
+          'knight': '기사', 'wizard': '위저드', 'hunter': '헌터', 'priest': '프리스트', 'assassin': '어세신', 'blacksmith': '제철공'}
 CABEZA = '2'   # peinado por defecto
 
 

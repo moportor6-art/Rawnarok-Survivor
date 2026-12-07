@@ -74,11 +74,12 @@ const UI = (() => {
     }, imagenOpcion(o)));
     ver('subir');
   }
-  function cambioClase() {
+  function cambioClase(lista, segunda = false) {
     G.modal = 'clase'; ENTRADA.soltar();
+    $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
+    $('clase-sub').textContent = segunda ? 'Tu clase avanza: conservas todas tus habilidades' : 'Elige tu primera clase';
     const l = $('clase-ops'); l.innerHTML = '';
-    for (const id in CLASES) {
-      if (id === 'novice') continue;
+    for (const id of lista) {
       const c = CLASES[id];
       const cv = document.createElement('canvas'); cv.width = 60; cv.height = 90; cv.dataset.clase = id;
       const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre, c.desc, () => { cambiarClase(id); G.modal = null; ver(null); }, cv);
