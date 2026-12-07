@@ -157,7 +157,7 @@ def exportar(acciones_partes, ms, sonidos, png, escala=1.0):
             fila.append(idxs)
         acc_out.append(fila)
     sheet, pos = hoja(imgs) if imgs else (Image.new('RGBA', (1, 1)), [])
-    sheet.save(png, optimize=True)
+    sheet.save(png, lossless=True, method=6) if png.endswith('.webp') else sheet.save(png, optimize=True)
     return dict(cuadros=[[pos[i][0], pos[i][1], imgs[i].width, imgs[i].height, meta[i][0], meta[i][1]] for i in range(len(imgs))],
                 acciones=acc_out, ms=ms, sonidos=sonidos)
 

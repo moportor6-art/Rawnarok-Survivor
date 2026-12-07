@@ -95,3 +95,10 @@ label { display: flex; gap: 10px; align-items: center; font-weight: 600; }
 button.flecha { min-width: 40px; min-height: 34px; padding: 0 8px; font-size: 14px; }
 button.flecha.activo { border-image-source: url(../assets/ui/boton_on.png); }
 .crear-campos .fila-botones button { min-width: 120px; }
+
+/* Elegir mundo */
+.tarjetas.mundos .tarjeta { width: 250px; }
+.tarjeta img.mini { width: 84px; height: 84px; flex: none; border: 1px solid #8ea2cf; image-rendering: auto; }
+.tarjeta .estrellas { color: #d89a1a; letter-spacing: 1px; font-size: 13px; }
+.tarjeta .rec { color: #2a7a3a; font-weight: 700; }
+#mundos { justify-content: flex-start; padding-top: 18px; }

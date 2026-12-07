@@ -14,7 +14,7 @@ function efecto(id, x, y, esc = 1) {
   return true;
 }
 
-function nuevaPartida() {
+function nuevaPartida(mapa = 'prt_fild08') {
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
@@ -25,7 +25,8 @@ function nuevaPartida() {
   };
   recalcular();
   G.P.vida = G.D.vidaMax;
-  G.mapa = 'prt_fild08';
+  G.mapa = mapa;
+  G.mundo = MUNDOS.find(m => m.id === mapa) || MUNDOS[0];
   MAPA.cargar(G.mapa);
   [G.P.x, G.P.y] = MAPA.datos.inicio;
 }
@@ -103,7 +104,7 @@ function golpear(e, base, fis, ef = {}) {
   e.vida -= d; e.golpe = 0.12;
   if (ef.impacto) efecto(ef.impacto, e.x, e.y, ef.escImp || 1);
   if (ef.sonImp) AUDIO.sfx(ef.sonImp, 0.5);
-  AUDIO.sfx(AUDIO.sonidoDe(e.id, 3), 0.5);
+  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 3), 0.5);
   if (ef.lento) e.lento = 1.5;
   if (ef.aturdir && !e.m.jefe) e.aturdido = ef.aturdir;
   if (ef.veneno) e.veneno = { t: 3, dps: ef.veneno * (fis ? D.fis : D.mag) };
@@ -116,17 +117,17 @@ function golpear(e, base, fis, ef = {}) {
 }
 function morir(e) {
   G.muertes++;
-  AUDIO.sfx(AUDIO.sonidoDe(e.id, 4), 0.7);
-  const dur = RENDER.duracion(e.id, 4);   // el monstruo hace su animación de muerte
+  AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7);
+  const dur = RENDER.duracion(e.spr, 4);   // el monstruo hace su animación de muerte
   if (G.cadaveres.length > 80) G.cadaveres.shift();
-  if (dur) G.cadaveres.push({ id: e.id, x: e.x, y: e.y, dir: RENDER.dirDe(G.P.x - e.x, G.P.y - e.y), t: 0, dur: dur + 0.25 });
+  if (dur) G.cadaveres.push({ id: e.spr, esc: e.m.escala || 1, x: e.x, y: e.y, dir: RENDER.dirDe(G.P.x - e.x, G.P.y - e.y), t: 0, dur: dur + 0.25 });
   const D = G.D;
   if (e.m.jefe) {
     G.botin.push({ x: e.x, y: e.y, tipo: 'caja' });
     if (G.jefe === e) G.jefe = null;
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
-  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin });
+  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
 }
 function herirJugador(d) {
@@ -305,7 +306,7 @@ function actualizar(dt) {
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
-    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.id, 2), 0.5); } herirJugador(e.m.dano); }
+    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5); } herirJugador(e.dano); }
     if (d > 900 && !e.m.jefe) { const q = puntoAparicion(); if (q) { e.x = q.x; e.y = q.y; } }   // los rezagados vuelven cerca
   }
   G.enemigos = G.enemigos.filter(e => e.vida > 0);
@@ -405,7 +406,7 @@ function recoger(b) {
 function aparecerMonstruos(dt) {
   const P = G.P;
   // Jefes a su hora
-  const j = JEFES[G.jefesHechos];
+  const j = G.mundo.jefes[G.jefesHechos];
   if (j && G.t >= j.t) {
     const jefe = crearMonstruo(j.id);
     if (!jefe) return;   // reintenta el siguiente cuadro
@@ -416,8 +417,8 @@ function aparecerMonstruos(dt) {
   }
   if (G.enemigos.length >= 320) return;
   G.aparecer += dt * (1.2 + G.t / 25);
-  let oleada = OLEADAS[0];
-  for (const o of OLEADAS) if (G.t >= o.desde) oleada = o;
+  let oleada = G.mundo.oleadas[0];
+  for (const o of G.mundo.oleadas) if (G.t >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
 }
 // Punto para aparecer: justo fuera de la vista, en suelo pisable y con camino hasta el jugador
@@ -433,8 +434,8 @@ function puntoAparicion() {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoAparicion();
   if (!q) return null;
-  const extra = m.jefe ? 1 : 1 + G.t / 300;   // con el tiempo aguantan más
-  const e = { id, m, x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
+  const mult = G.mundo.mult, extra = (m.jefe ? 1 : 1 + G.t / 300) * mult.vida;   // con el tiempo aguantan más; los mapas difíciles, más
+  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null };
   G.enemigos.push(e);
   return e;
@@ -486,8 +487,16 @@ function cambiarClase(id) {
 
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
-  let r = {}; try { r = JSON.parse(localStorage.getItem('ro-record') || '{}'); } catch (e) { /* nada */ }
-  const nuevo = G.t > (r.t || 0);
-  if (nuevo) try { localStorage.setItem('ro-record', JSON.stringify({ t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes })); } catch (e) { /* nada */ }
+  const recs = leerRecords(), r = recs[G.mapa] || {};
+  const nuevo = G.t > (r.t || 0) || (victoria && !r.gano);
+  if (nuevo) { recs[G.mapa] = { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes, gano: victoria || !!r.gano }; try { localStorage.setItem('ro-records', JSON.stringify(recs)); } catch (e) { /* nada */ } }
   UI.fin(victoria, nuevo);
+}
+
+// Récords por mapa (el de antes, de un solo mapa, cuenta como el del Campo de Prontera)
+function leerRecords() {
+  let r = {};
+  try { r = JSON.parse(localStorage.getItem('ro-records') || '{}'); } catch (e) { r = {}; }
+  if (!r.prt_fild08) try { const v = JSON.parse(localStorage.getItem('ro-record') || 'null'); if (v) r.prt_fild08 = v; } catch (e) { /* nada */ }
+  return r;
 }

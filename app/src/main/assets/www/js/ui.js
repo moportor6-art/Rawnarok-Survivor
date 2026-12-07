@@ -5,17 +5,34 @@ const $ = id => document.getElementById(id);
 const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const UI = (() => {
-  const VENTANAS = ['menu', 'opciones', 'crear', 'subir', 'clase', 'pausa', 'fin', 'salir'];
-  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear'].includes(id) ? 'block' : 'none'; }
+  const VENTANAS = ['menu', 'opciones', 'crear', 'mundos', 'subir', 'clase', 'pausa', 'fin', 'salir'];
+  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear', 'mundos'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
     G = null; ver('menu'); AUDIO.tema('01');
-    let r = {}; try { r = JSON.parse(localStorage.getItem('ro-record') || '{}'); } catch (e) { /* nada */ }
-    $('record').textContent = r.t ? `Mejor partida: ${mmss(r.t)} · Nv. ${r.nivel} ${CLASES[r.clase] ? CLASES[r.clase].nombre : ''} · ${r.muertes} monstruos` : '';
+    const recs = leerRecords(), ganados = MUNDOS.filter(m => recs[m.id] && recs[m.id].gano).length;
+    $('record').textContent = Object.keys(recs).length ? `Mundos superados: ${ganados} / ${MUNDOS.length}` : '';
   }
   function empezar() {
     if (!PERSONAJE.conf) return crear(empezar);   // la primera vez se crea el personaje
-    nuevaPartida(); ver(null); AUDIO.tema('12');
+    mundos();
+  }
+  // ---- Elegir mundo: minimapa oficial, dificultad, MVP final y tu récord ----
+  let ultimoMapa = 'prt_fild08';
+  function mundos() {
+    const recs = leerRecords(), l = $('mundos-ops'); l.innerHTML = '';
+    for (const m of MUNDOS) {
+      const r = recs[m.id], mvp = MONSTRUOS[m.jefes[m.jefes.length - 1].id].nombre;
+      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
+      t.querySelector('small').className = 'estrellas';
+      if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}</span>`);
+      l.appendChild(t);
+    }
+    ver('mundos');
+  }
+  function jugarEn(id) {
+    ultimoMapa = id;
+    nuevaPartida(id); ver(null); AUDIO.tema(G.mundo.bgm);   // la música original de ese mapa
   }
 
   // ---- Crear personaje: nombre, sexo, peinado y colores (paletas originales), con vista previa animada ----
@@ -114,7 +131,7 @@ const UI = (() => {
   function fin(victoria, record) {
     ENTRADA.soltar();
     $('fin-titulo').textContent = victoria ? '¡Sobreviviste!' : 'Has muerto';
-    $('fin-info').textContent = `${mmss(G.t)} · Nv. ${G.P.nivel} ${CLASES[G.P.clase].nombre} · ${G.muertes} monstruos${record ? ' · ¡Nuevo récord!' : ''}`;
+    $('fin-info').textContent = `${G.mundo.nombre} · ${mmss(G.t)} · Nv. ${G.P.nivel} ${CLASES[G.P.clase].nombre} · ${G.muertes} monstruos${record ? ' · ¡Nuevo récord!' : ''}`;
     ver('fin');
   }
 
@@ -188,8 +205,9 @@ const UI = (() => {
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;
-  $('f-otra').onclick = empezar;
+  $('f-otra').onclick = () => jugarEn(ultimoMapa);
+  $('mundos-volver').onclick = menu;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn };
 })();

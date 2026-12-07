@@ -49,9 +49,12 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Balance: más daño para Mago, Acólito, Ladrón y Mercader; curva de experiencia más suave en niveles altos.
 - Los efectos de luz se desvanecen en los bordes (sin cortes rectos).
 
-## 0.8 · Mundo de Rune-Midgard
-- Elegir mapa (cada uno es un nivel de dificultad) con su música y monstruos: Prontera, Payon, Geffen, desierto de Morroc, Alcantarillas de Prontera, Glast Heim.
-- Un MVP propio por mapa con ataques especiales y anuncio MVP: Golden Thief Bug, Moonlight Flower, Osiris, Eddga, Mistress, Dark Lord, Baphomet.
+## ✅ 0.8 · Mundo de Rune-Midgard
+- Ventana Elige tu mundo con el minimapa oficial, dificultad (★), MVP final y tu récord en cada mapa.
+- 6 mundos renderizados desde sus archivos originales, cada uno con su música de RO: Campo de Prontera (★), Alcantarillas de Prontera (★★), Bosque de Payon (★★), Aldea Orca de Geffen (★★★), Desierto de Morroc (★★★) y Glast Heim (★★★★).
+- 46 monstruos nuevos con sprites y sonidos reales; vida, daño y experiencia según la dificultad del mapa.
+- Jefes por mapa: Thief Bug gigantes y Golden Thief Bug · Vagabond Wolf, Moonlight Flower y Eddga · High Orc gigante, Orc Lord y Orc Hero · Frilldora gigante, Osiris y Phreeoni · Bloody Knight, Raydric gigante y Dark Lord.
+- Herramienta `tools/sacar_mapa.py` para sacar cualquier mapa del .grf; sprites en WebP sin pérdida (más livianos).
 
 ## 0.9 · Progresión entre partidas
 - Los monstruos sueltan su carta (raro); combos de cartas.

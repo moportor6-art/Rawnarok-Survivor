@@ -34,6 +34,11 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/1b-crear.png` });
     await page.click('#c-listo');
+    // elegir mundo: el primero (Campo de Prontera)
+    await page.waitForSelector('#mundos', { state: 'visible' });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/1c-mundos.png` });
+    await page.click('#mundos-ops button');
     await page.waitForFunction(() => G && G.t > 0);
     const x0 = await page.evaluate(() => G.P.x);
     await page.keyboard.down('KeyD'); await page.waitForTimeout(1500); await page.keyboard.up('KeyD');
@@ -74,6 +79,22 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/4-mvp.png` });
   });
   await paso('pausa', async () => { await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
+  await paso('los 6 mundos cargan y se juegan', async () => {
+    for (const id of await page.evaluate(() => MUNDOS.map(m => m.id))) {
+      const r = await page.evaluate(async id => {
+        UI.jugarEn(id);
+        await new Promise(ok => setTimeout(ok, 700));
+        for (let i = 0; i < 20 * 30; i++) { if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); else if (G.modal === 'clase') document.querySelector('#clase-ops button').click(); G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+        G.t = G.mundo.jefes[2].t - 1; for (let i = 0; i < 60; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+        RENDER.dibujar();
+        return { id, libre: MAPA.libre(G.P.x, G.P.y), enemigos: G.enemigos.length, mvp: !!(G.jefe && G.jefe.m.mvp) };
+      }, id);
+      if (!r.libre || !r.enemigos || !r.mvp) throw new Error('mundo con problemas: ' + JSON.stringify(r));
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${OUT}/7-${id}.png` });
+      console.log('   ', JSON.stringify(r));
+    }
+  });
   await paso('victoria', async () => {
     await page.evaluate(() => { G.t = DURACION - 1; });
     await simular(3);

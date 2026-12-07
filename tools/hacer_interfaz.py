@@ -55,4 +55,9 @@ def tres(nombre, sal):
 tres('titlebar', 'titulo'); tres('btn_out', 'boton'); tres('btn_press', 'boton_on')
 tres('gze_bg', 'barra_fondo'); tres('gzeblue', 'barra_azul'); tres('gzered', 'barra_roja')
 for n in ('shortcut_bg', 'statwin_bg', 'basewin_mini'): img(B + n + '.bmp').save(os.path.join(OUT, n + '.png'))
+# Minimapas oficiales de cada mundo (para elegir mapa)
+os.makedirs(os.path.join(OUT, 'minimapas'), exist_ok=True)
+for m in ('prt_fild08', 'prt_sewb4', 'pay_fild08', 'gef_fild10', 'moc_fild17', 'glast_01'):
+    im = img(U + f'map/{m}.bmp').convert('RGB'); im.thumbnail((160, 160), Image.LANCZOS)
+    im.save(os.path.join(OUT, 'minimapas', m + '.webp'), quality=82)
 print('listo')

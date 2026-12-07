@@ -16,12 +16,14 @@ G = json.load(open(os.path.join(PREP, 'geo.json')))
 GAT = json.load(open(os.path.join(PREP, 'gat.json')))
 OUT = os.path.join(WWW, 'assets/mapas', ID); os.makedirs(OUT, exist_ok=True)
 X0, Y0, T = J['X0'], J['Y0'], J['tam']
-ANCHO, ALTO = J['cols'] * T, J['filas'] * T
+ANCHO, ALTO = J['cols'] * T, J['filas'] * T   # cuadrícula de mosaicos (la colisión la cubre completa)
+# hasta dónde llega lo dibujado: la cámara no pasa de ahí (sin franjas vacías)
+VIS_W, VIS_H = min(ANCHO, int(J['pant']['x1'] - X0)), min(ALTO, int(J['pant']['y1'] - Y0))
 
 # Suelo: mosaicos webp (sin transparencia)
 for i in range(J['cols']):
     for j in range(J['filas']):
-        Image.open(os.path.join(REN, 'suelo', f'{i}_{j}.png')).convert('RGB').save(os.path.join(OUT, f'{i}_{j}.webp'), quality=82, method=6)
+        Image.open(os.path.join(REN, 'suelo', f'{i}_{j}.png')).convert('RGB').save(os.path.join(OUT, f'{i}_{j}.webp'), quality=76, method=6)
 
 # Objetos: imágenes iguales se guardan una sola vez, empacadas en hojas
 unicas, idx, objs = [], {}, []
@@ -33,19 +35,21 @@ for o in J['objetos']:
     k = im.tobytes()
     if k not in idx: idx[k] = len(unicas); unicas.append(im)
     objs.append([idx[k], o['x'] - X0 + bb[0], o['y'] - Y0 + bb[1], round(o['by'] - Y0)])
-# Repartir en hojas de hasta 2048x2048
-hojas, asign, actual, alto = [], {}, [], 0
-for n, im in sorted(enumerate(unicas), key=lambda t: -t[1].height):
-    actual.append(n)
-    sheet, pos = hoja([unicas[k] for k in actual], 2048)
-    if sheet.height > 2048 and len(actual) > 1:
-        actual.pop(); hojas.append(actual); actual = [n]
-hojas.append(actual)
-rects = [None] * len(unicas)
-for h, lista in enumerate(hojas):
-    sheet, pos = hoja([unicas[k] for k in lista], 2048)
-    sheet.save(os.path.join(OUT, f'h{h}.webp'), quality=88, method=6)
-    for k, p in zip(lista, pos): rects[k] = [h, p[0], p[1], unicas[k].width, unicas[k].height]
+# Repartir en hojas de hasta 2048x2048 (estantes, de más alto a más bajo; una hoja nueva cuando se llena)
+rects, hojas_img = [None] * len(unicas), []
+hoja_act, x, y, alto = None, 0, 0, 0
+for n in sorted(range(len(unicas)), key=lambda k: -unicas[k].height):
+    im = unicas[n]
+    if hoja_act is None or x + im.width > 2048:
+        x, y, alto = 0, (y + alto + 1) if hoja_act is not None else 0, 0
+    if hoja_act is None or y + im.height > 2048:
+        hoja_act = Image.new('RGBA', (2048, 2048)); hojas_img.append(hoja_act); x, y, alto = 0, 0, 0
+    hoja_act.paste(im, (x, y)); rects[n] = [len(hojas_img) - 1, x, y, im.width, im.height]
+    x += im.width + 1; alto = max(alto, im.height)
+for h, im in enumerate(hojas_img):
+    bb = im.getbbox() or (0, 0, 1, 1)
+    im.crop((0, 0, bb[2], bb[3])).save(os.path.join(OUT, f'h{h}.webp'), quality=85, method=6)
+hojas = hojas_img
 objetos = [rects[u] + [x, y, by] for u, x, y, by in objs]   # [hoja, sx, sy, w, h, x, y, base]
 objetos.sort(key=lambda o: o[7])
 
@@ -72,7 +76,7 @@ ys, xs = np.nonzero(m)
 c = np.argmin((xs - cw / 2) ** 2 + (ys - ch / 2) ** 2)
 inicio = [int(xs[c] * PASO + PASO / 2), int(ys[c] * PASO + PASO / 2)]
 
-datos = dict(ancho=ANCHO, alto=ALTO, tam=T, cols=J['cols'], filas=J['filas'], hojas=len(hojas), objetos=objetos,
+datos = dict(ancho=VIS_W, alto=VIS_H, tam=T, cols=J['cols'], filas=J['filas'], hojas=len(hojas), objetos=objetos,
              col=dict(paso=PASO, w=cw, h=ch, bits=base64.b64encode(bits.tobytes()).decode()), inicio=inicio)
 with open(os.path.join(WWW, 'js', f'mapa-{ID}.js'), 'w') as f:
     f.write("'use strict';\n// Generado por tools/hacer_mapa.py desde el .gnd/.rsw/.gat originales. No editar a mano.\n")

@@ -16,12 +16,12 @@ const RENDER = (() => {
   // ---- Sprites reales (hojas generadas por tools/hacer_sprites.py) ----
   const E = 0.6;   // 1 pixel de Ragnarok = 0.6 unidades del mundo
   const SPR = window.SPRITES || {}, HOJAS = {};
-  for (const id in SPR) { HOJAS[id] = new Image(); HOJAS[id].src = 'assets/sprites/' + id + '.png'; }
+  for (const id in SPR) { HOJAS[id] = new Image(); HOJAS[id].src = 'assets/sprites/' + id + '.webp'; }
   const listo = id => SPR[id] && HOJAS[id].complete && HOJAS[id].naturalWidth > 0;
   // Dirección de Ragnarok: 0 abajo, 1 abajo-izq, 2 izq, 3 arriba-izq, 4 arriba, 5 arriba-der, 6 der, 7 abajo-der
   const dirDe = (dx, dy) => (((Math.round((Math.atan2(dy, dx) * 180 / Math.PI - 90) / 45)) % 8) + 8) % 8;
   // Dibuja un cuadro; devuelve false si la hoja no está (entonces se usa el dibujo de relleno)
-  function sprite(id, acc, dir, t, x, y, unaVez = false, brillo = false) {
+  function sprite(id, acc, dir, t, x, y, unaVez = false, brillo = false, esc = 1) {
     if (!listo(id)) return false;
     const S = SPR[id], A = S.acciones[acc] || S.acciones[0], fr = A[dir] || A[0];
     if (!fr || !fr.length) return true;
@@ -30,8 +30,9 @@ const RENDER = (() => {
     i = unaVez ? Math.min(fr.length - 1, i) : i % fr.length;
     if (fr[i] < 0) return true;
     const [fx, fy, w, h, ox, oy] = S.cuadros[fr[i]];
-    ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * E, y - oy * E, w * E, h * E);
-    if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * E, y - oy * E, w * E, h * E); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    const k = E * esc;
+    ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k);
+    if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     return true;
   }
   // ---- Efectos de habilidades (horneados desde los .str de RO): luz que se suma ----
@@ -67,7 +68,7 @@ const RENDER = (() => {
     sombra(x, y + 2, t * 0.9);
     // Acciones de monstruo en RO: 0 quieto, 1 andar, 2 atacar, 3 recibir daño, 4 morir
     const acc = e.golpe > 0 ? 3 : e.ataca > 0 ? 2 : 1;
-    if (sprite(e.id, acc, dirDe(G.P.x - e.x, G.P.y - e.y), acc === 1 ? e.anim : acc === 2 ? 0.6 - e.ataca : 0.12 - e.golpe, x, y, acc !== 1, e.golpe > 0)) { extras(e); return; }
+    if (sprite(e.spr, acc, dirDe(G.P.x - e.x, G.P.y - e.y), acc === 1 ? e.anim : acc === 2 ? 0.6 - e.ataca : 0.12 - e.golpe, x, y, acc !== 1, e.golpe > 0, m.escala || 1)) { extras(e); return; }
     const bote = Math.abs(Math.sin(e.anim * 6)) * t * 0.25;
     if (m.alas) {
       ctx.fillStyle = m.alas; const ab = Math.sin(e.anim * 14) * 0.4;
@@ -228,7 +229,7 @@ const RENDER = (() => {
 
     // Monstruos y jugador ordenados por altura (los de abajo tapan a los de arriba)
     const margen = 60, vis = G.enemigos.filter(e => e.x > cx - margen && e.x < cx + W / esc + margen && e.y > cy - margen && e.y < cy + H / esc + margen * 2);
-    for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true);   // animación de muerte
+    for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
     vis.push(P);
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
