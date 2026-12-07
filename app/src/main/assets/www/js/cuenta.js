@@ -2,9 +2,10 @@
 // Progresión entre partidas (se guarda en el teléfono): zeny, mejoras de la Kafra, refinamiento del arma, mascotas y Renacer.
 const CUENTA = (() => {
   const BASE = { zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0 };
-  let c;
-  try { c = Object.assign({}, BASE, JSON.parse(localStorage.getItem('ro-cuenta') || '{}')); } catch (e) { c = Object.assign({}, BASE); }
-  const guardar = () => { try { localStorage.setItem('ro-cuenta', JSON.stringify(c)); } catch (e) { /* nada */ } };
+  // El progreso es del personaje activo (ro-guardado, 0.10.1): al elegir otro personaje, 'c' pasa a ser el suyo
+  let c = GUARDADO.pj ? GUARDADO.pj.cuenta : Object.assign({}, BASE);
+  GUARDADO.alElegir(pj => { c = pj.cuenta; });
+  const guardar = () => GUARDADO.guardar();
 
   // Servicios de la Kafra: mejoras permanentes (cada nivel cuesta más)
   const MEJORAS = {

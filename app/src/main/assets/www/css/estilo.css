@@ -165,3 +165,26 @@ button.flecha.activo { border-image-source: url(../assets/ui/boton_on.png); }
 .op-ayuda { font-size: 11px; color: #3f4a6a; text-align: left; }
 #teclas-ayuda { display: none; position: fixed; left: 8px; bottom: 6px; z-index: 4; pointer-events: none; font: 600 11px sans-serif; color: #fff; text-shadow: 0 1px 2px #000; zoom: var(--ui, 1); }
 #opciones .ro-ventana { width: min(430px, 94vw); }
+
+/* 0.10.1: selección de personaje estilo RO (9 ranuras en 3 páginas) */
+#seleccion { background: #f6c1cf url(../assets/ui/inicio.webp) left center / contain no-repeat; align-items: flex-end; padding-right: max(3vw, 12px); }
+@media (max-aspect-ratio: 5/4) { #seleccion { align-items: center; padding-right: 16px; } }
+.sel-caja { width: min(560px, 96vw); }
+.sel-ranuras { display: flex; gap: 8px; justify-content: center; width: 100%; }
+.sel-ranura { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; min-height: 150px;
+  border: 1px solid #8ea2cf; border-radius: 3px; background: #eef2fa; border-image: none; color: #1b2a55; font-weight: 600; }
+.sel-ranura.sel { background: #fff7d6; box-shadow: 0 0 0 2px #f2c94c; }
+.sel-ranura.vacia { justify-content: center; color: #7a86a8; }
+.sel-ranura canvas { width: 70px; height: 100px; }
+.sel-ranura b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sel-ranura small { font-size: 10px; font-weight: 500; color: #3f62a8; }
+.sel-info { font-size: 11px; color: #1b2a55; min-height: 16px; text-align: center; }
+.sel-pagina span { min-width: 60px; text-align: center; font-weight: 700; color: #1b2a55; }
+.sel-confirmar { display: none; flex-direction: column; gap: 6px; align-items: center; width: 100%; padding-top: 6px; border-top: 1px dotted #8ea2cf; }
+.sel-confirmar input { font: inherit; padding: 4px 6px; border: 1px solid #8ea2cf; user-select: text; -webkit-user-select: text; }
+.sel-confirmar input.mal { border-color: #d33; background: #fff0f0; }
+#seleccion .fila-botones button { min-width: 110px; }
+.c-meta { color: #1b2a55; font-size: 13px; }
+.c-meta select { font: inherit; font-size: 12px; max-width: 230px; }
+.c-meta-desc { display: block; color: #3f62a8; font-size: 11px; }
+button:disabled { opacity: 0.45; cursor: default; }

@@ -5,18 +5,82 @@ const $ = id => document.getElementById(id);
 const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const UI = (() => {
-  const VENTANAS = ['menu', 'opciones', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir'];
-  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
+  const VENTANAS = ['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir'];
+  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
     G = null; ver('menu'); AUDIO.tema('01');
-    const recs = leerRecords(), ganados = MUNDOS.filter(m => recs[m.id] && recs[m.id].gano).length;
-    $('record').textContent = Object.keys(recs).length ? `Mundos superados: ${ganados} / ${MUNDOS.length}` : '';
+    const pj = GUARDADO.pj, recs = leerRecords(), ganados = MUNDOS.filter(m => recs[m.id] && recs[m.id].gano).length;
+    $('record').textContent = pj ? `${pj.apariencia.nombre} · Mundos superados: ${ganados} / ${MUNDOS.length}` : '';
   }
-  function empezar() {
-    if (!PERSONAJE.conf) return crear(empezar);   // la primera vez se crea el personaje
-    mundos();
+  function empezar() { seleccion(mundos); }
+  const conPersonaje = f => () => (GUARDADO.pj ? f() : seleccion(f));   // lo que necesita un personaje elegido
+
+  // ---- Selección de personaje estilo RO: 9 ranuras en 3 páginas ----
+  let selIdx = 0, selDestino = mundos;
+  function seleccion(destino) {
+    selDestino = destino || mundos;
+    selIdx = GUARDADO.activo >= 0 ? GUARDADO.activo : Math.max(0, GUARDADO.datos.characters.findIndex(Boolean));
+    $('s-confirmar').style.display = 'none';
+    pintarSel(); ver('seleccion');
+    const t0 = performance.now();
+    (function animar() {
+      if ($('seleccion').style.display !== 'flex') return;
+      for (const cv of document.querySelectorAll('#s-ranuras canvas')) {
+        const p = GUARDADO.datos.characters[+cv.dataset.i];
+        if (p) RENDER.miniatura(cv, 'novice', (performance.now() - t0) / 1000, p.apariencia, +cv.dataset.i === selIdx ? 1 : 0, 0);
+      }
+      requestAnimationFrame(animar);
+    })();
   }
+  function pintarSel() {
+    const pag = Math.floor(selIdx / 3), l = $('s-ranuras'), lista = GUARDADO.datos.characters;
+    $('s-pag').textContent = `${pag + 1} / 3`; l.innerHTML = '';
+    for (let i = pag * 3; i < pag * 3 + 3; i++) {
+      const p = lista[i], b = document.createElement('button');
+      b.className = 'sel-ranura' + (i === selIdx ? ' sel' : '') + (p ? '' : ' vacia');
+      if (p) {
+        const cv = document.createElement('canvas'); cv.width = 70; cv.height = 100; cv.dataset.i = i;
+        const sup = MUNDOS.filter(m => (p.records[m.id] || {}).gano).length;
+        b.append(cv);
+        b.insertAdjacentHTML('beforeend', `<b></b><small>${p.meta ? 'Meta: ' + CLASES[p.meta].nombre : 'Sin clase meta'} · ${sup}/${MUNDOS.length} mundos</small>`);
+        b.querySelector('b').textContent = p.apariencia.nombre;
+      } else b.innerHTML = '<span>Ranura vacía</span><small>Crear personaje</small>';
+      b.onclick = () => { if (selIdx === i) return jugarSel(); selIdx = i; $('s-confirmar').style.display = 'none'; pintarSel(); };
+      l.appendChild(b);
+    }
+    const p = lista[selIdx];
+    $('s-info').innerHTML = p ? '' : '<span>Ranura vacía: crea un personaje nuevo.</span>';
+    if (p) {
+      const c = p.cuenta, m = p.meta && METAS[p.meta];
+      $('s-info').textContent = `${p.apariencia.nombre} · ${Math.round(c.zeny)} z · Clase meta: ${m ? `${CLASES[m.base].nombre} → ${CLASES[p.meta].nombre} (${m.build})` : 'sin elegir'} · Mascotas: ${c.mascotas.length}${c.renacer ? ' · Renacer ' + c.renacer : ''}`;
+    }
+    $('s-jugar').textContent = p ? 'Jugar' : 'Crear';
+    $('s-crear').textContent = 'Apariencia'; $('s-crear').style.display = p ? '' : 'none';
+    $('s-borrar').disabled = !p;
+  }
+  function jugarSel() {
+    if (!GUARDADO.datos.characters[selIdx]) return crear(() => selDestino(), selIdx);
+    GUARDADO.elegir(selIdx); selDestino();
+  }
+  $('s-ant').onclick = () => { selIdx = (Math.floor(selIdx / 3) + 2) % 3 * 3; pintarSel(); };
+  $('s-sig').onclick = () => { selIdx = (Math.floor(selIdx / 3) + 1) % 3 * 3; pintarSel(); };
+  $('s-jugar').onclick = jugarSel;
+  $('s-crear').onclick = () => {
+    if (!GUARDADO.datos.characters[selIdx]) return crear(() => selDestino(), selIdx);
+    GUARDADO.elegir(selIdx); crear(() => seleccion(selDestino));   // cambiar la apariencia
+  };
+  $('s-borrar').onclick = () => {
+    const p = GUARDADO.datos.characters[selIdx]; if (!p) return;
+    $('s-cnombre').textContent = p.apariencia.nombre; $('s-cinput').value = ''; $('s-confirmar').style.display = 'flex'; $('s-cinput').focus();
+  };
+  $('s-cno').onclick = () => { $('s-confirmar').style.display = 'none'; };
+  $('s-csi').onclick = () => {
+    const p = GUARDADO.datos.characters[selIdx];
+    if (!p || $('s-cinput').value.trim() !== p.apariencia.nombre) { $('s-cinput').classList.add('mal'); return; }
+    $('s-cinput').classList.remove('mal'); GUARDADO.borrar(selIdx); $('s-confirmar').style.display = 'none'; pintarSel();
+  };
+  $('s-volver').onclick = () => menu();
   // ---- Elegir mundo: minimapa oficial, dificultad, MVP final y tu récord ----
   let ultimoMapa = 'prt_fild08';
   function mundos() {
@@ -37,10 +101,17 @@ const UI = (() => {
 
   // ---- Crear personaje: nombre, sexo, peinado y colores (paletas originales), con vista previa animada ----
   const CLASES_VISTA = Object.keys(CLASES);
-  let borrador = null, alTerminar = null, vistaClase = 0, vistaT0 = 0;
-  function crear(despues) {
-    alTerminar = despues || menu;
-    borrador = Object.assign({}, PERSONAJE.actual);
+  let borrador = null, alTerminar = null, vistaClase = 0, vistaT0 = 0, creandoEn = null;
+  function crear(despues, ranura = null) {
+    alTerminar = despues || menu; creandoEn = ranura;
+    borrador = ranura === null ? Object.assign({}, PERSONAJE.actual) : Object.assign({}, PERSONAJE.BASE, { nombre: '' });
+    const sel = $('c-meta');
+    if (!sel.options.length) {
+      sel.add(new Option('Sin elegir (según mi clase)', ''));
+      for (const k in METAS) sel.add(new Option(`${CLASES[METAS[k].base].nombre} → ${CLASES[k].nombre} (${METAS[k].build})`, k));
+      sel.onchange = () => { const m = METAS[sel.value]; $('c-meta-desc').textContent = m ? `${m.build}: ${m.desc}` : 'El Auto y las recomendaciones siguen la build de tu clase.'; };
+    }
+    sel.value = ranura === null && GUARDADO.pj ? GUARDADO.pj.meta || '' : ''; sel.onchange();
     vistaClase = 0; vistaT0 = performance.now();
     $('c-nombre').value = borrador.nombre;
     pintarCrear(); ver('crear');
@@ -333,8 +404,8 @@ const UI = (() => {
   // Botones
   $('m-jugar').onclick = empezar;
   $('m-opciones').onclick = opciones;
-  $('m-personaje').onclick = () => crear(menu);
-  $('m-kafra').onclick = () => kafra();
+  $('m-personaje').onclick = () => seleccion(mundos);
+  $('m-kafra').onclick = conPersonaje(() => kafra());
   $('k-volver').onclick = menu;
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
   $('subir-cambiar').onclick = cambiarOpciones;
@@ -346,8 +417,35 @@ const UI = (() => {
   $('c-cpelo-a').onclick = () => { borrador.colorPelo = ciclo(borrador.colorPelo, 9, -1); pintarCrear(); };
   $('c-cpelo-s').onclick = () => { borrador.colorPelo = ciclo(borrador.colorPelo, 9, 1); pintarCrear(); };
   $('c-ropa-a').onclick = () => moverRopa(-1); $('c-ropa-s').onclick = () => moverRopa(1);
-  $('c-listo').onclick = () => { borrador.nombre = $('c-nombre').value.trim() || 'Novato'; PERSONAJE.guardar(borrador); const f = alTerminar; f(); };
-  $('c-volver').onclick = menu;
+  $('c-listo').onclick = () => {
+    borrador.nombre = $('c-nombre').value.trim().slice(0, 16) || 'Novato';
+    if (creandoEn !== null) { GUARDADO.crear(creandoEn, borrador); GUARDADO.elegir(creandoEn); } else PERSONAJE.guardar(borrador);
+    OPC.poner('meta', $('c-meta').value);   // se guarda en el personaje
+    const f = alTerminar; f();
+  };
+  $('c-volver').onclick = () => seleccion(selDestino);
+  // clase meta y Auto vienen del personaje elegido
+  GUARDADO.alElegir(pj => OPC.dePersonaje(pj));
+  if (GUARDADO.pj) OPC.dePersonaje(GUARDADO.pj);
+  // Respaldo del guardado: en la APK con el selector de archivos del sistema; en PC, descarga y abrir archivo
+  const msgG = t => { $('op-guardado-msg').textContent = t; };
+  const nombreArchivo = () => `ragnarok-survivor-${new Date().toISOString().slice(0, 10)}.json`;
+  $('op-exportar').onclick = () => {
+    const txt = GUARDADO.exportar();
+    if (NATIVO && NATIVO.exportarGuardado) { NATIVO.exportarGuardado(nombreArchivo(), txt); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = nombreArchivo(); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); msgG('Guardado exportado.');
+  };
+  window.guardadoExportado = ok => msgG(ok ? 'Guardado exportado.' : 'No se exportó.');
+  const alImportar = txt => {
+    if (txt == null) return msgG('No se importó nada.');
+    const error = GUARDADO.importar(txt);
+    msgG(error || 'Guardado importado. Elige tu personaje en Jugar.');
+    if (!error && G) { /* en partida: se aplica al volver al menú */ }
+  };
+  window.guardadoImportado = alImportar;
+  $('op-importar').onclick = () => { if (NATIVO && NATIVO.importarGuardado) NATIVO.importarGuardado(); else $('op-archivo').click(); };
+  $('op-archivo').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(alImportar); e.target.value = ''; };
   $('m-salir').onclick = () => { $('salir-web').textContent = NATIVO ? '' : 'En el navegador, cierra la pestaña para salir.'; ver('salir'); };
   $('salir-si').onclick = () => { try { if (NATIVO && NATIVO.salir) return NATIVO.salir(); } catch (e) { /* nada */ } window.close(); };
   $('salir-no').onclick = menu;
@@ -381,7 +479,8 @@ const UI = (() => {
       if (visible('opciones')) volverOpciones();
       else if (G && !G.fin) { if (!G.modal || G.modal === 'pausa') pausa(); }
       else if (G && G.fin) menu();
-      else if (['crear', 'mundos', 'kafra', 'salir'].some(visible)) menu();
+      else if (visible('crear')) seleccion(selDestino);
+      else if (['seleccion', 'mundos', 'kafra', 'salir'].some(visible)) menu();
       return;
     }
     if (enCampo) return;
@@ -411,5 +510,5 @@ const UI = (() => {
   $('mundos-volver').onclick = menu;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones, seleccion };
 })();

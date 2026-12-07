@@ -28,10 +28,13 @@ const OPC = (() => {
     try { localStorage.setItem('ro-opciones', JSON.stringify(o)); } catch (e) { /* nada */ }
     for (const f of avisos) f(k, v);
   }
+  // Clase meta y Auto son del personaje (0.10.1): al elegir personaje se cargan; al cambiarlos se guardan en él
+  function dePersonaje(pj) { o.meta = pj.meta || ''; o.auto = !!pj.auto; }
+  avisos.push((k, v) => { if ((k === 'meta' || k === 'auto') && typeof GUARDADO !== 'undefined' && GUARDADO.pj) { GUARDADO.pj[k] = v; GUARDADO.guardar(); } });
   const DPR = { alta: 2, media: 1.5, baja: 1 };
   return {
     get datos() { return o; },
-    poner,
+    poner, dePersonaje,
     alCambiar: f => avisos.push(f),
     dprMax: () => DPR[o.calidad] || 2,
     maxEfectos: () => (o.efectos === 'reducidos' ? 35 : 90),

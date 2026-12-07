@@ -583,17 +583,12 @@ function terminar(victoria) {
   CUENTA.ganar(G.zeny);
   const recs = leerRecords(), r = recs[G.mapa] || {};
   const nuevo = G.t > (r.t || 0) || (victoria && !r.gano);
-  if (nuevo) { recs[G.mapa] = { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes, gano: victoria || !!r.gano }; try { localStorage.setItem('ro-records', JSON.stringify(recs)); } catch (e) { /* nada */ } }
+  if (nuevo) { recs[G.mapa] = { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes, gano: victoria || !!r.gano }; if (GUARDADO.pj) { GUARDADO.pj.records = recs; GUARDADO.guardar(); } }
   UI.fin(victoria, nuevo);
 }
 
-// Récords por mapa (el de antes, de un solo mapa, cuenta como el del Campo de Prontera)
-function leerRecords() {
-  let r = {};
-  try { r = JSON.parse(localStorage.getItem('ro-records') || '{}'); } catch (e) { r = {}; }
-  if (!r.prt_fild08) try { const v = JSON.parse(localStorage.getItem('ro-record') || 'null'); if (v) r.prt_fild08 = v; } catch (e) { /* nada */ }
-  return r;
-}
+// Récords por mapa del personaje activo (los de antes, 'ro-records'/'ro-record', se migran al personaje 1 en guardado.js)
+function leerRecords() { return GUARDADO.pj ? GUARDADO.pj.records : {}; }
 
 // ---- Combos de cartas ----
 function combosActivos() {

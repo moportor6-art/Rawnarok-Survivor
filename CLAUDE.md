@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.6.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.10.1.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -29,7 +29,8 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/render.js                 dibujo en canvas: mapa, sprites con animaciones de RO, efectos (mezcla aditiva), textos de daño
   js/mapa.js                   mapa real: mosaicos del suelo, objetos con profundidad, colisión (.gat) y campo de distancias para los monstruos
   js/personaje.js              tu personaje por capas (cuerpo + cabeza + arma) recoloreado con las paletas originales
-  js/cuenta.js                 progresión entre partidas (localStorage 'ro-cuenta'): zeny, mejoras Kafra, refinamiento, mascotas, Renacer
+  js/guardado.js               GUARDADO: 9 personajes en 'ro-guardado' (apariencia, cuenta, récords, meta, auto…), migración desde la 0.9, exportar/importar
+  js/cuenta.js                 CUENTA: zeny, mejoras Kafra, refinamiento, mascotas, Renacer del personaje activo
   js/ui.js                     ventanas, HUD, barra de atajos, Kafra, elegir mundo, crear personaje
   js/opciones.js               opciones del jugador (OPC): calidad, efectos, FPS, volúmenes; se carga primero
   js/audio.js                  música (BGM) y efectos (.wav) originales
@@ -43,7 +44,7 @@ tests/smoke.cjs                prueba automática (la corre GitHub Actions antes
 .github/workflows/build-apk.yml  prueba → compila la APK → la publica como release (el actualizador la encuentra)
 ```
 
-Los scripts se cargan en orden (globales, sin módulos): datos → mapas → personaje → cuenta → audio → juego → render → entrada → ui → principal.
+Los scripts se cargan en orden (globales, sin módulos): opciones → guardado → sprites/pj → personaje → cuenta → datos → mapas → audio → juego → render → entrada → ui → principal. Ojo: `const` de nivel superior **no** queda en `window` (usa `typeof X !== 'undefined'`).
 
 ## Cómo probar
 
@@ -91,7 +92,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Siguiente: **0.10.1**. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`, guardados en `ro-opciones` (`meta`, `auto`); en la 0.10.1 pasan al personaje.
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hecha la 0.10.1 (9 personajes). Siguiente: **0.10.2** (Prontera). Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).
@@ -102,11 +103,11 @@ Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno.
 - El tamaño de la APK no es prioridad para el dueño: no se recorta contenido por peso.
 - Detalle: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
 
-## Estado de la cuenta del jugador (localStorage)
+## Estado del jugador (localStorage)
 
-- `ro-pj`: personaje (nombre, sexo, peinado, colores).
-- `ro-cuenta`: zeny, mejoras, refino, mascotas, Renacer.
-- `ro-records`: récord por mapa.
-- `ro-opciones`: gráficos, FPS, volúmenes, joystick, tamaño de interfaz (`ui`, escala con la variable CSS `--ui`), ayuda de teclas, clase meta y Auto (`js/opciones.js`, objeto `OPC`; migra el `ro-vol` viejo).
+- `ro-guardado`: `{ version: 10, characters: [9 ranuras], sharedStorage, settings, activo }`. Cada personaje: `apariencia` (nombre, sexo, pelo, colorPelo, colorRopa), `cuenta` (zeny, mejoras, refino, mascotas, mascota, renacer), `records` (por mapa), `meta`, `auto`, y para lo que sigue `class`, `baseLevel`, `jobLevel`, `exp`, `stats`, `statPoints`, `skills`, `equipment`, `inventory`, `location`.
+- `ro-guardado-respaldo`: copia del guardado anterior (al abrir el juego y antes de importar).
+- `ro-opciones`: gráficos, FPS, volúmenes, joystick, tamaño de interfaz (`ui`, variable CSS `--ui`), ayuda de teclas (`js/opciones.js`, objeto `OPC`; migra el `ro-vol` viejo). `meta`/`auto` se copian del personaje activo.
+- Viejas (0.9, ya no se escriben; se migran al personaje 1 si no hay `ro-guardado`): `ro-pj`, `ro-cuenta`, `ro-records`, `ro-record`.
 
-Si cambias el formato, conserva lo que ya tiene el jugador y haz migración, como `leerRecords()` con el `ro-record` viejo.
+Si cambias el formato, conserva lo que ya tiene el jugador y haz migración (`normalizar()` y `migrar()` en `guardado.js`).

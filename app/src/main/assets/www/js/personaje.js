@@ -3,8 +3,8 @@
 const PERSONAJE = (() => {
   const D = window.PJ;
   const BASE = { nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 };   // -1: ropa con su color original
-  let conf = null;
-  try { conf = JSON.parse(localStorage.getItem('ro-pj') || 'null'); } catch (e) { conf = null; }
+  // La apariencia es del personaje activo (ro-guardado, 0.10.1); sin personaje elegido, la de por defecto
+  const confPj = () => (GUARDADO.pj ? GUARDADO.pj.apariencia : null);
   const grises = {}, pintadas = new Map(), pals = {};
   let falla = false;   // si el navegador no deja leer píxeles (abrir el .html suelto en PC) se usan los sprites ya armados
 
@@ -35,7 +35,7 @@ const PERSONAJE = (() => {
     pintadas.set(k, c);
     return c;
   }
-  const actual = () => conf || BASE;
+  const actual = () => confPj() || BASE;
   function capas(clase, c = actual()) {
     return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: D.arma[clase + '_' + c.sexo] };
   }
@@ -67,13 +67,14 @@ const PERSONAJE = (() => {
     return true;
   }
   function guardar(nuevo) {
-    conf = Object.assign({}, BASE, nuevo);
-    try { localStorage.setItem('ro-pj', JSON.stringify(conf)); } catch (e) { /* nada */ }
+    if (!GUARDADO.pj) return;
+    GUARDADO.pj.apariencia = Object.assign({}, BASE, nuevo);
+    GUARDADO.guardar();
   }
   const opciones = {
     peinados: Object.keys(D.cabeza).filter(k => k.startsWith('m_')).map(k => +k.slice(2)).sort((a, b) => a - b),
     coloresPelo: 9,
     coloresRopa: clase => D.cuerpo[clase + '_' + actual().sexo].ropa.length,
   };
-  return { dibujar, guardar, opciones, get conf() { return conf; }, get actual() { return actual(); }, BASE };
+  return { dibujar, guardar, opciones, get conf() { return confPj(); }, get actual() { return actual(); }, BASE };
 })();

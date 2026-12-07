@@ -183,7 +183,8 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 
 ## Fase B · Personaje que vive (0.10)
 
-### 0.10.1 · 9 personajes y guardado nuevo
+### ✅ 0.10.1 · 9 personajes y guardado nuevo
+**Hecho:** `js/guardado.js` (`GUARDADO`). Cada personaje guarda `apariencia` (lo de `ro-pj`), `cuenta` (lo de `ro-cuenta`: zeny, mejoras, refino, mascotas, Renacer), `records`, `meta` y `auto`, más los campos listos para las siguientes versiones. `CUENTA` y `PERSONAJE` leen del personaje activo. Respaldo automático en `ro-guardado-respaldo`. Exportar/Importar en Opciones → Guardado (APK: selector de archivos del sistema; PC: descarga/abrir).
 - **Pantalla de selección estilo RO** (`login_interface/win_select`): 9 ranuras en 3 páginas, personaje animado, nombre, clase, nivel y zeny; botones Jugar, Crear, Borrar (confirmación escribiendo el nombre).
 - **Crear personaje** agrega el selector de **clase meta** (con su build explicada en una línea).
 - **Guardado:** una clave `ro-guardado` (estructura abajo). Se escribe al terminar cada partida y al cambiar algo en la Kafra; copia de respaldo `ro-guardado-respaldo` de la versión anterior.

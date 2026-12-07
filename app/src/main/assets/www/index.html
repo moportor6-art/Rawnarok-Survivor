@@ -35,7 +35,7 @@
     <div class="ro-titulo"><img src="icono.png" class="m-icono" alt="">Ragnarok Survivor</div>
     <div class="ro-cuerpo col">
       <button id="m-jugar" data-enter>Jugar</button>
-      <button id="m-personaje">Personaje</button>
+      <button id="m-personaje">Personajes</button>
       <button id="m-kafra">Servicios Kafra</button>
       <button id="m-opciones">Opciones</button>
       <button id="m-salir">Salir</button>
@@ -45,7 +45,7 @@
 </div>
 
 <div id="opciones" class="ventana"><div class="ro-ventana"><div class="ro-titulo">Opciones</div><div class="ro-cuerpo col">
-  <div class="op-tabs"><button data-op="graficos" class="activo">Gráficos</button><button data-op="sonido">Sonido</button><button data-op="controles">Controles</button><button data-op="actualizador">Actualizador</button></div>
+  <div class="op-tabs"><button data-op="graficos" class="activo">Gráficos</button><button data-op="sonido">Sonido</button><button data-op="controles">Controles</button><button data-op="guardado">Guardado</button><button data-op="actualizador">Actualizador</button></div>
   <div class="op-pag" data-pag="graficos">
     <label class="op-fila">Calidad <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
     <label class="op-fila">Efectos <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label>
@@ -66,11 +66,26 @@
     <label class="op-fila">Ver teclas (PC) <input id="op-teclas" type="checkbox"></label>
     <p class="op-ayuda">Teclado: WASD o flechas para moverte · Esc/P pausa y atrás · Enter aceptar · 1-3 elegir mejora. Mando: stick y Start.</p>
   </div>
+  <div class="op-pag" data-pag="guardado">
+    <p class="op-ayuda">Respaldo de tus 9 personajes y el almacén en un archivo. Importar reemplaza todo lo que hay ahora (se guarda una copia de lo anterior).</p>
+    <button id="op-exportar">Exportar guardado</button>
+    <button id="op-importar">Importar guardado</button>
+    <input id="op-archivo" type="file" accept=".json,application/json" style="display:none">
+    <p id="op-guardado-msg" class="op-ayuda"></p>
+  </div>
   <div class="op-pag" data-pag="actualizador">
     <p id="op-version"></p>
     <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
   </div>
   <button id="op-volver" data-enter>Volver</button>
+</div></div></div>
+
+<div id="seleccion" class="ventana"><div class="ro-ventana sel-caja"><div class="ro-titulo">Selecciona tu personaje</div><div class="ro-cuerpo col">
+  <div class="selector sel-pagina"><button class="flecha" id="s-ant">◀</button><span id="s-pag">1 / 3</span><button class="flecha" id="s-sig">▶</button></div>
+  <div id="s-ranuras" class="sel-ranuras"></div>
+  <div id="s-info" class="sel-info"></div>
+  <div class="fila-botones"><button id="s-jugar" data-enter>Jugar</button><button id="s-crear">Crear</button><button id="s-borrar">Borrar</button><button id="s-volver">Volver</button></div>
+  <div id="s-confirmar" class="sel-confirmar"><p>Para borrar a <b id="s-cnombre"></b> para siempre, escribe su nombre:</p><input id="s-cinput" autocomplete="off"><div class="fila-botones"><button id="s-csi">Borrar</button><button id="s-cno">Cancelar</button></div></div>
 </div></div></div>
 
 <div id="crear" class="ventana">
@@ -86,7 +101,9 @@
         <div class="selector"><b>Peinado</b><button class="flecha" id="c-pelo-a">◀</button><span id="c-pelo"></span><button class="flecha" id="c-pelo-s">▶</button></div>
         <div class="selector"><b>Color de pelo</b><button class="flecha" id="c-cpelo-a">◀</button><span id="c-cpelo"></span><button class="flecha" id="c-cpelo-s">▶</button></div>
         <div class="selector"><b>Color de ropa</b><button class="flecha" id="c-ropa-a">◀</button><span id="c-ropa"></span><button class="flecha" id="c-ropa-s">▶</button></div>
-        <div class="fila-botones"><button id="c-listo">Listo</button><button id="c-volver">Volver</button></div>
+        <label class="c-meta">Clase meta <select id="c-meta"></select></label>
+        <small id="c-meta-desc" class="c-meta-desc"></small>
+        <div class="fila-botones"><button id="c-listo" data-enter>Listo</button><button id="c-volver">Volver</button></div>
       </div>
     </div>
   </div>
@@ -134,6 +151,7 @@
 <div id="salir" class="ventana"><div class="ro-ventana"><div class="ro-titulo">¿Salir de Ragnarok Survivor?</div><div class="ro-cuerpo col"><p id="salir-web"></p><div class="fila-botones"><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div></div></div></div>
 
 <script src="js/opciones.js"></script>
+<script src="js/guardado.js"></script>
 <script src="js/sprites-datos.js"></script>
 <script src="js/pj-datos.js"></script>
 <script src="js/personaje.js"></script>

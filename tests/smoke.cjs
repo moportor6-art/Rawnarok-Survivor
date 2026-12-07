@@ -28,8 +28,12 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('menú', async () => { await page.waitForSelector('#m-jugar', { state: 'visible' }); await page.screenshot({ path: `${OUT}/1-menu.png` }); });
   await paso('empezar partida', async () => {
     await page.click('#m-jugar');
-    // la primera vez pide crear el personaje
+    // selección de personaje: la ranura 1 está vacía → Crear
+    await page.waitForSelector('#seleccion', { state: 'visible' });
+    await page.screenshot({ path: `${OUT}/1a-seleccion-vacia.png` });
+    await page.click('#s-jugar');
     await page.waitForSelector('#crear', { state: 'visible' });
+    await page.fill('#c-nombre', 'Prueba'); await page.selectOption('#c-meta', 'hunter');
     await page.click('#c-sexo-f'); await page.click('#c-pelo-s'); await page.click('#c-cpelo-s'); await page.click('#c-ropa-s');
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/1b-crear.png` });
@@ -49,7 +53,10 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   // Simula la partida a toda velocidad eligiendo siempre la primera opción en cada ventana
   const simular = segs => page.evaluate(segs => {
-    const cerrar = () => { if (G.modal === 'clase') document.querySelector('#clase-ops button').click(); else if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); };
+    const cerrar = () => {
+      if (G.modal === 'clase') { const b = document.getElementById('clase-build'); document.querySelector(b.style.display !== 'none' ? '#clase-build button' : '#clase-ops button').click(); }
+      else if (G.modal === 'subir') document.querySelector('#subir-ops button').click();
+    };
     for (let i = 0; i < segs * 30 && !G.fin; i++) {
       cerrar();
       G.P.vida = G.D.vidaMax;   // inmortal para llegar al final
@@ -236,6 +243,61 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     });
     console.log('   ', JSON.stringify(r));
     if (r.primera !== 'mage' || r.segunda !== 'wizard' || r.ventanasMejora > 0 || r.auto < 5) throw new Error('el Auto no siguió la build: ' + JSON.stringify(r));
+  });
+  await paso('9 personajes: crear, elegir, borrar, exportar e importar', async () => {
+    const r = await page.evaluate(() => {
+      const d = GUARDADO.datos, p1 = d.characters[0];
+      const ok1 = !!p1 && p1.apariencia.nombre === 'Prueba' && GUARDADO.activo === 0;
+      OPC.poner('meta', 'hunter');   // la meta se guarda en el personaje activo
+      // otro personaje en la ranura 5: progreso separado
+      GUARDADO.crear(4, { nombre: 'Segundo', sexo: 'm' }); GUARDADO.elegir(4);
+      const separado = CUENTA.datos.zeny === 0 && Object.keys(leerRecords()).length === 0 && OPC.datos.meta === '';
+      CUENTA.ganar(123); OPC.poner('meta', 'wizard');
+      GUARDADO.elegir(0);
+      const vuelve = CUENTA.datos.zeny !== 123 && OPC.datos.meta === 'hunter' && PERSONAJE.actual.nombre === 'Prueba';
+      const txt = GUARDADO.exportar();
+      GUARDADO.borrar(4);
+      const borrado = GUARDADO.datos.characters[4] === null;
+      const err = GUARDADO.importar(txt);
+      const restaurado = !err && GUARDADO.datos.characters[4] && GUARDADO.datos.characters[4].cuenta.zeny === 123 && GUARDADO.datos.characters[4].meta === 'wizard';
+      const malo = GUARDADO.importar('{"x":1}');
+      GUARDADO.elegir(0);
+      return { ok1, separado, vuelve, borrado, restaurado, rechazaMalo: !!malo };
+    });
+    console.log('   ', JSON.stringify(r));
+    if (Object.values(r).some(v => !v)) throw new Error('guardado de personajes mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { G = null; UI.seleccion(); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/10-seleccion.png` });
+    // borrar desde la ventana: hay que escribir el nombre
+    await page.evaluate(() => UI.seleccion());
+    await page.click('#s-sig'); await page.click('#s-ranuras .sel-ranura:nth-child(2)');   // ranura 5
+    await page.click('#s-borrar'); await page.fill('#s-cinput', 'mal'); await page.click('#s-csi');
+    if (!(await page.evaluate(() => !!GUARDADO.datos.characters[4]))) throw new Error('borró sin escribir bien el nombre');
+    await page.fill('#s-cinput', 'Segundo'); await page.click('#s-csi');
+    if (!(await page.evaluate(() => GUARDADO.datos.characters[4] === null))) throw new Error('no borró al escribir el nombre');
+    await page.evaluate(() => { GUARDADO.elegir(0); UI.jugarEn('prt_fild08'); });
+  });
+  await paso('migración desde la 0.9 (ro-pj, ro-cuenta, ro-records)', async () => {
+    const ctx = await browser.newContext(); const p2 = await ctx.newPage();
+    await p2.route('**/*', r => {
+      const u = new URL(r.request().url()), f = path.join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
+      if (u.origin + '/' !== HOST || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      r.fulfill({ status: 200, contentType: MIME[path.extname(f).slice(1)] || 'application/octet-stream', body: fs.readFileSync(f) });
+    });
+    await p2.goto(HOST + 'icono.png');
+    await p2.evaluate(() => {
+      localStorage.setItem('ro-pj', JSON.stringify({ nombre: 'Viejo', sexo: 'f', pelo: 5, colorPelo: 2, colorRopa: 1 }));
+      localStorage.setItem('ro-cuenta', JSON.stringify({ zeny: 40000, mejoras: { vida: 3 }, refino: 6, mascotas: ['poring'], mascota: 'poring', renacer: 1 }));
+      localStorage.setItem('ro-records', JSON.stringify({ pay_fild08: { t: 900, nivel: 45, clase: 'hunter', muertes: 900, gano: true } }));
+      localStorage.setItem('ro-record', JSON.stringify({ t: 500, nivel: 30, clase: 'mage', muertes: 400, gano: false }));
+      localStorage.setItem('ro-opciones', JSON.stringify({ meta: 'priest', auto: true }));
+    });
+    await p2.goto(HOST);
+    const m = await p2.evaluate(() => { const p = GUARDADO.datos.characters[0]; return p && { nombre: p.apariencia.nombre, pelo: p.apariencia.pelo, zeny: p.cuenta.zeny, vida: p.cuenta.mejoras.vida, refino: p.cuenta.refino, mascota: p.cuenta.mascota, renacer: p.cuenta.renacer, recs: Object.keys(p.records).sort().join(','), meta: p.meta, auto: p.auto, viejas: !!localStorage.getItem('ro-cuenta') }; });
+    await ctx.close();
+    console.log('   ', JSON.stringify(m));
+    if (!m || m.nombre !== 'Viejo' || m.pelo !== 5 || m.zeny !== 40000 || m.vida !== 3 || m.refino !== 6 || m.mascota !== 'poring' || m.renacer !== 1 || m.recs !== 'pay_fild08,prt_fild08' || m.meta !== 'priest' || !m.auto || !m.viejas) throw new Error('la migración perdió datos: ' + JSON.stringify(m));
   });
   await paso('victoria', async () => {
     await page.evaluate(() => { G.t = DURACION - 1; });
