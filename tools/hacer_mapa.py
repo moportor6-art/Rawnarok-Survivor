@@ -1,6 +1,7 @@
 """Convierte un mapa renderizado (render_mapa.cjs) en recursos del juego.
 
-  hacer_mapa.py <carpeta de mapa_prep> <carpeta de render_mapa> <www> <id del mapa>
+  hacer_mapa.py <carpeta de mapa_prep> <carpeta de render_mapa> <www> <id del mapa> [puntos.json]
+puntos.json (opcional): {"nombre": [celda_x, celda_y], ...} en celdas del .gat (las de rAthena) → datos.puntos en coordenadas del juego
 Escribe www/assets/mapas/<id>/ (suelo i_j.webp, objetos hN.webp) y www/js/mapa-<id>.js (window.MAPAS[id]).
 Coordenadas del juego: píxeles de pantalla, con (0,0) en la esquina superior izquierda del mapa renderizado.
 """
@@ -11,6 +12,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from spr import hoja
 
 PREP, REN, WWW, ID = sys.argv[1:5]
+PUNTOS = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
 J = json.load(open(os.path.join(REN, 'objetos.json')))
 G = json.load(open(os.path.join(PREP, 'geo.json')))
 GAT = json.load(open(os.path.join(PREP, 'gat.json')))
@@ -76,8 +78,17 @@ ys, xs = np.nonzero(m)
 c = np.argmin((xs - cw / 2) ** 2 + (ys - ch / 2) ** 2)
 inicio = [int(xs[c] * PASO + PASO / 2), int(ys[c] * PASO + PASO / 2)]
 
+# Puntos con nombre (portales, NPCs): centro de la celda del .gat a su altura → coordenadas del juego (sin el /PASO)
+puntos = {}
+for nombre, (ci, cj) in PUNTOS.items():
+    k = int(ci) + int(cj) * GW
+    if not (0 <= ci < GW and 0 <= cj < GH): continue
+    hm = sum(alto[k]) / 4
+    px, py = proy(ci * 5 + 2.5, hm, cj * 5 + 2.5)
+    puntos[nombre] = [round(px * PASO), round(py * PASO)]
+
 datos = dict(ancho=VIS_W, alto=VIS_H, tam=T, cols=J['cols'], filas=J['filas'], hojas=len(hojas), objetos=objetos,
-             col=dict(paso=PASO, w=cw, h=ch, bits=base64.b64encode(bits.tobytes()).decode()), inicio=inicio)
+             col=dict(paso=PASO, w=cw, h=ch, bits=base64.b64encode(bits.tobytes()).decode()), inicio=inicio, puntos=puntos)
 with open(os.path.join(WWW, 'js', f'mapa-{ID}.js'), 'w') as f:
     f.write("'use strict';\n// Generado por tools/hacer_mapa.py desde el .gnd/.rsw/.gat originales. No editar a mano.\n")
     f.write(f"(window.MAPAS = window.MAPAS || {{}})['{ID}'] = ")

@@ -188,3 +188,8 @@ button.flecha.activo { border-image-source: url(../assets/ui/boton_on.png); }
 .c-meta select { font: inherit; font-size: 12px; max-width: 230px; }
 .c-meta-desc { display: block; color: #3f62a8; font-size: 11px; }
 button:disabled { opacity: 0.45; cursor: default; }
+
+/* 0.10.2: HUD de ciudad (sin reloj de partida, barra de habilidades ni conteo de monstruos) */
+#hud.ciudad #h-atajos, #hud.ciudad #h-exp-barra, #hud.ciudad #h-der span:not(.zeny), #hud.ciudad #h-jefe { display: none !important; }
+#hud.ciudad #h-tiempo { font-size: 18px; }
+#h-aviso.chico { font-size: 15px; top: 22%; color: #fff; }

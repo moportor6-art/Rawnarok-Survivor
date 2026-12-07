@@ -238,4 +238,12 @@ const MUNDOS = [
                { desde: 330, ids: ['evil_druid', 'raydric', 'wraith'] }, { desde: 480, ids: ['raydric', 'khalitzburg', 'evil_druid'] }, { desde: 640, ids: ['khalitzburg', 'raydric', 'wraith'] } ],
     jefes: [ { t: 240, id: 'bloody_knight' }, { t: 480, id: 'raydric_j' }, { t: 720, id: 'dark_lord' } ] },
 ];
+// Ciudades (0.10.2): zona segura. 'puertas': punto del mapa (datos.puntos) → mundo y punto de llegada allá.
+const CIUDADES = {
+  prontera: { nombre: 'Prontera', bgm: '08', llegada: 'plaza',
+    puertas: [{ punto: 'puerta_sur', nombre: 'Puerta sur: Campo de Prontera', mundo: 'prt_fild08', llegada: 'llegada_prontera' }],
+    cerradas: [{ punto: 'puerta_oeste', nombre: 'Puerta oeste' }, { punto: 'puerta_este', nombre: 'Puerta este' }, { punto: 'castillo', nombre: 'Castillo de Prontera' }] },
+};
+// En cada mundo, el portal que regresa a la ciudad (y por dónde vuelves a entrar a ella)
+const REGRESOS = { prt_fild08: { punto: 'portal_prontera', ciudad: 'prontera', llegada: 'llegada_sur', nombre: 'Norte: Prontera' } };
 const DURACION = 900;   // sobrevivir 15 minutos = victoria

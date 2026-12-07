@@ -213,7 +213,8 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 }
 ```
 
-### 0.10.2 · Prontera
+### ✅ 0.10.2 · Prontera
+**Hecho:** mapa completo de Prontera (1263 objetos) con su música (`08.mp3`). Al elegir personaje apareces en la plaza; ciudad segura (`entrarCiudad`/`actualizarCiudad` en `juego.js`, `CIUDADES` y `REGRESOS` en `datos.js`). Puerta sur (celda 156,22 de rAthena) → Campo de Prontera por el norte (170,374); el portal norte del campo (170,378) regresa a Prontera con el zeny ganado. Puertas oeste, este y castillo: "Próximamente". Mientras llega la Kafra (0.10.3), los otros mundos se eligen desde la pausa ("Ir a un mundo"). Al terminar una partida: "Volver a Prontera". Pendiente: el minimapa con tu posición (la imagen original ya está en `assets/ui/minimapas/prontera.webp`).
 - Mapa completo de **Prontera** con su música, renderizado con las mismas herramientas (ya corregidas en la 0.9.4).
 - **Zona segura:** sin monstruos ni habilidades; el personaje camina con su animación normal; la mascota te sigue.
 - Al elegir personaje apareces en la plaza central (o donde guardaste con la Kafra, desde la 0.10.3).

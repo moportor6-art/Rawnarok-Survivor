@@ -13,13 +13,19 @@ const UI = (() => {
     const pj = GUARDADO.pj, recs = leerRecords(), ganados = MUNDOS.filter(m => recs[m.id] && recs[m.id].gano).length;
     $('record').textContent = pj ? `${pj.apariencia.nombre} · Mundos superados: ${ganados} / ${MUNDOS.length}` : '';
   }
-  function empezar() { seleccion(mundos); }
+  function empezar() { seleccion(() => aCiudad('prontera')); }
+  // ---- Ciudad y mundos (0.10.2) ----
+  function aCiudad(id = 'prontera', llegada = null, msg = null) {
+    entrarCiudad(id, llegada); ver(null); AUDIO.tema(G.mundo.bgm);
+    if (msg) G.aviso = { txt: msg, t: 3.5 };
+  }
+  function irAMundo(id, llegada) { ultimoMapa = id; nuevaPartida(id, llegada); ver(null); AUDIO.tema(G.mundo.bgm); }
   const conPersonaje = f => () => (GUARDADO.pj ? f() : seleccion(f));   // lo que necesita un personaje elegido
 
   // ---- Selección de personaje estilo RO: 9 ranuras en 3 páginas ----
-  let selIdx = 0, selDestino = mundos;
+  let selIdx = 0, selDestino = () => aCiudad('prontera');
   function seleccion(destino) {
-    selDestino = destino || mundos;
+    selDestino = destino || (() => aCiudad('prontera'));
     selIdx = GUARDADO.activo >= 0 ? GUARDADO.activo : Math.max(0, GUARDADO.datos.characters.findIndex(Boolean));
     $('s-confirmar').style.display = 'none';
     pintarSel(); ver('seleccion');
@@ -248,6 +254,8 @@ const UI = (() => {
     if (G.modal) return;   // no se pausa encima de elegir mejora
     G.modal = 'pausa'; G.pausa = true; ENTRADA.soltar();
     pintarPausa();
+    $('p-mundos').style.display = G.ciudad ? '' : 'none';
+    $('p-salir').textContent = G.ciudad ? 'Menú principal' : 'Abandonar';
     ver('pausa');
   }
   function pintarPausa() {
@@ -392,9 +400,11 @@ const UI = (() => {
     $('h-exp-txt').textContent = (P.exp / P.expSig * 100).toFixed(1) + ' %';
     atajos(P);
     $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
-    $('h-tiempo').textContent = mmss(G.t);
+    $('hud').classList.toggle('ciudad', !!G.ciudad);
+    $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t);   // en la ciudad: su nombre
     $('h-muertes').textContent = G.muertes;
-    $('h-zeny').textContent = Math.floor(G.zeny).toLocaleString('es-MX');
+    $('h-zeny').textContent = Math.floor(G.ciudad ? CUENTA.datos.zeny : G.zeny).toLocaleString('es-MX');
+    $('h-aviso').classList.toggle('chico', !!(G.aviso && G.aviso.chico));
     const j = G.jefe && G.jefe.vida > 0 && G.jefe.visto ? G.jefe : null;
     $('h-jefe').style.display = j ? 'block' : 'none';
     if (j) { $('h-jefe-nombre').textContent = (j.m.mvp ? 'MVP ' : '') + j.m.nombre; $('h-jefe-vida').style.width = (j.vida / j.vidaMax * 100) + '%'; }
@@ -404,7 +414,7 @@ const UI = (() => {
   // Botones
   $('m-jugar').onclick = empezar;
   $('m-opciones').onclick = opciones;
-  $('m-personaje').onclick = () => seleccion(mundos);
+  $('m-personaje').onclick = () => seleccion();
   $('m-kafra').onclick = conPersonaje(() => kafra());
   $('k-volver').onclick = menu;
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
@@ -506,9 +516,10 @@ const UI = (() => {
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;
-  $('f-otra').onclick = () => jugarEn(ultimoMapa);
-  $('mundos-volver').onclick = menu;
+  $('p-mundos').onclick = () => { if (G && G.ciudad) mundos(); };
+  $('f-otra').onclick = () => aCiudad('prontera', 'llegada_sur');
+  $('mundos-volver').onclick = () => { if (G && G.ciudad) { G.modal = null; G.pausa = false; ver(null); } else menu(); };
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones, seleccion };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones, seleccion, aCiudad, irAMundo };
 })();

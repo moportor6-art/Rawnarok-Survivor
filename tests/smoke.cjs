@@ -38,12 +38,18 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/1b-crear.png` });
     await page.click('#c-listo');
-    // elegir mundo: el primero (Campo de Prontera)
-    await page.waitForSelector('#mundos', { state: 'visible' });
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/1c-mundos.png` });
-    await page.click('#mundos-ops button');
-    await page.waitForFunction(() => G && G.t > 0);
+    // apareces en Prontera (ciudad segura): sin monstruos, caminas, y la puerta sur lleva al Campo de Prontera
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const c0 = await page.evaluate(() => ({ x: G.P.x, libre: MAPA.libre(G.P.x, G.P.y), puntos: Object.keys(MAPA.datos.puntos || {}).length }));
+    await page.keyboard.down('KeyD'); await page.waitForTimeout(1200); await page.keyboard.up('KeyD');
+    const c1 = await page.evaluate(() => ({ x: G.P.x, enemigos: G.enemigos.length, hud: document.getElementById('h-tiempo').textContent }));
+    await page.screenshot({ path: `${OUT}/1c-prontera.png` });
+    if (!c0.libre || c0.puntos < 6 || !(c1.x > c0.x + 20) || c1.enemigos || c1.hud !== 'Prontera') throw new Error('Prontera mal: ' + JSON.stringify({ c0, c1 }));
+    await page.evaluate(() => { const q = MAPA.datos.puntos.puerta_sur; G.P.x = q[0]; G.P.y = q[1] - 40; });
+    await page.keyboard.down('KeyS'); await page.waitForFunction(() => G.mapa === 'prt_fild08', null, { timeout: 15000 }); await page.keyboard.up('KeyS');
+    const llegada = await page.evaluate(() => { const q = MAPA.datos.puntos.llegada_prontera; return Math.hypot(G.P.x - q[0], G.P.y - q[1]); });
+    if (llegada > 40) throw new Error('no llegaste por el norte del Campo de Prontera: ' + llegada);
+    await page.waitForFunction(() => G && G.t > 0 && MAPA.listo, null, { timeout: 60000 });
     const x0 = await page.evaluate(() => G.P.x);
     await page.keyboard.down('KeyD'); await page.waitForTimeout(1500); await page.keyboard.up('KeyD');
     if (!(await page.evaluate(x0 => G && G.t > 0.5 && G.P.x > x0 + 20, x0))) throw new Error('el jugador no se movió');
@@ -298,6 +304,21 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await ctx.close();
     console.log('   ', JSON.stringify(m));
     if (!m || m.nombre !== 'Viejo' || m.pelo !== 5 || m.zeny !== 40000 || m.vida !== 3 || m.refino !== 6 || m.mascota !== 'poring' || m.renacer !== 1 || m.recs !== 'pay_fild08,prt_fild08' || m.meta !== 'priest' || !m.auto || !m.viejas) throw new Error('la migración perdió datos: ' + JSON.stringify(m));
+  });
+  await paso('portal norte del campo: vuelves a Prontera con tu zeny', async () => {
+    const r = await page.evaluate(async () => {
+      UI.irAMundo('prt_fild08', 'llegada_prontera');
+      while (!MAPA.listo) await new Promise(ok => setTimeout(ok, 50));
+      for (let i = 0; i < 120; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+      G.zeny = 250; const antes = CUENTA.datos.zeny;
+      const q = MAPA.datos.puntos.portal_prontera; G.P.x = q[0]; G.P.y = q[1];
+      actualizar(1 / 30);
+      return { ciudad: G.ciudad, ganado: CUENTA.datos.zeny - antes };
+    });
+    if (r.ciudad !== 'prontera' || r.ganado !== 250) throw new Error('el portal norte no regresó a Prontera: ' + JSON.stringify(r));
+    await page.waitForFunction(() => MAPA.listo, null, { timeout: 60000 });
+    await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/11-regreso-prontera.png` });
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
   });
   await paso('victoria', async () => {
     await page.evaluate(() => { G.t = DURACION - 1; });

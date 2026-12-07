@@ -14,7 +14,7 @@ function efecto(id, x, y, esc = 1) {
   return true;
 }
 
-function nuevaPartida(mapa = 'prt_fild08') {
+function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
@@ -32,8 +32,47 @@ function nuevaPartida(mapa = 'prt_fild08') {
   const pet = CUENTA.datos.mascota;
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
-  [G.P.x, G.P.y] = MAPA.datos.inicio;
+  const pts = MAPA.datos.puntos || {};
+  [G.P.x, G.P.y] = (llegada && pts[llegada]) || MAPA.datos.inicio;
   if (G.mascota) { G.mascota.x = G.P.x - 20; G.mascota.y = G.P.y + 10; }
+}
+
+// ---- Ciudad (0.10.2): zona segura, sin monstruos ni habilidades; las puertas llevan a los mundos ----
+function entrarCiudad(id = 'prontera', llegada = null) {
+  const C = CIUDADES[id];
+  nuevaPartida(id, llegada || C.llegada);
+  G.ciudad = id;
+  G.mundo = { id, nombre: C.nombre, bgm: C.bgm, dif: 0, mult: { vida: 1, dano: 1, exp: 1 }, oleadas: [{ desde: 0, ids: [] }], jefes: [] };
+}
+function actualizarCiudad(dt) {
+  const P = G.P, D = G.D;
+  const dir = ENTRADA.dir();
+  MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
+  moverMascota(dt);
+  if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
+  P.vida = D.vidaMax;
+  for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0);
+  for (const x of G.textos) { x.t -= dt; x.y -= 30 * dt; } G.textos = G.textos.filter(x => x.t > 0);
+  const C = CIUDADES[G.ciudad], pts = MAPA.datos.puntos || {};
+  for (const p of C.puertas) {
+    const q = pts[p.punto]; if (!q) continue;
+    const d = Math.hypot(P.x - q[0], P.y - q[1]);
+    if (d < 120 && !G.aviso) G.aviso = { txt: p.nombre, t: 0.3, chico: true };
+    if (d < 30 && G.t > 1.5) return UI.irAMundo(p.mundo, p.llegada);
+  }
+  for (const p of C.cerradas) {
+    const q = pts[p.punto]; if (!q) continue;
+    if (Math.hypot(P.x - q[0], P.y - q[1]) < 60 && !G.aviso) G.aviso = { txt: p.nombre + ' · Próximamente', t: 0.3, chico: true };
+  }
+}
+// Portal del mundo que regresa a la ciudad: te llevas el zeny ganado (sin récord)
+function revisarRegreso() {
+  const R = REGRESOS[G.mapa], q = R && (MAPA.datos.puntos || {})[R.punto];
+  if (!q) return false;
+  const d = Math.hypot(G.P.x - q[0], G.P.y - q[1]);
+  if (d < 110 && !G.aviso) G.aviso = { txt: R.nombre, t: 0.3, chico: true };
+  if (d < 26 && G.t > 3) { CUENTA.ganar(G.zeny); UI.aCiudad(R.ciudad, R.llegada, `Volviste a ${CIUDADES[R.ciudad].nombre} con ${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`); return true; }
+  return false;
 }
 
 // ---- Estadísticas derivadas ----
@@ -279,6 +318,7 @@ function actualizar(dt) {
   const P = G.P, D = G.D;
   G.t += dt;
   if (G.aviso && (G.aviso.t -= dt) <= 0) G.aviso = null;
+  if (G.ciudad) return actualizarCiudad(dt);
 
   // Jugador
   const dir = ENTRADA.dir();
@@ -406,6 +446,7 @@ function actualizar(dt) {
   for (const x of G.textos) { x.t -= dt; x.y -= 30 * dt; }
   G.textos = G.textos.filter(x => x.t > 0);
 
+  if (revisarRegreso()) return;
   if (G.t >= DURACION && !G.fin) terminar(true);
   if (!G.modal && !G.fin) revisarSubida();
 }
