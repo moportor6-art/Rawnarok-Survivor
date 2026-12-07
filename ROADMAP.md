@@ -363,7 +363,16 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - Primer MVP, cada mundo, refinar +10, 2ª clase, Renacer…, con su ventana; por personaje.
 
 ### 0.15.2 · Opciones que faltan
-- Vibración (función nueva en Java), joystick fijo, tamaño del HUD.
+- Vibración (función nueva en Java) y joystick fijo (en un lugar elegido, además del que aparece donde tocas).
+
+### 0.15.3 · Editar el HUD a tu gusto
+Va al final de la fase E porque para entonces ya existen todas las piezas del HUD (minimapa y Navegación 0.10.4, atajos de ítems 0.10.5, barras de Job y SP 0.11, equipo 0.12).
+- **Modo edición:** Opciones → Controles → "Editar HUD" (o mantener presionado el botón de pausa). El juego se pausa y cada pieza se marca con un recuadro.
+- **Cada pieza se puede mover** (arrastrar), **cambiar de tamaño** (deslizador o pellizco) y **ocultar/mostrar**: ventana de HP/SP/Exp, barra de exp de arriba, reloj/nombre del mapa, zeny y conteo, botón de pausa, barra de atajos (y cuántas casillas), minimapa, botón de Navegación, barra del jefe, avisos, contador de FPS, botones táctiles.
+- **Opacidad** por pieza, y que no se encimen (se acomodan solas si chocan); todo se ajusta a los bordes y a la muesca de la pantalla.
+- **Presets:** Clásico RO, Compacto (teléfono), Pantalla grande (PC) y 2 ranuras propias; botón "Restablecer".
+- Se guarda en `ro-opciones` (`hud`), aparte para teléfono y para PC (según la forma de la pantalla), así cada dispositivo tiene el suyo.
+- ✔ mover, escalar y ocultar cada pieza, recargar y que se conserve; el preset Restablecer deja el HUD como el original.
 
 ### 1.0 · Versión estable
 - **Balance final** por mapa y por clase con todo puesto (equipo, Job, SP).

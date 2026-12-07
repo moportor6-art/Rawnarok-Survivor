@@ -100,7 +100,7 @@ Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno.
 - **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 minimapa y Navegación original de RO con flecha guía · 0.10.5 consumibles y vendedor · 0.10.6 salidas sin límite, nivel permanente, −1% exp, alas, maestros de clase, bajar zeny/exp.
 - **C · 0.11.1-0.11.4:** Job, Status + Auto, SP, Skill + pasivas.
 - **D · 0.12.1-0.13.3:** equipo rAthena por tipo, tiendas y botín, sombreros y escudos visibles, slots y refinar piezas.
-- **E · 0.14.1-1.0:** ataques de los 9 MVP, logros, opciones restantes, balance y pruebas.
+- **E · 0.14.1-1.0:** ataques de los 9 MVP, logros, opciones restantes (vibración, joystick fijo), 0.15.3 editor del HUD (mover, escalar, ocultar, presets, por dispositivo), balance y pruebas.
 - El tamaño de la APK no es prioridad para el dueño: no se recorta contenido por peso.
 - Detalle: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
 
