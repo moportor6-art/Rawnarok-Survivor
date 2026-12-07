@@ -12,7 +12,7 @@ function bucle(ahora) {
   fpsN++;
   if (ahora - fpsT >= 500) { fpsCaja.textContent = Math.round(fpsN * 1000 / (ahora - fpsT)) + ' FPS'; fpsN = 0; fpsT = ahora; }
   fpsCaja.style.display = OPC.datos.verFps ? 'block' : 'none';
-  if (G && !G.pausa && !G.fin && !G.modal) actualizar(dt);
+  if (G && !G.pausa && !G.fin && !G.modal && MAPA.listo) actualizar(dt);   // espera a que el mapa termine de cargar
   RENDER.dibujar();
   UI.hud(dt);
 }

@@ -564,11 +564,36 @@ function revisarCombos() {
     recalcular();
   }
 }
-// ---- Mascota: te sigue de cerca ----
+// ---- Mascota: como en RO, te sigue a unos pasos, pasea cerca cuando te detienes y respeta las paredes ----
 function moverMascota(dt) {
   const m = G.mascota, P = G.P;
   if (!m) return;
-  const tx = P.x - P.dx * 26 - 14, ty = P.y - P.dy * 18 + 8, dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
-  if (d > 600) { m.x = tx; m.y = ty; return; }
-  if (d > 8) { const v = Math.min(d * 3, G.D.vel * 1.3) * dt; m.x += dx / d * v; m.y += dy / d * v; m.anda += dt; m.dx = dx; m.dy = dy; } else m.anda = 0;
+  m.pensar = (m.pensar || 0) - dt;
+  const lejos = Math.hypot(P.x - m.x, P.y - m.y);
+  if (lejos > 420 || (m.atasco || 0) > 1.5) {   // muy lejos o atorada: aparece a tu lado
+    const a = Math.random() * Math.PI * 2;
+    for (let k = 0; k < 8; k++) { const x = P.x + Math.cos(a + k) * 36, y = P.y + Math.sin(a + k) * 26; if (MAPA.libre(x, y)) { m.x = x; m.y = y; break; } }
+    m.atasco = 0; m.meta = null; return;
+  }
+  const andando = ENTRADA.dir().x || ENTRADA.dir().y;
+  if (andando) {
+    // detrás de ti, un poco a un lado
+    const l = Math.hypot(P.dx, P.dy) || 1;
+    m.meta = { x: P.x - P.dx / l * 40 - P.dy / l * 16, y: P.y - P.dy / l * 30 + P.dx / l * 12 };
+  } else if (!m.meta || m.pensar <= 0) {
+    // quieto: cada pocos segundos elige un lugar cerca de ti para pasear (o se queda)
+    m.pensar = 2 + Math.random() * 3;
+    const a = Math.random() * Math.PI * 2, r = 28 + Math.random() * 34;
+    m.meta = Math.random() < 0.7 ? { x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r * 0.75 } : { x: m.x, y: m.y };
+  }
+  const dx = m.meta.x - m.x, dy = m.meta.y - m.y, d = Math.hypot(dx, dy);
+  if (d > 6) {
+    const v = Math.min(G.D.vel * (lejos > 90 ? 1.35 : andando ? 1.05 : 0.45), d * 4) * dt;
+    const x0 = m.x, y0 = m.y;
+    MAPA.mover(m, dx / d * v, dy / d * v);
+    const avance = Math.hypot(m.x - x0, m.y - y0);
+    m.atasco = avance < v * 0.2 ? (m.atasco || 0) + dt : 0;
+    if (avance < v * 0.2 && !andando) m.meta = null;   // no puede llegar: elige otro lugar
+    m.anda += dt; m.dx = dx; m.dy = dy;
+  } else { m.anda = 0; m.atasco = 0; m.dx = P.x - m.x; m.dy = P.y - m.y; }   // al detenerse te mira
 }

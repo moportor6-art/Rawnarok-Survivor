@@ -2,16 +2,30 @@
 // Mapa real (generado con tools/hacer_mapa.py): suelo en mosaicos, objetos con profundidad, colisión y caminos.
 const MAPA = (() => {
   let M = null, id = null, col = null, hojas = [];
-  const mosaicos = new Map();   // "i_j" -> Image (se cargan y se sueltan según la cámara)
-
+  const mosaicos = new Map();   // "i_j" -> imagen ya decodificada
+  // Todo el mapa (suelo y hojas de objetos) se carga y se decodifica UNA vez al entrar, con pantalla de carga.
+  // Antes se cargaba a pedazos mientras caminabas y se soltaba: en Payon y la Aldea Orca eso trababa el juego.
+  let total = 0, hechos = 0;
+  function preparar(src, poner) {
+    total++;
+    const im = new Image(); im.src = src;
+    const fin = v => { if (v) poner(v); hechos++; };
+    im.decode().then(() => (window.createImageBitmap ? createImageBitmap(im) : im)).then(fin, () => fin(im.complete && im.naturalWidth ? im : null));
+  }
   function cargar(nuevo) {
     if (id === nuevo) return;
-    id = nuevo; M = window.MAPAS[nuevo]; mosaicos.clear();
+    id = nuevo; M = window.MAPAS[nuevo];
+    for (const b of mosaicos.values()) if (b.close) b.close();   // suelta el mapa anterior
+    for (const b of hojas) if (b && b.close) b.close();
+    mosaicos.clear();
     const bin = atob(M.col.bits), n = M.col.w * M.col.h;
     col = new Uint8Array(n);
     for (let i = 0; i < n; i++) col[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-    hojas = [];
-    for (let h = 0; h < M.hojas; h++) { const im = new Image(); im.src = `assets/mapas/${nuevo}/h${h}.webp`; hojas.push(im); }
+    total = hechos = 0;
+    const este = nuevo;
+    hojas = new Array(M.hojas).fill(null);
+    for (let h = 0; h < M.hojas; h++) preparar(`assets/mapas/${nuevo}/h${h}.webp`, b => { if (id === este) hojas[h] = b; });
+    for (let j = 0; j < M.filas; j++) for (let i = 0; i < M.cols; i++) preparar(`assets/mapas/${nuevo}/${i}_${j}.webp`, b => { if (id === este) mosaicos.set(i + '_' + j, b); });
   }
   const libre = (x, y) => {
     const cx = Math.floor(x / M.col.paso), cy = Math.floor(y / M.col.paso);
@@ -74,24 +88,13 @@ const MAPA = (() => {
   }
 
   // ---- Dibujo ----
-  function mosaico(i, j) {
-    const k = i + '_' + j;
-    let im = mosaicos.get(k);
-    if (!im) { im = new Image(); im.src = `assets/mapas/${id}/${k}.webp`; mosaicos.set(k, im); }
-    return im;
-  }
   function dibujarSuelo(ctx, x0, y0, w, h) {
     ctx.fillStyle = '#1d3a4a'; ctx.fillRect(x0, y0, w, h);
     const T = M.tam, i0 = Math.max(0, Math.floor(x0 / T)), j0 = Math.max(0, Math.floor(y0 / T));
     const i1 = Math.min(M.cols - 1, Math.floor((x0 + w) / T)), j1 = Math.min(M.filas - 1, Math.floor((y0 + h) / T));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const im = mosaico(i, j);
-      if (im.complete && im.naturalWidth) ctx.drawImage(im, i * T, j * T, T + 0.5, T + 0.5);   // +0.5 para que no se vean costuras
-    }
-    // Suelta los mosaicos lejanos para no llenar la memoria del teléfono
-    if (mosaicos.size > 16) for (const k of mosaicos.keys()) {
-      const [i, j] = k.split('_').map(Number);
-      if (i < i0 - 1 || i > i1 + 1 || j < j0 - 1 || j > j1 + 1) mosaicos.delete(k);
+      const im = mosaicos.get(i + '_' + j);
+      if (im) ctx.drawImage(im, i * T, j * T, T + 0.5, T + 0.5);   // +0.5 para que no se vean costuras
     }
   }
   // Objetos visibles, para ordenarlos junto con personajes y monstruos por su base
@@ -102,9 +105,9 @@ const MAPA = (() => {
   }
   function dibujarObjeto(ctx, o) {
     const im = hojas[o[0]];
-    if (im.complete && im.naturalWidth) ctx.drawImage(im, o[1], o[2], o[3], o[4], o[5], o[6], o[3], o[4]);
+    if (im) ctx.drawImage(im, o[1], o[2], o[3], o[4], o[5], o[6], o[3], o[4]);
   }
 
   return { cargar, libre, mover, rumbo, distEn, actualizarCampo, dibujarSuelo, objetosVisibles, dibujarObjeto,
-           get datos() { return M; } };
+           get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; } };
 })();

@@ -206,6 +206,14 @@ const RENDER = (() => {
   function dibujar() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!G) { ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H); return; }
+    if (!MAPA.listo) {   // pantalla de carga mientras se decodifica el mapa (la partida está detenida)
+      ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Cargando ' + G.mundo.nombre + '…', W / 2, H / 2 - 12);
+      ctx.fillStyle = '#3a4a7a'; ctx.fillRect(W / 2 - 110, H / 2 + 2, 220, 8);
+      ctx.fillStyle = '#7fb2ff'; ctx.fillRect(W / 2 - 110, H / 2 + 2, 220 * MAPA.progreso, 8);
+      return;
+    }
     const P = G.P, M = MAPA.datos, vw = W / esc, vh = H / esc;
     // la cámara sigue al jugador sin salirse del mapa
     const cx = Math.max(0, Math.min(M.ancho - vw, P.x - vw / 2)), cy = Math.max(0, Math.min(M.alto - vh, P.y - vh / 2));
