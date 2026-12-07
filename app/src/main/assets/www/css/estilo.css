@@ -11,15 +11,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10131d; fon
 #hud { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 4; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #h-exp-barra { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: rgba(0,0,0,0.5); }
 #h-exp { height: 100%; width: 0; background: linear-gradient(#9fe3ff, #3fa6e0); }
-#h-izq { position: absolute; left: calc(10px + env(safe-area-inset-left)); top: 12px; width: 190px; background: rgba(240,246,255,0.88); color: #1d2c4a; border: 1px solid #7d94c2; border-radius: 6px; padding: 5px 7px; font-size: 13px; font-weight: 600; }
+#h-izq { position: absolute; left: calc(8px + env(safe-area-inset-left)); top: 10px; width: 230px; }
 .barra { position: relative; height: 12px; background: #2a2f45; border-radius: 3px; overflow: hidden; margin-top: 3px; }
-#h-vida { height: 100%; width: 100%; background: linear-gradient(#5dea74, #2fa84a); }
-#h-vida-txt { position: absolute; inset: 0; font-size: 10px; line-height: 12px; text-align: center; color: #fff; text-shadow: 0 0 2px #000; }
 #h-tiempo { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-size: 22px; font-weight: 800; text-shadow: 0 2px 3px #000; }
 #h-der { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: 12px; display: flex; gap: 10px; align-items: center; font-weight: 700; text-shadow: 0 1px 2px #000; }
 #h-pausa { pointer-events: auto; width: 44px; height: 44px; min-width: 0; padding: 0; margin: 0; font-size: 16px; }
 #h-jefe { display: none; position: absolute; left: 50%; top: 44px; transform: translateX(-50%); width: min(420px, 60vw); text-align: center; font-weight: 800; color: #ffd0d0; text-shadow: 0 1px 2px #000; }
-#h-jefe-vida { height: 100%; width: 100%; background: linear-gradient(#ff6a6a, #c42020); }
 #h-aviso { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 24px; font-weight: 900; color: #ffe14a; text-shadow: 0 2px 4px #000; }
 
 /* Ventanas */
@@ -29,13 +26,57 @@ h1 { margin: 0 0 10px; font-size: 42px; letter-spacing: 1px; color: #ffe9a8; tex
 h1 span { color: #fff; }
 h2 { margin: 0; font-size: 26px; color: #ffe9a8; }
 p { margin: 0; opacity: 0.9; }
-button { font: inherit; font-weight: 700; color: #1d2c4a; background: linear-gradient(#f4f8ff, #c9d7f0); border: 1px solid #7d94c2; border-radius: 8px; padding: 10px 22px; min-width: 220px; min-height: 44px; cursor: pointer; }
-button:active { filter: brightness(0.9); }
+/* Botones con la pieza original de RO (btn_out / btn_press) */
+button { font: inherit; font-size: 14px; font-weight: 700; color: #1b2a55; background: none; border-style: solid; border-width: 0 6px;
+  border-image: url(../assets/ui/boton.png) 0 6 fill / 0 6px stretch; padding: 0 20px; min-width: 220px; min-height: 40px; cursor: pointer; image-rendering: pixelated; }
+button:active { border-image-source: url(../assets/ui/boton_on.png); }
 .tarjetas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; }
-.tarjeta { display: flex; flex-direction: column; gap: 4px; width: 210px; min-width: 0; text-align: left; border: 2px solid #7d94c2; }
-.tarjeta b { font-size: 16px; }
-.tarjeta small { color: #3f62a8; }
-.tarjeta span { font-weight: 500; font-size: 13px; }
+/* Tarjetas de mejora: ventana de RO con ícono o ilustración de carta */
+.tarjeta { display: flex; flex-direction: column; width: 200px; min-width: 0; padding: 0; text-align: left; border: 1px solid #8ea2cf; border-radius: 3px; background: #fff; overflow: hidden; }
+.tarjeta:active { border-image: none; filter: brightness(0.92); }
+.tarjeta .ro-titulo { font-size: 13px; }
+.tarjeta .t-cuerpo { display: flex; gap: 8px; padding: 6px 8px 8px; align-items: flex-start; }
+.tarjeta .t-cuerpo > div { display: flex; flex-direction: column; gap: 3px; }
+.tarjeta img.icono { width: 36px; height: 36px; image-rendering: pixelated; flex: none; background: #eef2fa; border: 1px solid #c3cde3; }
+.tarjeta img.ilus { width: 72px; height: 104px; object-fit: cover; flex: none; border: 1px solid #8ea2cf; }
+.tarjeta canvas { width: 60px; height: 90px; flex: none; background: #eef2fa; border: 1px solid #c3cde3; }
+.tarjeta small { color: #3f62a8; font-weight: 700; }
+.tarjeta span { font-weight: 500; font-size: 12px; color: #222; }
 #pausa-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; max-width: 700px; font-size: 14px; }
 #op-upd { display: flex; flex-direction: column; gap: 10px; }
 label { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+
+/* ---- Interfaz estilo RO (piezas originales de basic_interface) ---- */
+.ro-ventana { background: #fff; border: 1px solid #8ea2cf; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,0.45); color: #222; text-align: left; }
+.ro-titulo { border-style: solid; border-width: 0 12px; border-image: url(../assets/ui/titulo.png) 0 12 fill / 0 12px stretch; height: 20px; line-height: 20px;
+  font-size: 12px; font-weight: 700; color: #1b2a55; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; image-rendering: pixelated; }
+.ro-cuerpo { padding: 6px 8px; font-size: 12px; }
+.ro-cuerpo.col { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 12px 16px; }
+.ro-fila { display: flex; align-items: center; gap: 6px; height: 16px; }
+.ro-fila b { width: 26px; font-size: 11px; color: #1b2a55; }
+.ro-fila span { width: 74px; text-align: right; font-size: 11px; color: #333; }
+.ro-gauge { flex: 1; height: 9px; border-style: solid; border-width: 0 4px 0 2px; border-image: url(../assets/ui/barra_fondo.png) 0 4 0 2 fill / 0 4px 0 2px stretch; image-rendering: pixelated; overflow: hidden; }
+.ro-lleno { height: 8px; width: 100%; border-style: solid; border-width: 0 4px; border-image: url(../assets/ui/barra_azul.png) 0 4 fill / 0 4px stretch; box-sizing: border-box; min-width: 8px; image-rendering: pixelated; }
+.ro-lleno.roja { border-image-source: url(../assets/ui/barra_roja.png); }
+.ro-lleno.exp { filter: hue-rotate(-60deg) saturate(1.2); }
+#h-jefe .ro-gauge { height: 9px; margin-top: 2px; }
+/* Barra de atajos (shortcut_bg) con los íconos de tus habilidades y su recarga */
+#h-atajos { position: absolute; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); width: 420px; height: 44px; transform: translateX(-50%);
+  background: url(../assets/ui/shortcut_bg.png) 0 0 / 420px 44px no-repeat; image-rendering: pixelated; }
+#h-atajos .slot { position: absolute; top: 4px; width: 36px; height: 36px; }
+#h-atajos .slot img { width: 36px; height: 36px; image-rendering: pixelated; }
+#h-atajos .slot i { position: absolute; inset: 0; background: conic-gradient(rgba(0,0,0,0.55) var(--cd, 0%), transparent 0); }
+#h-atajos .slot em { position: absolute; right: 1px; bottom: 0; font-style: normal; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+#h-atajos .slot.pasiva { opacity: 0.7; }
+/* Ventana de estado (statwin_bg) en la pausa */
+#estado { position: relative; width: 420px; height: 155px; background: url(../assets/ui/statwin_bg.png) 0 0 / 420px 155px no-repeat; image-rendering: pixelated; }
+#estado span { position: absolute; font-size: 12px; font-weight: 700; color: #1b2a55; }
+#pausa-lista li { display: flex; align-items: center; gap: 4px; color: #222; }
+#pausa-lista img { width: 24px; height: 24px; image-rendering: pixelated; }
+.fila-botones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.fila-botones button { min-width: 150px; }
+.menu-caja { width: 280px; }
+.ventana p { color: #333; }
+#menu p#record { color: #333; font-size: 12px; }
+#subir h2 { text-shadow: 0 2px 3px #000; }
+#clase > p { color: #e8eefc; text-shadow: 0 1px 2px #000; }

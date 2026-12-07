@@ -147,7 +147,16 @@ const RENDER = (() => {
     ctx.globalAlpha = 1;
   }
 
+  const ICONOS = {};
+  for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
   function botin(b) {
+    const ic = ICONOS[b.tipo];
+    if (ic.complete && ic.naturalWidth) {
+      const t = (b.grande ? 22 : b.tipo === 'caja' ? 24 : 15), bote = Math.sin(G.t * 4 + b.x) * 1.5;
+      sombra(b.x, b.y + 1, t * 0.35);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(ic, b.x - t / 2, b.y - t + bote, t, t); ctx.imageSmoothingEnabled = true;
+      return;
+    }
     if (b.tipo === 'exp') {   // Jellopy
       const r = b.grande ? 7 : 4;
       ctx.fillStyle = b.grande ? '#7fe3ff' : '#cfefff'; ctx.strokeStyle = '#3d8fb3'; ctx.lineWidth = 1;
@@ -229,5 +238,16 @@ const RENDER = (() => {
     }
     ctx.globalAlpha = 1;
   }
-  return { dibujar, radioVista, duracion, dirDe };
+  // Miniatura animada de un personaje (para elegir clase): cuadro de la acción quieto, mirando al frente
+  function miniatura(cv, id, t = 0) {
+    const c = cv.getContext('2d'), S = SPR[id];
+    c.clearRect(0, 0, cv.width, cv.height);
+    if (!listo(id)) return;
+    const fr = S.acciones[0][0], f = S.cuadros[fr[Math.floor(t * 2) % fr.length]];
+    if (!f) return;
+    const [fx, fy, w, h, ox, oy] = f, k = Math.min(cv.width / w, (cv.height - 6) / h, 1.6);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(HOJAS[id], fx, fy, w, h, cv.width / 2 - ox * k, cv.height - 4 - oy * k, w * k, h * k);   // los pies sobre el borde de abajo
+  }
+  return { dibujar, radioVista, duracion, dirDe, miniatura };
 })();

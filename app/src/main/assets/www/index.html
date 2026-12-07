@@ -14,44 +14,57 @@
 
 <div id="hud">
   <div id="h-exp-barra"><div id="h-exp"></div></div>
-  <div id="h-izq">
-    <div id="h-nivel"></div>
-    <div class="barra"><div id="h-vida"></div><span id="h-vida-txt"></span></div>
+  <div id="h-izq" class="ro-ventana">
+    <div class="ro-titulo" id="h-nivel"></div>
+    <div class="ro-cuerpo">
+      <div class="ro-fila"><b>HP</b><div class="ro-gauge"><div id="h-vida" class="ro-lleno"></div></div><span id="h-vida-txt"></span></div>
+      <div class="ro-fila"><b>Exp</b><div class="ro-gauge"><div id="h-exp2" class="ro-lleno exp"></div></div><span id="h-exp-txt"></span></div>
+    </div>
   </div>
+  <div id="h-atajos"></div>
   <div id="h-tiempo">00:00</div>
   <div id="h-der"><span>☠ <b id="h-muertes">0</b></span><button id="h-pausa" aria-label="Pausa">II</button></div>
-  <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="barra"><div id="h-jefe-vida"></div></div></div>
+  <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="ro-gauge"><div id="h-jefe-vida" class="ro-lleno roja"></div></div></div>
   <div id="h-aviso"></div>
 </div>
 
 <div id="menu" class="ventana">
   <h1>Ragnarok <span>Survivor</span></h1>
-  <button id="m-jugar">Jugar · Campo de Prontera</button>
-  <button id="m-opciones">Opciones</button>
-  <button id="m-salir">Salir</button>
-  <p id="record"></p>
+  <div class="ro-ventana menu-caja">
+    <div class="ro-titulo">Menú</div>
+    <div class="ro-cuerpo col">
+      <button id="m-jugar">Jugar · Campo de Prontera</button>
+      <button id="m-opciones">Opciones</button>
+      <button id="m-salir">Salir</button>
+      <p id="record"></p>
+    </div>
+  </div>
 </div>
 
-<div id="opciones" class="ventana">
-  <h2>Opciones</h2>
+<div id="opciones" class="ventana"><div class="ro-ventana"><div class="ro-titulo">Opciones</div><div class="ro-cuerpo col">
   <label>Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
   <label>Efectos <input id="op-efectos" type="range" min="0" max="1" step="0.05"></label>
   <p id="op-version"></p>
   <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
   <button id="op-volver">Volver</button>
-</div>
+</div></div></div>
 
 <div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div id="subir-ops" class="tarjetas"></div></div>
 <div id="clase" class="ventana"><h2>Cambio de clase</h2><p>Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div></div>
 
 <div id="pausa" class="ventana">
-  <h2>Pausa</h2><p id="pausa-info"></p><ul id="pausa-lista"></ul>
-  <button id="p-seguir">Seguir</button><button id="p-salir">Abandonar</button>
+  <div class="ro-ventana"><div class="ro-titulo" id="pausa-info">Pausa</div>
+    <div class="ro-cuerpo col">
+      <div id="estado"></div>
+      <ul id="pausa-lista"></ul>
+      <div class="fila-botones"><button id="p-seguir">Seguir</button><button id="p-salir">Abandonar</button></div>
+    </div>
+  </div>
 </div>
 
-<div id="fin" class="ventana"><h2 id="fin-titulo"></h2><p id="fin-info"></p><button id="f-otra">Otra vez</button><button id="f-menu">Menú</button></div>
+<div id="fin" class="ventana"><div class="ro-ventana"><div class="ro-titulo" id="fin-titulo"></div><div class="ro-cuerpo col"><p id="fin-info"></p><div class="fila-botones"><button id="f-otra">Otra vez</button><button id="f-menu">Menú</button></div></div></div></div>
 
-<div id="salir" class="ventana"><h2>¿Salir de Ragnarok Survivor?</h2><p id="salir-web"></p><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div>
+<div id="salir" class="ventana"><div class="ro-ventana"><div class="ro-titulo">¿Salir de Ragnarok Survivor?</div><div class="ro-cuerpo col"><p id="salir-web"></p><div class="fila-botones"><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div></div></div></div>
 
 <script src="js/sprites-datos.js"></script>
 <script src="js/efectos-datos.js"></script>

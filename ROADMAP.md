@@ -29,10 +29,12 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Subir de nivel con la luz y ángeles originales, cambio de clase con "Job Lv Up" y anuncio "MVP".
 - 20 sonidos originales de habilidades, nivel, clase y MVP; nombre de la habilidad en el aire ("Bash!!") como en RO.
 
-## 0.5 · Interfaz estilo RO
-- Íconos reales de habilidades e ítems (Jellopy, Poción Roja, Caja Azul Antigua).
-- Cartas con su ilustración original al elegir mejora.
-- HUD y ventanas con la interfaz original (barras de vida/exp, ventana de habilidades).
+## ✅ 0.5 · Interfaz estilo RO
+- Piezas originales de `basic_interface` (`tools/hacer_interfaz.py`): barra de título, botones, medidores de HP (azul, rojo con poca vida) y Exp, barra de atajos y ventana de estado.
+- Ventana de información con nivel, clase, HP y Exp; barra de atajos con los íconos de tus habilidades, su nivel y la recarga.
+- 20 íconos reales de habilidades; las 14 cartas con su ilustración original al elegir mejora.
+- Elegir clase con las 6 clases animadas; pausa con la ventana de estado original (Str…Luk, Atk, Matk, Hit, Critical…).
+- Botín con los íconos originales: Jellopy, Poción Roja y Caja Azul Antigua.
 
 ## 0.6 · Tu personaje
 - Crear personaje: sexo, peinado y colores de pelo y ropa (paletas originales).

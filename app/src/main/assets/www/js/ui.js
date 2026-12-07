@@ -15,12 +15,21 @@ const UI = (() => {
   }
   function empezar() { nuevaPartida(); ver(null); AUDIO.tema('12'); }   // 12: música del campo de Prontera (prt_fild08)
 
-  function tarjeta(titulo, sub, desc, alElegir) {
+  // Tarjeta de elección con la ventana de RO: título, imagen (ícono, ilustración de carta o personaje) y descripción
+  function tarjeta(titulo, sub, desc, alElegir, imagen) {
     const b = document.createElement('button'); b.className = 'tarjeta';
-    b.innerHTML = `<b></b><small></small><span></span>`;
-    b.children[0].textContent = titulo; b.children[1].textContent = sub; b.children[2].textContent = desc;
+    b.innerHTML = `<div class="ro-titulo"></div><div class="t-cuerpo"><div><small></small><span></span></div></div>`;
+    b.querySelector('.ro-titulo').textContent = titulo; b.querySelector('small').textContent = sub; b.querySelector('span').textContent = desc;
+    if (imagen) b.querySelector('.t-cuerpo').prepend(imagen);
     b.onclick = alElegir;
     return b;
+  }
+  function img(src, clase) { const i = new Image(); i.src = src; i.className = clase; i.alt = ''; return i; }
+  function imagenOpcion(o) {
+    if (o.tipo === 'hab') return img(`assets/ui/hab/${o.id}.png`, 'icono');
+    if (o.tipo === 'carta') return img(`assets/ui/cartas/${o.id}.webp`, 'ilus');
+    if (o.tipo === 'nada') return img('assets/ui/items/pocion.png', 'icono');
+    return null;
   }
   function subida(ops) {
     G.modal = 'subir'; ENTRADA.soltar();
@@ -30,7 +39,7 @@ const UI = (() => {
     for (const o of ops) l.appendChild(tarjeta(o.titulo, o.sub, o.desc, () => {
       if (o.tipo === 'nada') G.P.vida = G.D.vidaMax; else aplicarOpcion(o);
       G.modal = null; ver(null);
-    }));
+    }, imagenOpcion(o)));
     ver('subir');
   }
   function cambioClase() {
@@ -39,22 +48,34 @@ const UI = (() => {
     for (const id in CLASES) {
       if (id === 'novice') continue;
       const c = CLASES[id];
-      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre, c.desc, () => { cambiarClase(id); G.modal = null; ver(null); });
-      t.style.borderColor = c.color;
+      const cv = document.createElement('canvas'); cv.width = 60; cv.height = 90; cv.dataset.clase = id;
+      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre, c.desc, () => { cambiarClase(id); G.modal = null; ver(null); }, cv);
       l.appendChild(t);
     }
     ver('clase');
+    // las miniaturas se mueven mientras eliges
+    const t0 = performance.now();
+    (function animar() {
+      if (G && G.modal === 'clase') { for (const cv of l.querySelectorAll('canvas')) RENDER.miniatura(cv, cv.dataset.clase, (performance.now() - t0) / 1000); requestAnimationFrame(animar); }
+    })();
   }
   function pausa() {
     if (!G || G.fin) return;
     if (G.modal === 'pausa') { G.modal = null; G.pausa = false; ver(null); return; }
     if (G.modal) return;   // no se pausa encima de elegir mejora
     G.modal = 'pausa'; G.pausa = true; ENTRADA.soltar();
-    const P = G.P, a = G.D.a;
-    $('pausa-info').textContent = `${CLASES[P.clase].nombre} · Nv. ${P.nivel} · FUE ${a.str} AGI ${a.agi} VIT ${a.vit} INT ${a.int} DES ${a.dex} SUE ${a.luk}`;
+    const P = G.P, D = G.D, a = D.a;
+    $('pausa-info').textContent = `Pausa · ${CLASES[P.clase].nombre} · Nv. ${P.nivel}`;
+    // Ventana de estado original: atributos a la izquierda, valores de combate a la derecha
+    const v = [a.str, a.agi, a.vit, a.int, a.dex, a.luk];
+    const der = [[Math.round(100 * D.fis), Math.round(a.vit / 2)], [Math.round(100 * D.mag), Math.round(a.int / 2)], [a.dex + P.nivel, Math.round(D.esquiva * 100) + a.agi],
+                 [Math.round(D.crit * 100), Math.round(150 + 40 * (1 - D.cd))], [G.pendientes, '-']];
+    let html = v.map((x, i) => `<span style="left:62px;top:${8 + i * 24}px">${x}</span>`).join('');
+    der.forEach((par, i) => { if (i < 4) html += `<span style="left:268px;top:${8 + i * 24}px">${par[0]}</span><span style="left:388px;top:${8 + i * 24}px">${par[1]}</span>`; });
+    $('estado').innerHTML = html;
     const l = $('pausa-lista'); l.innerHTML = '';
-    for (const id in P.habs) l.insertAdjacentHTML('beforeend', `<li>${HABILIDADES[id].nombre} <b>Nv. ${P.habs[id]}</b></li>`);
-    for (const id in P.cartas) l.insertAdjacentHTML('beforeend', `<li>${CARTAS[id].nombre} <b>x${P.cartas[id]}</b></li>`);
+    for (const id in P.habs) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/hab/${id}.png" alt="">${HABILIDADES[id].nombre} <b>Nv. ${P.habs[id]}</b></li>`);
+    for (const id in P.cartas) l.insertAdjacentHTML('beforeend', `<li><img src="assets/ui/items/carta.png" alt="">${CARTAS[id].nombre} <b>x${P.cartas[id]}</b></li>`);
     ver('pausa');
   }
   function fin(victoria, record) {
@@ -73,15 +94,34 @@ const UI = (() => {
     ver('opciones');
   }
 
+  // Barra de atajos: íconos de las habilidades aprendidas con su recarga
+  let atajosClave = '';
+  function atajos(P) {
+    const ids = Object.keys(P.habs).sort((x, y) => (HABILIDADES[x].tipo === 'pasiva') - (HABILIDADES[y].tipo === 'pasiva')).slice(0, 10);
+    const cont = $('h-atajos'), clave = ids.map(i => i + P.habs[i]).join();
+    if (clave !== atajosClave) {
+      atajosClave = clave;
+      cont.innerHTML = ids.map((id, i) => `<div class="slot${HABILIDADES[id].tipo === 'pasiva' ? ' pasiva' : ''}" data-id="${id}" style="left:${7.5 + i * 40.5}px"><img src="assets/ui/hab/${id}.png" alt=""><i></i><em>${P.habs[id]}</em></div>`).join('');
+    }
+    for (const s of cont.children) {
+      const id = s.dataset.id, m = P.cdMax[id];
+      s.children[1].style.setProperty('--cd', m ? Math.max(0, P.cds[id] / m * 100) + '%' : '0%');
+    }
+  }
   // HUD: se refresca unas 10 veces por segundo
   let hudT = 0;
   function hud(dt) {
     if (!G || (hudT -= dt) > 0) return; hudT = 0.1;
     const P = G.P;
-    $('h-vida').style.width = (P.vida / G.D.vidaMax * 100) + '%';
+    const pv = P.vida / G.D.vidaMax;
+    $('h-vida').style.width = (pv * 100) + '%';
+    $('h-vida').classList.toggle('roja', pv < 0.25);   // como en RO: la barra se pone roja con poca vida
     $('h-vida-txt').textContent = `${Math.ceil(P.vida)} / ${G.D.vidaMax}`;
     $('h-exp').style.width = (P.exp / P.expSig * 100) + '%';
-    $('h-nivel').textContent = `Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
+    $('h-exp2').style.width = (P.exp / P.expSig * 100) + '%';
+    $('h-exp-txt').textContent = (P.exp / P.expSig * 100).toFixed(1) + ' %';
+    atajos(P);
+    $('h-nivel').textContent = `Nv. base ${P.nivel} · ${CLASES[P.clase].nombre}`;
     $('h-tiempo').textContent = mmss(G.t);
     $('h-muertes').textContent = G.muertes;
     const j = G.jefe && G.jefe.vida > 0 ? G.jefe : null;
