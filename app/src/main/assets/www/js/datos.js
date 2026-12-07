@@ -7,31 +7,31 @@
 //  proyectil: dispara a los más cercanos · lluvia: área sobre un enemigo · muro: zona fija que daña
 //  curar: recupera vida · pasiva: solo modificadores
 const HABILIDADES = {
-  golpe:        { nombre: 'Ataque básico',      tipo: 'cerca', fis: true, dano: 20, cd: 0.7, alcance: 70, max: 5, desc: 'Golpea al enemigo más cercano.' },
-  primeros:     { nombre: 'Primeros auxilios',  tipo: 'curar', cura: 4, cd: 6, max: 5, desc: 'Recupera vida cada pocos segundos.' },
+  golpe:        { nombre: 'Ataque básico',      tipo: 'cerca', fis: true, dano: 20, cd: 0.7, alcance: 70, max: 5, impacto: 'hit', escImp: 0.45, sonImp: 'ef_hit2.wav', desc: 'Golpea al enemigo más cercano.' },
+  primeros:     { nombre: 'Primeros auxilios',  tipo: 'curar', cura: 4, cd: 6, max: 5, efecto: 'cure', esc: 0.6, sonido: '_heal_effect.wav', desc: 'Recupera vida cada pocos segundos.' },
   // Espadachín
-  bash:         { nombre: 'Bash',               tipo: 'arco', fis: true, dano: 22, cd: 1.1, alcance: 85, angulo: 1.6, max: 5, desc: 'Golpe fuerte en abanico al frente.' },
-  magnum:       { nombre: 'Magnum Break',       tipo: 'aura', dano: 18, cd: 3.5, radio: 95, color: '#ff7a2a', empuje: 60, max: 5, desc: 'Explosión de fuego a tu alrededor que empuja.' },
+  bash:         { nombre: 'Bash',               tipo: 'arco', fis: true, dano: 22, cd: 1.1, alcance: 85, angulo: 1.6, max: 5, impacto: 'hit', escImp: 0.8, sonido: 'ef_bash.wav', desc: 'Golpe fuerte en abanico al frente.' },
+  magnum:       { nombre: 'Magnum Break',       tipo: 'aura', dano: 18, cd: 3.5, radio: 95, color: '#ff7a2a', empuje: 60, max: 5, efecto: 'firehit1', esc: 1.3, sonido: 'ef_magnumbreak.wav', desc: 'Explosión de fuego a tu alrededor que empuja.' },
   maestria:     { nombre: 'Maestría con espada', tipo: 'pasiva', mods: { danoFis: 0.08 }, max: 5, desc: '+8% de daño físico por nivel.' },
   // Mago
-  firebolt:     { nombre: 'Fire Bolt',          tipo: 'proyectil', dano: 14, cd: 1.3, n: 1, vel: 330, color: '#ff5a1f', max: 5, desc: 'Lanza 1 rayo de fuego más por nivel.' },
-  coldbolt:     { nombre: 'Cold Bolt',          tipo: 'proyectil', dano: 10, cd: 1.6, n: 1, vel: 300, color: '#7fd4ff', lento: 0.5, max: 5, desc: 'Rayos de hielo que ralentizan.' },
-  firewall:     { nombre: 'Fire Wall',          tipo: 'muro', dano: 8, cd: 5, dura: 3, largo: 110, color: '#ff8c1a', max: 5, desc: 'Muro de fuego frente a ti.' },
+  firebolt:     { nombre: 'Fire Bolt',          tipo: 'proyectil', dano: 14, cd: 1.3, n: 1, vel: 330, color: '#ff5a1f', max: 5, vuelo: 'fire', escVuelo: 0.3, impacto: 'firehit2', escImp: 0.45, sonido: 'ef_firearrow.wav', desc: 'Lanza 1 rayo de fuego más por nivel.' },
+  coldbolt:     { nombre: 'Cold Bolt',          tipo: 'proyectil', dano: 10, cd: 1.6, n: 1, vel: 300, color: '#7fd4ff', lento: 0.5, max: 5, impacto: 'icecrash', escImp: 0.35, sonido: 'ef_icearrow.wav', desc: 'Rayos de hielo que ralentizan.' },
+  firewall:     { nombre: 'Fire Wall',          tipo: 'muro', dano: 8, cd: 5, dura: 3, largo: 110, color: '#ff8c1a', max: 5, efecto: 'firewall', esc: 0.55, sonido: 'ef_firewall.wav', desc: 'Muro de fuego frente a ti.' },
   // Arquero
-  doble:        { nombre: 'Double Strafe',      tipo: 'proyectil', fis: true, dano: 12, cd: 0.9, n: 2, vel: 480, color: '#e8d9a0', max: 5, desc: 'Dos flechas rápidas al más cercano.' },
-  lluvia:       { nombre: 'Arrow Shower',       tipo: 'lluvia', fis: true, dano: 16, cd: 2.4, radio: 70, color: '#e8d9a0', max: 5, desc: 'Lluvia de flechas sobre un grupo.' },
-  carga:        { nombre: 'Charge Arrow',       tipo: 'proyectil', fis: true, dano: 20, cd: 2.2, n: 1, vel: 420, color: '#ffe066', empuje: 90, max: 5, desc: 'Flecha que empuja lejos.' },
+  doble:        { nombre: 'Double Strafe',      tipo: 'proyectil', fis: true, dano: 12, cd: 0.9, n: 2, vel: 480, color: '#e8d9a0', max: 5, flecha: true, sonido: 'arrow.wav', sonImp: '_hit_arrow.wav', desc: 'Dos flechas rápidas al más cercano.' },
+  lluvia:       { nombre: 'Arrow Shower',       tipo: 'lluvia', fis: true, dano: 16, cd: 2.4, radio: 70, color: '#e8d9a0', max: 5, efecto: 'arrowstorm', esc: 0.7, sonido: 'arrowstorm.wav', desc: 'Lluvia de flechas sobre un grupo.' },
+  carga:        { nombre: 'Charge Arrow',       tipo: 'proyectil', fis: true, dano: 20, cd: 2.2, n: 1, vel: 420, color: '#ffe066', empuje: 90, max: 5, flecha: true, impacto: 'windhit', escImp: 0.6, sonido: 'charge.wav', desc: 'Flecha que empuja lejos.' },
   // Acólito
-  luz:          { nombre: 'Holy Light',         tipo: 'proyectil', dano: 16, cd: 1.4, n: 1, vel: 360, color: '#fff6b0', max: 5, desc: 'Rayo de luz sagrada.' },
-  heal:         { nombre: 'Heal',               tipo: 'curar', cura: 10, cd: 5, max: 5, desc: 'Curación poderosa.' },
-  ruwach:       { nombre: 'Ruwach',             tipo: 'aura', dano: 9, cd: 1.8, radio: 80, color: '#bfe6ff', max: 5, desc: 'Aura sagrada que quema a los cercanos.' },
+  luz:          { nombre: 'Holy Light',         tipo: 'proyectil', dano: 16, cd: 1.4, n: 1, vel: 360, color: '#fff6b0', max: 5, impacto: 'holyhit', escImp: 0.55, sonido: 'cru_holy cross.wav', desc: 'Rayo de luz sagrada.' },
+  heal:         { nombre: 'Heal',               tipo: 'curar', cura: 10, cd: 5, max: 5, efecto: 'recovery', esc: 0.45, sonido: '_heal_effect.wav', desc: 'Curación poderosa.' },
+  ruwach:       { nombre: 'Ruwach',             tipo: 'aura', dano: 9, cd: 1.8, radio: 80, color: '#bfe6ff', max: 5, efecto: 'spell', esc: 1.1, sonido: 'ef_ruwach.wav', desc: 'Aura sagrada que quema a los cercanos.' },
   // Ladrón
-  envenenar:    { nombre: 'Envenom',            tipo: 'cerca', fis: true, dano: 12, cd: 0.6, alcance: 70, veneno: 6, max: 5, desc: 'Golpe rápido que envenena.' },
+  envenenar:    { nombre: 'Envenom',            tipo: 'cerca', fis: true, dano: 12, cd: 0.6, alcance: 70, veneno: 6, max: 5, impacto: 'invenom', escImp: 0.5, sonido: 'thief_invenom.wav', desc: 'Golpe rápido que envenena.' },
   doblegolpe:   { nombre: 'Double Attack',      tipo: 'pasiva', mods: { doble: 0.1 }, max: 5, desc: '10% por nivel de golpear dos veces.' },
-  piedra:       { nombre: 'Throw Stone',        tipo: 'proyectil', fis: true, dano: 8, cd: 0.7, n: 1, vel: 400, color: '#a89c8a', max: 5, desc: 'Lanza piedras sin parar.' },
+  piedra:       { nombre: 'Throw Stone',        tipo: 'proyectil', fis: true, dano: 8, cd: 0.7, n: 1, vel: 400, color: '#a89c8a', max: 5, impacto: 'earthhit', escImp: 0.45, sonImp: '_stone.wav', desc: 'Lanza piedras sin parar.' },
   // Mercader
-  mammonite:    { nombre: 'Mammonite',          tipo: 'cerca', fis: true, dano: 40, cd: 1.8, alcance: 75, max: 5, desc: 'Golpe enorme pagado con zeny.' },
-  carro:        { nombre: 'Cart Revolution',    tipo: 'arco', fis: true, dano: 20, cd: 2, alcance: 110, angulo: 6.3, empuje: 50, max: 5, desc: 'Gira el carro y golpea todo alrededor.' },
+  mammonite:    { nombre: 'Mammonite',          tipo: 'cerca', fis: true, dano: 40, cd: 1.8, alcance: 75, max: 5, impacto: 'steal_coin', escImp: 0.6, sonido: 'ef_coin.wav', desc: 'Golpe enorme pagado con zeny.' },
+  carro:        { nombre: 'Cart Revolution',    tipo: 'arco', fis: true, dano: 20, cd: 2, alcance: 110, angulo: 6.3, empuje: 50, max: 5, efecto: 'cartrevolution', esc: 0.9, sonido: 'bowling_bash.wav', desc: 'Gira el carro y golpea todo alrededor.' },
   descuento:    { nombre: 'Descuento',          tipo: 'pasiva', mods: { botin: 0.1 }, max: 5, desc: '+10% de experiencia y botín por nivel.' },
 };
 

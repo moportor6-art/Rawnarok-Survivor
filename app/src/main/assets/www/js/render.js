@@ -34,6 +34,21 @@ const RENDER = (() => {
     if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * E, y - oy * E, w * E, h * E); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     return true;
   }
+  // ---- Efectos de habilidades (horneados desde los .str de RO): luz que se suma ----
+  const EF = window.EFECTOS || {}, HOJAS_EF = {};
+  for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = 'assets/efectos/' + id + '.webp'; }
+  function cuadroEf(id, t, x, y, esc, bucle) {
+    const D = EF[id], im = HOJAS_EF[id];
+    if (!D || !im.complete || !im.naturalWidth) return false;
+    let i = Math.floor(t * 1000 / D.ms);
+    i = bucle ? i % D.cuadros.length : Math.min(D.cuadros.length - 1, i);
+    const [fx, fy, w, h, ox, oy] = D.cuadros[i], k = E * esc;
+    if (w <= 1) return true;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(im, fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k);
+    ctx.globalCompositeOperation = 'source-over';
+    return true;
+  }
   // Duración de una acción (para las animaciones de muerte)
   function duracion(id, acc) {
     if (!SPR[id]) return 0;
@@ -147,6 +162,7 @@ const RENDER = (() => {
   }
 
   function efecto(f) {
+    if (f.tipo === 'ro') { cuadroEf(f.ef, f.d - f.t, f.x, f.y, f.esc, false); return; }
     const k = f.t / f.d;
     ctx.globalAlpha = Math.min(1, k * 1.5);
     ctx.strokeStyle = f.color || '#fff'; ctx.fillStyle = f.color || '#fff';
@@ -171,6 +187,11 @@ const RENDER = (() => {
     MAPA.dibujarSuelo(ctx, cx, cy, vw, vh);
 
     for (const z of G.zonas) {   // muros de fuego
+      if (z.ef) {   // el Fire Wall original: varias columnas de fuego a lo largo del muro
+        const l = Math.hypot(z.x2 - z.x1, z.y2 - z.y1), n = Math.max(2, Math.round(l / 24));
+        for (let i = 0; i <= n; i++) cuadroEf(z.ef, z.edad + i * 0.07, z.x1 + (z.x2 - z.x1) * i / n, z.y1 + (z.y2 - z.y1) * i / n + 6, z.esc, true);
+        continue;
+      }
       ctx.strokeStyle = z.color; ctx.lineCap = 'round';
       ctx.globalAlpha = 0.35; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(z.x1, z.y1); ctx.lineTo(z.x2, z.y2); ctx.stroke();
       ctx.globalAlpha = 0.9; ctx.lineWidth = 8 + Math.sin(G.t * 30) * 3; ctx.stroke(); ctx.globalAlpha = 1; ctx.lineCap = 'butt';
@@ -186,6 +207,13 @@ const RENDER = (() => {
     for (const e of vis) e === P ? jugador(P) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     for (const p of G.proyectiles) {
+      if (p.vuelo && cuadroEf(p.vuelo, p.edad, p.x, p.y + 10, p.escVuelo, true)) continue;
+      if (p.flecha) {   // flecha: asta con punta brillante en la dirección del vuelo
+        const l = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / l, uy = p.vy / l;
+        ctx.strokeStyle = '#8a6a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x - ux * 16, p.y - uy * 16); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+        continue;
+      }
       ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.r * 1.6, 0, 7); ctx.fill();
       ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
     }
@@ -195,8 +223,8 @@ const RENDER = (() => {
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';
     for (const x of G.textos) {
       ctx.globalAlpha = Math.min(1, x.t * 2);
-      ctx.font = `bold ${x.crit ? 15 : 11}px sans-serif`;
-      ctx.fillStyle = x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
+      ctx.font = `bold ${x.hab ? 13 : x.crit ? 15 : 11}px sans-serif`;
+      ctx.fillStyle = x.hab ? '#fff3a0' : x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
       ctx.strokeText(x.v, x.x, x.y); ctx.fillText(x.v, x.x, x.y);
     }
     ctx.globalAlpha = 1;

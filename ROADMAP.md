@@ -23,9 +23,11 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Colisión real desde el .gat; los monstruos rodean árboles y acantilados para alcanzarte y solo aparecen donde hay camino.
 - Herramientas: `mapa_prep.py` → `render_mapa.cjs` → `hacer_mapa.py` (sirven para cualquier mapa de la 0.8).
 
-## 0.4 · Habilidades con efectos reales
-- Efectos originales (`sprite/이팩트`, `texture/effect`): Fire Bolt, Cold Bolt, Fire Wall, Magnum Break, Bash, Heal, Holy Light, Arrow Shower, Envenom, Mammonite…
-- Sonidos de cada habilidad (`wav/effect`) y nombres flotantes de habilidad como en RO.
+## ✅ 0.4 · Habilidades con efectos reales
+- Convertidor de efectos `.str` de RO (`tools/efecto.py`, `hacer_efectos.py`): capas, cuadros clave y mezcla de luz aditiva, igual que en el cliente.
+- 19 efectos originales: Fire Bolt (fuego en vuelo e impacto), Cold Bolt (hielo), Fire Wall, Magnum Break, Bash, Holy Light (cruz), Heal y Primeros auxilios, Ruwach, Arrow Shower, Charge Arrow, Envenom, Throw Stone, Mammonite (monedas), Cart Revolution.
+- Subir de nivel con la luz y ángeles originales, cambio de clase con "Job Lv Up" y anuncio "MVP".
+- 20 sonidos originales de habilidades, nivel, clase y MVP; nombre de la habilidad en el aire ("Bash!!") como en RO.
 
 ## 0.5 · Interfaz estilo RO
 - Íconos reales de habilidades e ítems (Jellopy, Poción Roja, Caja Azul Antigua).

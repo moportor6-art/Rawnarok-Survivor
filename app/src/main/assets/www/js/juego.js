@@ -5,13 +5,22 @@ let G = null;   // partida en curso (null en el menú)
 const azar = (a, b) => a + Math.random() * (b - a);
 const elegir = arr => arr[(Math.random() * arr.length) | 0];
 
+// Efecto original de RO (horneado desde su .str) en un punto del mundo; los pies del objetivo son su origen
+function efecto(id, x, y, esc = 1) {
+  const E = window.EFECTOS && EFECTOS[id];
+  if (!E || G.fx.length > 90) return false;
+  const d = E.cuadros.length * E.ms / 1000;
+  G.fx.push({ tipo: 'ro', ef: id, x, y, esc, t: d, d });
+  return true;
+}
+
 function nuevaPartida() {
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
          herido: 0, ataca: 0, atkAcc: 5, fx: 0, fy: 1,
          attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {} },
-    enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [],
+    enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [], nombres: {},
     aparecer: 0, jefesHechos: 0, jefe: null, aviso: null, D: null,
   };
   recalcular();
@@ -89,6 +98,8 @@ function golpear(e, base, fis, ef = {}) {
   if (fis && Math.random() < D.doble) d *= 2;
   d = Math.max(1, Math.round(d));
   e.vida -= d; e.golpe = 0.12;
+  if (ef.impacto) efecto(ef.impacto, e.x, e.y, ef.escImp || 1);
+  if (ef.sonImp) AUDIO.sfx(ef.sonImp, 0.5);
   AUDIO.sfx(AUDIO.sonidoDe(e.id, 3), 0.5);
   if (ef.lento) e.lento = 1.5;
   if (ef.veneno) e.veneno = { t: 3, dps: ef.veneno * (fis ? D.fis : D.mag) };
@@ -109,7 +120,7 @@ function morir(e) {
   if (e.m.jefe) {
     G.botin.push({ x: e.x, y: e.y, tipo: 'caja' });
     if (G.jefe === e) G.jefe = null;
-    if (e.m.mvp) G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 };
+    if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
   G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
@@ -127,14 +138,14 @@ function herirJugador(d) {
 function usarHabilidad(id, lv) {
   const h = HABILIDADES[id], P = G.P, D = G.D;
   const dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
-  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje };
+  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp };
   switch (h.tipo) {
     case 'cerca': {
       const [e] = masCercanos(P.x, P.y, 1, h.alcance);
       if (!e) return false;
       P.dx = Math.sign(e.x - P.x) || P.dx; P.golpe = 0.15;
       golpear(e, dano, h.fis, ef);
-      G.fx.push({ tipo: 'tajo', x: e.x, y: e.y, t: 0.18, d: 0.18, color: h.color || '#fff' });
+      if (!h.impacto) G.fx.push({ tipo: 'tajo', x: e.x, y: e.y, t: 0.18, d: 0.18, color: h.color || '#fff' });
       return true;
     }
     case 'arco': {
@@ -146,14 +157,14 @@ function usarHabilidad(id, lv) {
         let da = Math.abs(Math.atan2(e.y - P.y, e.x - P.x) - ang); if (da > Math.PI) da = 2 * Math.PI - da;
         if (da <= h.angulo / 2) golpear(e, dano, h.fis, ef);
       });
-      G.fx.push({ tipo: 'arco', x: P.x, y: P.y, ang, abre: h.angulo, r, t: 0.2, d: 0.2, color: h.color || '#fff' });
+      if (!(h.efecto && efecto(h.efecto, P.x, P.y, h.esc * D.area))) G.fx.push({ tipo: 'arco', x: P.x, y: P.y, ang, abre: h.angulo, r, t: 0.2, d: 0.2, color: h.color || '#fff' });
       return true;
     }
     case 'aura': {
       const r = h.radio * D.area;
       if (!masCercanos(P.x, P.y, 1, r).length) return false;
       vecinos(P.x, P.y, r, e => { if (Math.hypot(e.x - P.x, e.y - P.y) <= r + e.m.tam) golpear(e, dano, h.fis, ef); });
-      G.fx.push({ tipo: 'anillo', x: P.x, y: P.y, r, t: 0.35, d: 0.35, color: h.color });
+      if (!(h.efecto && efecto(h.efecto, P.x, P.y, h.esc * D.area))) G.fx.push({ tipo: 'anillo', x: P.x, y: P.y, r, t: 0.35, d: 0.35, color: h.color });
       return true;
     }
     case 'proyectil': {
@@ -163,7 +174,8 @@ function usarHabilidad(id, lv) {
       for (let i = 0; i < n; i++) {
         const e = objs[i % objs.length], a = Math.atan2(e.y - P.y, e.x - P.x) + (i >= objs.length ? azar(-0.25, 0.25) : 0);
         const v = h.vel * D.velProy;
-        G.proyectiles.push({ x: P.x, y: P.y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1.6, dano, fis: h.fis, ef, color: h.color, r: 5 });
+        G.proyectiles.push({ x: P.x, y: P.y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1.6, dano, fis: h.fis, ef, color: h.color, r: 5,
+                             vuelo: h.vuelo, escVuelo: h.escVuelo, flecha: h.flecha, edad: 0 });
       }
       return true;
     }
@@ -172,7 +184,7 @@ function usarHabilidad(id, lv) {
       if (!e) return false;
       const r = h.radio * D.area;
       vecinos(e.x, e.y, r, o => { if (Math.hypot(o.x - e.x, o.y - e.y) <= r + o.m.tam) golpear(o, dano, h.fis, ef); });
-      G.fx.push({ tipo: 'lluvia', x: e.x, y: e.y, r, t: 0.45, d: 0.45, color: h.color });
+      if (!(h.efecto && efecto(h.efecto, e.x, e.y, h.esc * D.area))) G.fx.push({ tipo: 'lluvia', x: e.x, y: e.y, r, t: 0.45, d: 0.45, color: h.color });
       return true;
     }
     case 'muro': {
@@ -181,7 +193,7 @@ function usarHabilidad(id, lv) {
       const cx = P.x + Math.cos(a) * 60, cy = P.y + Math.sin(a) * 60, largo = h.largo * D.area;
       const px = -Math.sin(a), py = Math.cos(a);
       G.zonas.push({ x1: cx - px * largo / 2, y1: cy - py * largo / 2, x2: cx + px * largo / 2, y2: cy + py * largo / 2,
-                     t: h.dura, tick: 0, dano, fis: h.fis, color: h.color });
+                     t: h.dura, tick: 0, dano, fis: h.fis, color: h.color, ef: h.efecto, esc: h.esc, edad: 0 });
       return true;
     }
     case 'curar': {
@@ -189,7 +201,7 @@ function usarHabilidad(id, lv) {
       const c = Math.round(h.cura * lv);
       P.vida = Math.min(G.D.vidaMax, P.vida + c);
       G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
-      G.fx.push({ tipo: 'anillo', x: P.x, y: P.y, r: 30, t: 0.4, d: 0.4, color: '#7dff9a' });
+      if (!(h.efecto && efecto(h.efecto, P.x, P.y, h.esc))) G.fx.push({ tipo: 'anillo', x: P.x, y: P.y, r: 30, t: 0.4, d: 0.4, color: '#7dff9a' });
       return true;
     }
   }
@@ -216,6 +228,8 @@ function actualizar(dt) {
     P.cds[id] = (P.cds[id] || 0) - dt;
     if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
       P.cds[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
+      if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
+      if (id !== 'golpe' && (G.nombres[id] || 0) <= G.t) { G.nombres[id] = G.t + 2.5; G.textos.push({ x: P.x, y: P.y - 62, v: h.nombre + '!!', t: 1.1, hab: true }); }
       if (h.tipo !== 'curar') {   // animación de ataque o de lanzar magia mirando al objetivo
         P.ataca = 0.35; P.atkAcc = h.fis ? 5 : 12;
         const [o] = masCercanos(P.x, P.y, 1, 500);
@@ -251,6 +265,7 @@ function actualizar(dt) {
 
   // Proyectiles
   for (const p of G.proyectiles) {
+    p.edad += dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt;
     vecinos(p.x, p.y + 10, 30, e => {
       if (p.t > 0 && Math.hypot(e.x - p.x, e.y - (p.y + 10)) < e.m.tam + p.r) { golpear(e, p.dano, p.fis, p.ef); p.t = 0; }
@@ -260,7 +275,7 @@ function actualizar(dt) {
 
   // Zonas (muros de fuego)
   for (const z of G.zonas) {
-    z.t -= dt; z.tick -= dt;
+    z.t -= dt; z.tick -= dt; z.edad += dt;
     if (z.tick <= 0) {
       z.tick = 0.4;
       const mx = (z.x1 + z.x2) / 2, my = (z.y1 + z.y2) / 2, r = Math.hypot(z.x2 - z.x1, z.y2 - z.y1) / 2 + 20;
@@ -304,7 +319,9 @@ function recoger(b) {
   const P = G.P;
   if (b.tipo === 'exp') {
     P.exp += b.v;
+    const antes = P.nivel;
     while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.5 + P.nivel * P.nivel * 0.1); G.pendientes++; }
+    if (P.nivel > antes) { efecto('h_levelup', P.x, P.y, 0.6); AUDIO.sfx('levelup.wav', 0.8); }
   } else if (b.tipo === 'pocion') {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
@@ -320,6 +337,7 @@ function aparecerMonstruos(dt) {
     if (!jefe) return;   // reintenta el siguiente cuadro
     G.jefesHechos++;
     G.jefe = jefe;
+    if (jefe.m.mvp) { efecto('mvp', P.x, P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
     G.aviso = { txt: (MONSTRUOS[j.id].mvp ? '¡Apareció el MVP ' : '¡Apareció ') + MONSTRUOS[j.id].nombre + '!', t: 3.5 };
   }
   if (G.enemigos.length >= 320) return;
@@ -386,6 +404,7 @@ function cambiarClase(id) {
   G.P.habs[CLASES[id].habs[0]] = 1;   // la habilidad principal de la clase llega de regalo
   recalcular();
   G.aviso = { txt: '¡Ahora eres ' + CLASES[id].nombre + '!', t: 3 };
+  efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.8);
 }
 
 function terminar(victoria) {
