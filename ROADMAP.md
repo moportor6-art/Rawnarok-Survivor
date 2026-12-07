@@ -84,12 +84,12 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 
 ## Fase A · Arreglos y comodidad
 
-### 0.9.1 · Animación del personaje
+### ✅ 0.9.1 · Animación del personaje
 - **La cara se mueve sola al quedarte quieto.** En RO, la cabeza en quieto tiene 3 cuadros (mirar al frente, izquierda y derecha) y el cliente elige uno; el juego los va alternando con el tiempo (`personaje.js`, `deLista`). Arreglo: en quieto, la cabeza usa un solo cuadro.
 - **La pose de ataque se queda congelada.** La guardia (acción 4) dura 3 s tras cada habilidad y se revisa antes que andar (`render.js`); como las habilidades salen solas, casi nunca se ve caminar. Arreglo: andar manda sobre la guardia y la guardia dura ~1 s.
 - ✔ quieto 5 s sin cambio de cabeza; al caminar después de atacar se usa la acción 1.
 
-### 0.9.2 · Monstruos y jefes que no se atoran
+### ✅ 0.9.2 · Monstruos y jefes que no se atoran
 - El campo de caminos (`mapa.js`) cubre 90 celdas alrededor de ti; fuera de él, o en celdas sin camino, el monstruo va en línea recta y se pega a muros y orillas. Los jefes nunca se reubican.
 - Arreglo: monstruo que pasa ~2 s sin avanzar se reubica en un punto con camino; el empuje de los golpes y la separación entre monstruos no los dejan en celdas sin camino; también aplica a jefes.
 - **Angeling y los jefes:** nacen en el borde de la vista (no lejos), se reubican si se atoran y la barra del HUD sale cuando entran en pantalla.

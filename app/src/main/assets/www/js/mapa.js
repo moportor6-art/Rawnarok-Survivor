@@ -52,10 +52,14 @@ const MAPA = (() => {
     const p = M.col.paso, cx = Math.floor(x / p) - ox, cy = Math.floor(y / p) - oy;
     if (cx < 1 || cy < 1 || cx >= LADO - 1 || cy >= LADO - 1) return null;
     const d0 = dist[cx + cy * LADO];
-    if (d0 <= 1) return null;   // ya está al lado (o atrapado): directo
-    let mejor = d0, bx = 0, by = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const d = dist[(cx + dx) + (cy + dy) * LADO];
+    if (d0 >= 0 && d0 <= 1) return null;   // ya está al lado: directo
+    // Sin camino (lo empujaron a una orilla o a un rincón): busca la celda con camino más cercana, hasta 2 celdas
+    let mejor = d0 < 0 ? Infinity : d0, bx = 0, by = 0;
+    const alc = d0 < 0 ? 2 : 1;
+    for (let dy = -alc; dy <= alc; dy++) for (let dx = -alc; dx <= alc; dx++) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= LADO || ny >= LADO) continue;
+      const d = dist[nx + ny * LADO];
       if (d >= 0 && d < mejor) { mejor = d; bx = dx; by = dy; }
     }
     if (!bx && !by) return null;

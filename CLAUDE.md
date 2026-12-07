@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.0.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.2.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -88,7 +88,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Siguiente: **0.9.1**.
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 y 0.9.2. Siguiente: **0.9.3**.
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 atributos y cartas claros + Auto · 0.9.5 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).

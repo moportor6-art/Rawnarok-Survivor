@@ -12,6 +12,7 @@ const RENDER = (() => {
   }
   window.addEventListener('resize', ajustar); ajustar();
   const radioVista = () => Math.hypot(W, H) / 2 / esc;
+  const radioCorto = () => Math.min(W, H) / 2 / esc;   // hasta aquí se ve seguro en cualquier dirección
 
   // ---- Sprites reales (hojas generadas por tools/hacer_sprites.py) ----
   const E = 0.6;   // 1 pixel de Ragnarok = 0.6 unidades del mundo
@@ -133,17 +134,20 @@ const RENDER = (() => {
     sombra(m.x, m.y + 2, 8);
     sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
   }
+  const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
   function jugador(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
     if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
     sombra(x, y + 2, 11);
     // Acciones de personaje en RO: 0 quieto, 1 andar, 4 en guardia (con el arma), 6 recibir daño, 8 muerto, 10 atacar con arma, 12 lanzar habilidad
-    let acc = G.t - P.ultAtk < 3 ? 4 : 0, t = G.t, dir = dirDe(P.dx, P.dy), unaVez = false;
+    // Prioridad: muerto > daño > atacar > andar > guardia (1 s tras atacar, mirando al enemigo) > quieto.
+    // Andar va antes que la guardia: si no, como las habilidades salen solas, el personaje se deslizaba en pose de ataque.
+    let acc = 0, t = 0, dir = dirDe(P.dx, P.dy), unaVez = false;
     if (G.fin === 'derrota') { acc = 8; t = 1; }
     else if (P.herido > 0) { acc = 6; t = 0.25 - P.herido; unaVez = true; }
     else if (P.ataca > 0) { acc = P.atkAcc; t = 0.35 - P.ataca; unaVez = true; dir = dirDe(P.fx, P.fy); }
-    else if (acc === 4) dir = dirDe(P.fx, P.fy);   // en guardia mira al último enemigo
     else if (P.anda > 0) { acc = 1; t = P.anda; }
+    else if (G.t - P.ultAtk < GUARDIA) { acc = 4; t = G.t - P.ultAtk; dir = dirDe(P.fx, P.fy); }
     const listoPJ = PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez);
     if (P.escudo > 0) {   // Kyrie Eleison: burbuja de luz
       ctx.globalAlpha = 0.35 + Math.sin(G.t * 6) * 0.1; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2;
@@ -292,5 +296,5 @@ const RENDER = (() => {
     c.globalCompositeOperation = 'source-over';
     return true;
   }
-  return { dibujar, radioVista, duracion, dirDe, miniatura, efectoEn };
+  return { dibujar, radioVista, radioCorto, duracion, dirDe, miniatura, efectoEn };
 })();

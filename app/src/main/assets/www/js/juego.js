@@ -328,7 +328,17 @@ function actualizar(dt) {
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
     if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5); } herirJugador(e.dano); }
-    if (d > 900 && !e.m.jefe) { const q = puntoAparicion(); if (q) { e.x = q.x; e.y = q.y; } }   // los rezagados vuelven cerca
+    if (e.m.jefe && !e.visto && d < RENDER.radioCorto() + e.m.tam) e.visto = true;   // la barra del jefe sale cuando entra en pantalla
+    if (d > 900) { reubicar(e); continue; }   // los rezagados vuelven cerca (jefes incluidos)
+    // Atascos: sin camino hasta ti (se le acaba el campo o quedó en un rincón) o fuera de la vista sin acercarse → se reubica
+    if ((e.revisa -= dt) <= 0) {
+      e.revisa = 1;
+      const sinCamino = MAPA.distEn(e.x, e.y) < 0, fuera = d > RENDER.radioVista();
+      const avanza = e.dAnt - d > 15;
+      e.atasco = sinCamino || (fuera && !avanza) ? e.atasco + 1 : 0;
+      e.dAnt = d;
+      if (e.atasco >= (sinCamino ? 2 : 3)) reubicar(e);
+    }
   }
   G.enemigos = G.enemigos.filter(e => e.vida > 0);
 
@@ -450,9 +460,9 @@ function aparecerMonstruos(dt) {
   for (const o of G.mundo.oleadas) if (G.t >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
 }
-// Punto para aparecer: justo fuera de la vista, en suelo pisable y con camino hasta el jugador
-function puntoAparicion() {
-  const P = G.P, r0 = RENDER.radioVista() + 40;
+// Punto para aparecer: justo fuera de la vista (o a la distancia r), en suelo pisable y con camino hasta el jugador
+function puntoAparicion(r) {
+  const P = G.P, r0 = r || RENDER.radioVista() + 40;
   for (let i = 0; i < 16; i++) {
     const a = Math.random() * Math.PI * 2, r = i < 10 ? r0 : azar(200, r0);
     const x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r;
@@ -460,12 +470,20 @@ function puntoAparicion() {
   }
   return null;
 }
+// Los jefes nacen en el borde de la pantalla, para que se vean llegar
+const puntoDe = m => (m.jefe && puntoAparicion(RENDER.radioCorto() * 0.85)) || puntoAparicion();
+function reubicar(e) {
+  const q = puntoDe(e.m);
+  if (!q) return;
+  e.x = q.x; e.y = q.y; e.kx = e.ky = 0; e.atasco = 0; e.dAnt = Infinity; e.revisa = 1;
+}
 function crearMonstruo(id) {
-  const m = MONSTRUOS[id], q = puntoAparicion();
+  const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
   const mult = G.mundo.mult, extra = (m.jefe ? 1 : 1 + G.t / 300) * mult.vida;   // con el tiempo aguantan más; los mapas difíciles, más
   const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
-              golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null };
+              golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
+              revisa: 1, atasco: 0, dAnt: Infinity, visto: false };
   G.enemigos.push(e);
   return e;
 }

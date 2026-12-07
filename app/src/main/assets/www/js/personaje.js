@@ -51,6 +51,9 @@ const PERSONAJE = (() => {
     const ms = Math.max(acc === 1 ? 70 : 50, C.cuerpo.ms[acc] || 100);
     let i = Math.floor(t * 1000 / ms);
     i = unaVez ? Math.min(fila.length - 1, i) : i % fila.length;
+    // Quieto (0) y sentado (2) no son animaciones en RO: sus 3 cuadros son la cabeza mirando al frente, a la izquierda
+    // y a la derecha, y el cliente elige uno. Recorrerlos con el tiempo hacía que la cara se moviera sola.
+    if (acc === 0 || acc === 2) i = 0;
     const b = C.cuerpo.cuadros[fila[i]];
     if (!b) return true;
     const pinta = (h, q, dx = 0, dy = 0) => { if (h && q) ctx.drawImage(h, q[0], q[1], q[2], q[3], x + (dx - q[4]) * E, y + (dy - q[5]) * E, q[2] * E, q[3] * E); };

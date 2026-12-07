@@ -78,6 +78,24 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => RENDER.dibujar());
     await page.screenshot({ path: `${OUT}/4-mvp.png` });
   });
+  await paso('animación: cabeza quieta y andar antes que la guardia', async () => {
+    const r = await page.evaluate(() => {
+      // quieto: el dibujo no debe cambiar con el tiempo (antes la cabeza recorría sus 3 cuadros de mirada)
+      const cv = document.createElement('canvas'); cv.width = cv.height = 160; const c = cv.getContext('2d');
+      const foto = t => { c.clearRect(0, 0, 160, 160); PERSONAJE.dibujar(c, G.P.clase, 0, 0, t, 80, 140); return cv.toDataURL(); };
+      const quieto = [0, 0.3, 0.7, 1.4, 2.9].map(foto).every((f, i, l) => f === l[0]);
+      // qué acción se dibuja: espía a PERSONAJE.dibujar
+      const orig = PERSONAJE.dibujar; let acc = null;
+      PERSONAJE.dibujar = (ctx, cl, a, ...r) => { acc = a; return orig(ctx, cl, a, ...r); };
+      const P = G.P, guardado = { ataca: P.ataca, herido: P.herido, anda: P.anda, ultAtk: P.ultAtk };
+      Object.assign(P, { ataca: 0, herido: 0, anda: 0.4, ultAtk: G.t - 0.2 }); RENDER.dibujar(); const andando = acc;
+      Object.assign(P, { anda: 0, ultAtk: G.t - 0.2 }); RENDER.dibujar(); const guardia = acc;
+      Object.assign(P, { anda: 0, ultAtk: G.t - 2 }); RENDER.dibujar(); const despues = acc;
+      PERSONAJE.dibujar = orig; Object.assign(P, guardado);
+      return { quieto, andando, guardia, despues };
+    });
+    if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0) throw new Error('animación mal: ' + JSON.stringify(r));
+  });
   await paso('pausa', async () => { await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
   await paso('los 6 mundos cargan y se juegan', async () => {
     for (const id of await page.evaluate(() => MUNDOS.map(m => m.id))) {
@@ -85,11 +103,19 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
         UI.jugarEn(id);
         await new Promise(ok => setTimeout(ok, 700));
         for (let i = 0; i < 20 * 30; i++) { if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); else if (G.modal === 'clase') document.querySelector('#clase-ops button').click(); G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
-        G.t = G.mundo.jefes[2].t - 1; for (let i = 0; i < 60; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+        const sinCamino = G.enemigos.filter(e => MAPA.distEn(e.x, e.y) < 0).length;   // monstruos atascados sin camino
+        // cada jefe debe verse en pantalla en menos de 30 s (Angeling a veces nunca llegaba)
+        let jefesVistos = 0, jefesTarde = [];
+        for (let k = 0; k < G.mundo.jefes.length; k++) {
+          G.t = Math.max(G.t, G.mundo.jefes[k].t - 0.5);
+          let s = 0;
+          for (; s < 32 * 30; s++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (G.jefe && G.jefe.id === G.mundo.jefes[k].id && G.jefe.visto) break; }
+          if (G.jefe && G.jefe.visto && s < 30 * 30) jefesVistos++; else jefesTarde.push(G.mundo.jefes[k].id);
+        }
         RENDER.dibujar();
-        return { id, libre: MAPA.libre(G.P.x, G.P.y), enemigos: G.enemigos.length, mvp: !!(G.jefe && G.jefe.m.mvp) };
+        return { id, libre: MAPA.libre(G.P.x, G.P.y), enemigos: G.enemigos.length, sinCamino, jefesVistos, jefesTarde, mvp: !!(G.jefe && G.jefe.m.mvp) };
       }, id);
-      if (!r.libre || !r.enemigos || !r.mvp) throw new Error('mundo con problemas: ' + JSON.stringify(r));
+      if (!r.libre || !r.enemigos || !r.mvp || r.jefesTarde.length || r.sinCamino > r.enemigos * 0.1) throw new Error('mundo con problemas: ' + JSON.stringify(r));
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}/7-${id}.png` });
       console.log('   ', JSON.stringify(r));
