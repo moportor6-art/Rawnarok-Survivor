@@ -7,12 +7,12 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.0.** La siguiente es la **1.0**, la versión estable y final.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.0.** Siguen 0.9.1-0.9.3 (arreglos, opciones, claridad + Auto), 0.10 (personajes + Prontera), 0.11 (Job, Status, SP), 0.12 (equipo), 0.13 (equipo visible), 0.14 (MVP), 0.15 (pulido) y la **1.0** estable. Las versiones grandes van en entregas (0.10.1, 0.10.2…).
 
 ## Reglas del dueño (moportor6-art), van primero
 
 - **Responder siempre en español**, preciso y conciso.
-- Cada actualización se **sube directo a `main` sin preguntar**. Al terminar una versión se sube el número en `app/build.gradle` (`def version = 'X.Y.0'`) y se marca en `ROADMAP.md`.
+- Cada actualización se **sube directo a `main` sin preguntar**. Al terminar una entrega se sube el número en `app/build.gradle` (`def version = 'X.Y.Z'`, ej. `0.10.1`) y se marca con ✅ en `ROADMAP.md`.
 - **Nunca quitar** funciones, mecánicas, sprites, animaciones, sonidos, mapas ni contenido para ahorrar. No simplificar si cambia el comportamiento.
 - Mantener compatibilidad con **Windows (navegador) y Android**, incluidos los controles táctiles (joystick que aparece donde tocas).
 - No tocar módulos ajenos a la tarea. Antes de un cambio grande, hacer commit. Después, correr la prueba (`tests/smoke.cjs`).
@@ -86,22 +86,16 @@ Notas técnicas que costó descubrir:
 - **Mundo:** `python3 tools/sacar_mapa.py data.grf <carpeta> <mapa>`, luego `mapa_prep` → `render_mapa` → `hacer_mapa`. Agrega su `<script>` en `index.html`, su minimapa en `hacer_interfaz.py` y una entrada en `MUNDOS` (oleadas, jefes, `bgm` del `mp3nametable.txt`, `mult`).
 - **Habilidad:** entrada en `HABILIDADES` (tipos: `cerca`, `arco`, `aura`, `proyectil`, `lluvia`, `muro`, `curar`, `pasiva`, `buff`, `escudo`, `trampa`, `zona`, `halcon`), con su ícono en `hacer_interfaz.py`, su efecto .str en `hacer_efectos.py` y su .wav.
 
-## Qué falta (para la 1.0, la versión estable)
+## Qué falta
 
-Lo que dice `ROADMAP.md` para la 1.0, más lo pendiente que se fue anotando:
+El plan exacto, partido en entregas, está en `ROADMAP.md` (con causas de los bugs, archivos, recursos del .grf y prueba de cada entrega). Siguiente: **0.9.1**.
 
-1. **Balance completo** por mapa y por clase. Con la simulación sin moverse, algunas clases (Acólito, Ladrón) a veces no llegan al nivel 40 en 15 min; jugando real se sube más rápido. Revisar en teléfono.
-2. **Ataques especiales de los MVP** (hoy son jefes fuertes sin habilidades propias): Baphomet, Golden Thief Bug, Moonlight Flower, Eddga, Orc Lord, Orc Hero, Osiris, Phreeoni y Dark Lord. Que usen efectos .str originales.
-3. **Logros** y récords (ya hay récord por mapa en `localStorage 'ro-records'`).
-4. **Opciones completas:** vibración, límite de FPS, joystick fijo, tamaño del HUD (hoy solo hay volumen y el actualizador).
-5. **Rendimiento y tamaño en Android:** la APK pesa unos 85 MB, sobre todo por los mapas. Opciones: cargar solo el mapa en curso, bajar la calidad de los mosaicos o pasar a WebGL si hace falta. El actualizador ya baja solo lo que cambia.
-6. **Pruebas a fondo** en teléfono (Poco F9 Ultra del dueño) y en PC.
-7. Ideas que quedaron pendientes:
-   - Desbloquear los mundos en orden (hoy todos están abiertos).
-   - El halcón sobre el hombro del Cazador.
-   - Agua animada.
-   - En las Alcantarillas, fuera de los pasillos se ve el agua.
-   - La carta de Andre usa la ilustración "Diligent Andre" (es la única que trae el cliente).
+1. **0.9.1 arreglos:** cara que tiembla en quieto (la cabeza recorre sus 3 cuadros de mirada en `personaje.js`), pose de guardia que tapa el andar (`render.js`), monstruos y jefes atascados fuera del campo de caminos (`mapa.js`, `juego.js`), Angeling que no llega.
+2. **0.9.2** opciones gráficas, FPS (30/60/sin límite = frecuencia de pantalla) y sonido. **0.9.3** explicación de atributos y cartas por clase + Auto al subir de nivel.
+3. **0.10.1** guardado nuevo con 9 personajes y migración de `ro-pj`, `ro-cuenta`, `ro-records`; exportar/importar. **0.10.2** Prontera con NPCs. **0.10.3** salidas sin límite, MVP que reaparecen, −1% exp al morir, Ala de Mariposa, bajar zeny/exp.
+4. **0.11** Job + Status con Auto; SP + Skill + pasivas. **0.12** equipo en 3 tandas (rAthena pre-re). **0.13** equipo visible y slots. **0.14** ataques de los 9 MVP. **0.15** logros, opciones restantes, tamaño de la APK.
+5. **1.0** balance final y pruebas en teléfono (Poco F8 Ultra del dueño) y PC. **Después:** modo clásico, quests, clases 2-2, más contenido.
+6. Detalle anotado: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
 
 ## Estado de la cuenta del jugador (localStorage)
 
