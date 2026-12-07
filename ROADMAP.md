@@ -357,6 +357,12 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 
 ---
 
+## 🟢 Mejoras de definición (al final, antes o junto a la 1.0)
+- **Mapas en alta definición:** hoy se renderizan a 1 píxel por unidad del juego (~19 px por celda) y en pantallas grandes se agrandan ~2.4×, por eso el suelo y los edificios se ven borrosos. Volver a renderizar los 7 mapas a 2× o 3× (`render_mapa.cjs` con escala, `hacer_mapa.py`). Pesan 4-9× más (el tamaño no es prioridad).
+- **Opción en Gráficos → Calidad de mapas** (normal / alta / ultra) para elegir la resolución de los mosaicos.
+- **Nitidez de sprites:** opción de escalado nítido (píxel) o suave para personajes y monstruos.
+- ✔ comparar capturas a 1080p antes y después; la carga y los FPS siguen bien en el teléfono.
+
 ## 🔵 Después de la 1.0
 - **Modo clásico** (clic para atacar, monstruos repartidos, sin oleadas) junto al Survivor.
 - **Quests con guías y flechas** (tutorial + indicadores en el mapa), muy fáciles de entender.
