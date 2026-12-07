@@ -126,13 +126,25 @@ Hoy: los atributos dicen "FUE (STR) · +3% daño físico por punto" y las 14 car
 | Suerte | +1.5% crítico, más cartas y pociones | Ladrón, Asesino, Herrero |
 
 - **Cartas:** cada una con campo `clases` y una línea "Recomendada para: …"; borde dorado si sirve a tu clase actual. Los combos (4) muestran qué cartas faltan.
-- **Auto:** interruptor en la pausa y en la ventana de subir de nivel, con perfil elegible:
-  - Mago INT-DEX · Guerrero STR-VIT-AGI · Ladrón AGI-STR · Arquero DEX-AGI · Acólito INT-VIT · Mercader STR-VIT · y "Según mi clase" (por defecto).
-  - Prioridad al elegir: habilidad de tu clase que aún no tienes → subir tu habilidad principal → atributo del perfil → carta recomendada → lo demás.
+- **Clase meta (perfil de build):** eliges a qué clase quieres llegar, aunque seas Novato; la lista va por 1ª clase:
+
+| Clase meta | Build clásica de RO | Reparto |
+|---|---|---|
+| Espadachín → Caballero | FUE-AGI | Agilidad y Fuerza altas, algo de Vitalidad y Destreza |
+| Mago → Wizard | INT-DES | Inteligencia y Destreza, algo de Vitalidad |
+| Arquero → Cazador | DES-AGI | Destreza muy alta, Agilidad, algo de Suerte |
+| Acólito → Sacerdote | INT-VIT | Inteligencia, Vitalidad, algo de Destreza (apoyo) |
+| Ladrón → Asesino | AGI-FUE | Agilidad y Fuerza, algo de Suerte (críticos) |
+| Mercader → Herrero | FUE-DES | Fuerza, Destreza y Vitalidad |
+
+  - Al cambiar de clase, la que coincide con tu clase meta sale marcada como **"Recomendada"**; si eliges otra, pregunta si cambias también la build.
+  - Con las clases 2-2 (después de la 1.0), cada 1ª clase tendrá dos caminos (ej. Acólito → Sacerdote o Monje).
+  - En esta versión el selector va en la **pausa** y en la **ventana de subir de nivel**; desde la 0.10.1 también al crear personaje, y en la 0.11.2 se muda a la ventana Status con el mismo perfil guardado.
+- **Auto (mejoras al azar):** interruptor junto al selector. Prioridad al elegir: habilidad de tu clase que aún no tienes → subir tu habilidad principal → atributo de la build → carta recomendada → lo demás.
   - Con Auto encendido no se abre la ventana (no pausa) y sale un aviso corto de lo elegido. El cambio de clase sí pregunta siempre.
 - Se guarda en `ro-opciones` (`auto`, `perfil`).
 - **Dónde:** `datos.js` (textos, `clases` de cartas, `PERFILES`), `juego.js` (`opcionesSubida`, elegir solo), `ui.js` (subir de nivel, pausa).
-- ✔ partida con Auto en "Según mi clase" que llega sola a 2ª clase; cada carta tiene su recomendación.
+- ✔ partida con Auto y clase meta que llega sola a 2ª clase (la recomendada); cada carta tiene su recomendación.
 
 ### 0.9.6 · Menú e identidad estilo RO
 - **Pantalla de inicio:** fondo con una ilustración de carga original (`basepic/loading00-03.jpg`), logo y la ventana de login de RO (`login_interface/win_login`, botones originales) con: Jugar, Personaje, Servicios Kafra, Opciones, Salir.
@@ -171,6 +183,7 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 
 ### 0.10.1 · 9 personajes y guardado nuevo
 - **Pantalla de selección estilo RO** (`login_interface/win_select`): 9 ranuras en 3 páginas, personaje animado, nombre, clase, nivel y zeny; botones Jugar, Crear, Borrar (confirmación escribiendo el nombre).
+- **Crear personaje** agrega el selector de **clase meta** (con su build explicada en una línea).
 - **Guardado:** una clave `ro-guardado` (estructura abajo). Se escribe al terminar cada partida y al cambiar algo en la Kafra; copia de respaldo `ro-guardado-respaldo` de la versión anterior.
 - **Qué pasa de cuenta a personaje:** zeny, mejoras Kafra, refinamiento, mascotas y mascota activa, Renacer y récords. El almacén queda compartido.
 - **Migración:** al abrir la 0.10.1, si hay `ro-pj`/`ro-cuenta`/`ro-records` y no hay `ro-guardado`, se crea el personaje 1 con todo; las claves viejas no se borran.
@@ -213,6 +226,7 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
   - **Hollegren:** refinar (pasa de la Kafra a él).
   - **Estilista:** peinado y colores (lo que hoy hace "Personaje").
   - **Cuidador de mascotas:** elegir y comprar mascota (pasa de la Kafra a él).
+- **Instructor** (junto a los maestros de clase): cambiar la clase meta y **reiniciar los puntos de estadística por zeny** (funciona desde la 0.11.2; antes dice "Próximamente").
 - **El resto (maestros de clase, vendedores, guardias, adorno):** al hablarles dicen **"Próximamente"**, con su nombre.
 - **Dónde:** `datos.js` (`NPCS`), `npc.js` (nuevo: diálogo), `render.js`, `ui.js`.
 - ✔ hablar con cada NPC; los de "Próximamente" no rompen nada.
@@ -254,8 +268,24 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 - ✔ subir de Job y cambiar de clase con el maestro.
 
 ### 0.11.2 · Ventana Status y Auto
-- Puntos de atributo por nivel base con la **ventana Status original** (Str…Luk con sus +).
-- **Botón Auto** con el perfil elegido (los de la 0.9.5) y reparto a mano cuando quieras. Las opciones "+3 atributo" del Survivor salen de las mejoras al azar.
+- **Puntos de estadística por nivel base** como RO pre-renewal (`nivel ÷ 5 + 3` por nivel); subir un atributo cuesta más mientras más alto está (fórmula de RO), tope 99.
+- **Ventana Status original:**
+```
+┌ Status ───────────────────────────┐
+│ Clase meta: [ Mago → Wizard ▼ ]   │
+│ Reparto:  (●) Auto   ( ) Manual   │
+│ Fuerza        1   [+]             │
+│ Agilidad     12   [+]             │
+│ Vitalidad    20   [+]             │
+│ Inteligencia 54   [+]  ← build    │
+│ Destreza     38   [+]  ← build    │
+│ Suerte        1   [+]             │
+│ Puntos libres: 7  [Repartir Auto] │
+└───────────────────────────────────┘
+```
+  - **Auto:** reparte solo en cada nivel según la clase meta. **Manual:** con los [+]; "Repartir Auto" gasta los libres una vez. Los atributos de la build salen marcados.
+- **En la salida no se abre nada:** con Auto sale un aviso ("Nivel base 23 · +3 Inteligencia"); en Manual el botón de Status del HUD muestra los puntos pendientes, como en RO, y se reparten desde la pausa.
+- Las opciones "+3 atributo" de las mejoras al azar siguen como bono temporal de la salida.
 - ✔ repartir a mano y con Auto.
 
 ### 0.11.3 · SP
