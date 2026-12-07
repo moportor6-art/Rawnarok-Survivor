@@ -123,7 +123,10 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     for (const id of await page.evaluate(() => MUNDOS.map(m => m.id))) {
       const r = await page.evaluate(async id => {
         UI.jugarEn(id);
-        await new Promise(ok => setTimeout(ok, 700));
+        // el mapa entero se carga y decodifica al entrar (con pantalla de carga); debe terminar
+        const t0 = performance.now();
+        while (!MAPA.listo && performance.now() - t0 < 60000) await new Promise(ok => setTimeout(ok, 100));
+        const carga = Math.round(performance.now() - t0), listo = MAPA.listo;
         for (let i = 0; i < 20 * 30; i++) { if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); else if (G.modal === 'clase') document.querySelector('#clase-ops button').click(); G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
         const sinCamino = G.enemigos.filter(e => MAPA.distEn(e.x, e.y) < 0).length;   // monstruos atascados sin camino
         // cada jefe debe verse en pantalla en menos de 30 s (Angeling a veces nunca llegaba)
@@ -135,9 +138,9 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
           if (G.jefe && G.jefe.visto && s < 30 * 30) jefesVistos++; else jefesTarde.push(G.mundo.jefes[k].id);
         }
         RENDER.dibujar();
-        return { id, libre: MAPA.libre(G.P.x, G.P.y), enemigos: G.enemigos.length, sinCamino, jefesVistos, jefesTarde, mvp: !!(G.jefe && G.jefe.m.mvp) };
+        return { id, listo, carga, libre: MAPA.libre(G.P.x, G.P.y), enemigos: G.enemigos.length, sinCamino, jefesVistos, jefesTarde, mvp: !!(G.jefe && G.jefe.m.mvp) };
       }, id);
-      if (!r.libre || !r.enemigos || !r.mvp || r.jefesTarde.length || r.sinCamino > r.enemigos * 0.1) throw new Error('mundo con problemas: ' + JSON.stringify(r));
+      if (!r.listo || !r.libre || !r.enemigos || !r.mvp || r.jefesTarde.length || r.sinCamino > r.enemigos * 0.1) throw new Error('mundo con problemas: ' + JSON.stringify(r));
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}/7-${id}.png` });
       console.log('   ', JSON.stringify(r));
@@ -161,10 +164,19 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       UI.jugarEn('prt_fild08'); await new Promise(ok => setTimeout(ok, 600));
       G.botin.push({ x: G.P.x + 5, y: G.P.y, tipo: 'carta', id: 'poring' });
       for (let i = 0; i < 90; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); }
+      // la mascota: quieto → pasea cerca sin encimarse; caminando → te sigue; siempre en suelo pisable
+      const m = G.mascota, dist = () => Math.hypot(m.x - G.P.x, m.y - G.P.y);
+      let lejosQuieto = 0, pared = 0, posiciones = new Set();
+      for (let i = 0; i < 30 * 12; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (dist() > 130) lejosQuieto++; if (!MAPA.libre(m.x, m.y)) pared++; posiciones.add(Math.round(m.x / 8) + ',' + Math.round(m.y / 8)); }
+      const orig = ENTRADA.dir; ENTRADA.dir = () => ({ x: 1, y: 0 });
+      for (let i = 0; i < 30 * 4; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (!MAPA.libre(m.x, m.y)) pared++; }
+      const siguiendo = dist(); ENTRADA.dir = orig;
       RENDER.dibujar();
-      return { mascota: !!G.mascota, poring: G.P.cartas.poring || 0, zeny: G.zeny };
+      return { mascota: !!G.mascota, poring: G.P.cartas.poring || 0, zeny: G.zeny, lejosQuieto, pared, pasea: posiciones.size, siguiendo: Math.round(siguiendo) };
     });
+    console.log('   ', JSON.stringify(r));
     if (!r.mascota || !r.poring) throw new Error('partida sin mascota o sin carta: ' + JSON.stringify(r));
+    if (r.pared || r.lejosQuieto > 30 || r.pasea < 3 || r.siguiendo > 140) throw new Error('la mascota no se mueve bien: ' + JSON.stringify(r));
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/8-mascota.png` });
   });

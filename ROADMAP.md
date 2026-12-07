@@ -73,7 +73,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 
 | Fase | Pasos | Qué se gana |
 |---|---|---|
-| **A · Arreglos y comodidad** | 0.9.1 → 0.9.5 | el juego actual se siente bien |
+| **A · Arreglos y comodidad** | 0.9.1 → 0.9.6 | el juego actual se siente bien |
 | **R · Recursos** | R | se saca del .grf todo lo de B a E de una vez |
 | **B · Personaje que vive** | 0.10.1 → 0.10.5 | 9 personajes, Prontera, salidas sin límite |
 | **C · Atributos, Job y SP** | 0.11.1 → 0.11.4 | el personaje crece como en RO |
@@ -102,13 +102,22 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Se guarda en `ro-opciones` (`ro-vol` se migra).
 - ✔ cada opción se conserva al recargar.
 
-### 0.9.4 · Atributos y cartas claros + Auto
+### ✅ 0.9.4 · Mapas y mascota
+- **Textura del suelo revuelta:** la V de cada celda iba volteada; en Morroc la arena salía a cuadros y en los acantilados se mezclaban pedazos. Ahora va tal cual.
+- **Texturas que no se encontraban** por mayúsculas (`BACKSIDE.bmp` vs `backside.bmp`): se buscan sin distinguir. La cara trasera de las paredes (`backside`) queda invisible: en negro tapaba partes del mapa.
+- **Fuera del mapa:** negro como en RO (antes verde) y sin agua donde no hay suelo (borde de las Alcantarillas).
+- **Rendimiento (Payon, Aldea Orca):** el suelo se cargaba a pedazos mientras caminabas y se soltaba; ahora todo el mapa se carga y decodifica una vez al entrar, con pantalla de carga.
+- **Mascota:** te sigue a unos pasos, pasea cerca cuando te detienes, te mira, respeta paredes y reaparece a tu lado si se atora (antes iba pegada a tus pies y atravesaba todo).
+- Los 6 mapas se regeneraron desde el `data.grf`.
+- ✔ cada mapa termina de cargar; la mascota no pisa paredes, pasea y te sigue.
+
+### 0.9.5 · Atributos y cartas claros + Auto
 - Cada atributo con nombre claro, qué hace y a qué clases conviene. Ej.: "DES (Destreza): +2% daño y +3% vel. de proyectil · mejor para Arquero, Cazador, Mago".
 - Cada carta dice "Recomendada para: …" y se marca si sirve a tu clase.
 - **Auto al subir de nivel** con perfil elegible (Mago INT-DES, Guerrero FUE-AGI, Ladrón AGI-FUE, Arquero DES-AGI, Acólito INT-VIT, Mercader FUE-VIT): elige solo la opción sin pausar. Apagado, eliges tú.
 - ✔ partida con Auto que llega sola a 2ª clase.
 
-### 0.9.5 · Menú e identidad estilo RO
+### 0.9.6 · Menú e identidad estilo RO
 - Pantalla de inicio y menús con las piezas originales de la interfaz de RO (ventana de login, botones, fondos): fácil de entender y sin romper la estética.
 - Menú ordenado: Jugar, Personaje, Opciones (con pestañas Gráficos / Sonido / Controles / Actualizador), Salir.
 - **Cómodo en PC:** la interfaz se escala bien en pantallas grandes, con ratón y teclado (Esc para atrás); en el teléfono, botones grandes.
@@ -193,7 +202,7 @@ Descomprimir el RAR y sacar del `data.grf` todo lo que piden las fases B a E, pa
 
 ### 0.11.2 · Ventana Status y Auto
 - Puntos de atributo por nivel base con la **ventana Status original** (Str…Luk con sus +).
-- **Botón Auto** con el perfil elegido (los de la 0.9.4) y reparto a mano cuando quieras. Las opciones "+3 atributo" del Survivor salen de las mejoras al azar.
+- **Botón Auto** con el perfil elegido (los de la 0.9.5) y reparto a mano cuando quieras. Las opciones "+3 atributo" del Survivor salen de las mejoras al azar.
 - ✔ repartir a mano y con Auto.
 
 ### 0.11.3 · SP

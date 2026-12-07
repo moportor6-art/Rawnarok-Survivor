@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.3.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.9.4.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -77,7 +77,7 @@ Notas técnicas que costó descubrir:
 - **Monstruos:** 0 quieto, 1 andar, 2 atacar, 3 daño, 4 morir. **Direcciones:** 0 abajo, 1 abajo-izq, 2 izq… 6 derecha, 7 abajo-der.
 - La cabeza se pega al cuerpo restando los anclajes. De espaldas (direcciones 2 a 5) el arma va detrás del cuerpo.
 - Los efectos .str se hornean sobre negro y se dibujan con `globalCompositeOperation = 'lighter'`. En la interfaz se usa `mix-blend-mode: screen`.
-- En los mapas, la textura del suelo va con V volteada y normales suavizadas por vértice. Sin eso salen cuadros duros.
+- En los mapas, la textura del suelo va con la V **tal cual** (voltearla revolvía cada celda: arena a cuadros en Morroc, acantilados mezclados) y normales suavizadas por vértice. Las texturas se buscan sin distinguir mayúsculas. El agua solo se dibuja en bloques con suelo.
 - Coordenadas del juego = píxeles de pantalla del mapa renderizado. 1 celda del .gat = 19.2 px. Los sprites se dibujan a 0.6.
 - Nombres raros de sprites en el .grf: `wilow`, `ork_warrior`, `ork_hero`, `sand_man`, `farmiliar`, `chocho` (Chonchon), `하이프리` (High Priest).
 
@@ -89,9 +89,9 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.3. Siguiente: **0.9.4**.
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.4. Siguiente: **0.9.5**.
 
-- **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 atributos y cartas claros + Auto · 0.9.5 menú estilo RO, cómodo en PC, ícono del dueño.
+- **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).
 - **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 consumibles y vendedor · 0.10.5 salidas sin límite, −1% exp, alas, maestros de clase, bajar zeny/exp.
 - **C · 0.11.1-0.11.4:** Job, Status + Auto, SP, Skill + pasivas.

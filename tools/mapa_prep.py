@@ -26,12 +26,19 @@ def pantalla(p):
 
 # ---------------- Texturas ----------------
 TEX, TEX_IDX = [], {}
+# El .grf no respeta mayúsculas (BACKSIDE.bmp vs backside.bmp); en Linux sí importan: se busca sin distinguir
+_RUTAS = {}
+for _r, _ds, _fs in os.walk(os.path.join(D, 'texture')):
+    for _f in _fs:
+        _p = os.path.join(_r, _f)
+        _RUTAS[os.path.relpath(_p, os.path.join(D, 'texture')).replace(os.sep, '/').lower()] = _p
 def textura(nombre):
     k = nombre.lower()
     if k in TEX_IDX: return TEX_IDX[k]
-    ruta = os.path.join(D, 'texture', nombre)
+    ruta = _RUTAS.get(k.replace('\\', '/'), os.path.join(D, 'texture', nombre))
     i = len(TEX)
     try:
+        if k.endswith('backside.bmp'): raise FileNotFoundError('cara trasera de pared: invisible (en negro tapaba el mapa)')
         im = Image.open(ruta).convert('RGBA')
         a = np.asarray(im).copy()
         mag = (a[:, :, 0] > 240) & (a[:, :, 1] < 16) & (a[:, :, 2] > 240)   # el magenta es transparente en RO
@@ -88,7 +95,7 @@ def quad(capa, s, pts, uvs, lmuv, normales=None):
     out = []
     for k in (0, 1, 3, 3, 2, 0):
         nk = normales[k] if normales is not None else n
-        out.append([*P[k], u[uvs[k]], 1 - v[uvs[k]], *lmuv[k], *nk])
+        out.append([*P[k], u[uvs[k]], v[uvs[k]], *lmuv[k], *nk])   # V tal cual: voltearla revolvía la textura por celda (arena a cuadros, acantilados mezclados)
     agregar(capa, texs_gnd[tex], out)
 
 hh = celdas['h'].reshape(H, W, 4).astype(np.float64)
@@ -130,6 +137,7 @@ if agua['nivel']:
     av = []
     for y in range(0, H, 4):
         for x in range(0, W, 4):
+            if (celdas['t'].reshape(H, W, 3)[y:y + 4, x:x + 4, 0] < 0).all(): continue   # sin suelo en el bloque: fuera del mapa, sin agua
             X0, X1, Z0, Z1 = x * ZOOM, min(W, x + 4) * ZOOM, y * ZOOM, min(H, y + 4) * ZOOM
             P = [(X0, agua['nivel'], Z0, 0, 0), (X1, agua['nivel'], Z0, 1, 0), (X1, agua['nivel'], Z1, 1, 1),
                  (X1, agua['nivel'], Z1, 1, 1), (X0, agua['nivel'], Z1, 0, 1), (X0, agua['nivel'], Z0, 0, 0)]

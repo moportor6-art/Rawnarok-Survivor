@@ -70,7 +70,7 @@ function dibujar(capaOk, modo, alfa = 1) {
 function vista(x, y, w, h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); gl.uniform4f(U('vp'), x, y, w, h); }
 const esSuelo = k => k === 'suelo' || k === 'suelo_obj';
 window.mosaico = (x, y, w, h) => {
-  vista(x, y, w, h); gl.clearColor(0.36, 0.55, 0.28, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  vista(x, y, w, h); gl.clearColor(0, 0, 0, 1);   // fuera del suelo, negro como en RO gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.BLEND); gl.depthMask(true);
   dibujar(k => k === 'suelo', 0); dibujar(k => k === 'suelo_obj', 1);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
