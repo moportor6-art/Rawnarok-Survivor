@@ -97,7 +97,7 @@ Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno.
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).
-- **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 consumibles y vendedor · 0.10.5 salidas sin límite, −1% exp, alas, maestros de clase, bajar zeny/exp.
+- **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 minimapa y Navegación original de RO con flecha guía · 0.10.5 consumibles y vendedor · 0.10.6 salidas sin límite, nivel permanente, −1% exp, alas, maestros de clase, bajar zeny/exp.
 - **C · 0.11.1-0.11.4:** Job, Status + Auto, SP, Skill + pasivas.
 - **D · 0.12.1-0.13.3:** equipo rAthena por tipo, tiendas y botín, sombreros y escudos visibles, slots y refinar piezas.
 - **E · 0.14.1-1.0:** ataques de los 9 MVP, logros, opciones restantes, balance y pruebas.

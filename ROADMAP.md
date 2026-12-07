@@ -75,7 +75,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 |---|---|---|
 | **A · Arreglos y comodidad** | 0.9.1 → 0.9.6 | el juego actual se siente bien |
 | **R · Recursos** | R | se saca del .grf todo lo de B a E de una vez |
-| **B · Personaje que vive** | 0.10.1 → 0.10.5 | 9 personajes, Prontera, salidas sin límite |
+| **B · Personaje que vive** | 0.10.1 → 0.10.6 | 9 personajes, Prontera, salidas sin límite |
 | **C · Atributos, Job y SP** | 0.11.1 → 0.11.4 | el personaje crece como en RO |
 | **D · Equipo** | 0.12.1 → 0.13.3 | ~250 ítems, equipo visible, slots |
 | **E · Cierre** | 0.14.1 → 1.0 | MVP con ataques, logros, balance final |
@@ -214,7 +214,7 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 ```
 
 ### ✅ 0.10.2 · Prontera
-**Hecho:** mapa completo de Prontera (1263 objetos) con su música (`08.mp3`). Al elegir personaje apareces en la plaza; ciudad segura (`entrarCiudad`/`actualizarCiudad` en `juego.js`, `CIUDADES` y `REGRESOS` en `datos.js`). Puerta sur (celda 156,22 de rAthena) → Campo de Prontera por el norte (170,374); el portal norte del campo (170,378) regresa a Prontera con el zeny ganado. Puertas oeste, este y castillo: "Próximamente". Mientras llega la Kafra (0.10.3), los otros mundos se eligen desde la pausa ("Ir a un mundo"). Al terminar una partida: "Volver a Prontera". Pendiente: el minimapa con tu posición (la imagen original ya está en `assets/ui/minimapas/prontera.webp`).
+**Hecho:** mapa completo de Prontera (1263 objetos) con su música (`08.mp3`). Al elegir personaje apareces en la plaza; ciudad segura (`entrarCiudad`/`actualizarCiudad` en `juego.js`, `CIUDADES` y `REGRESOS` en `datos.js`). Puerta sur (celda 156,22 de rAthena) → Campo de Prontera por el norte (170,374); el portal norte del campo (170,378) regresa a Prontera con el zeny ganado. Puertas oeste, este y castillo: "Próximamente". Mientras llega la Kafra (0.10.3), los otros mundos se eligen desde la pausa ("Ir a un mundo"). Al terminar una partida: "Volver a Prontera". El minimapa con tu posición llega en la 0.10.4 (Navegación).
 - Mapa completo de **Prontera** con su música, renderizado con las mismas herramientas (ya corregidas en la 0.9.4).
 - **Zona segura:** sin monstruos ni habilidades; el personaje camina con su animación normal; la mascota te sigue.
 - Al elegir personaje apareces en la plaza central (o donde guardaste con la Kafra, desde la 0.10.3).
@@ -235,19 +235,33 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 - **Dónde:** `datos.js` (`NPCS`), `npc.js` (nuevo: diálogo), `render.js`, `ui.js`.
 - ✔ hablar con cada NPC; los de "Próximamente" no rompen nada.
 
-### 0.10.4 · Inventario de consumibles y vendedor de herramientas
+### 0.10.4 · Minimapa y Navegación (el asistente con flecha)
+Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigation_interface3`, 202 piezas; datos en `lua files/navigation/navi_map_us.lub`) y las piezas del minimapa (`유저인터페이스/minimap/`).
+- **Minimapa** arriba a la derecha (debajo del zeny), con la imagen original del mapa y puntos: tú (blanco), NPCs por tipo (Kafra, comerciantes, maestros de clase…), portales y salidas (rojo); en los mundos, el portal de regreso y el MVP cuando aparece. Tocarlo lo agranda.
+- **Botón Navegación** junto al minimapa (en PC también la tecla **N**). Abre la lista de destinos por categoría, con los íconos originales:
+  - **Servicios:** Kafra, Hollegren (refinar), estilista, cuidador de mascotas, instructor.
+  - **Cambio de clase:** los maestros de cada clase.
+  - **Comerciantes:** herramientas (0.10.5), armas y armaduras (0.12.4).
+  - **Salidas (modo Survivor):** puerta sur → Campo de Prontera, y las demás cuando abran.
+- **La flecha:** al elegir destino aparece la flecha de Navegación sobre tu personaje apuntando hacia allá, con la distancia, y una línea/marca en el minimapa. Sigue el camino real (rodea edificios con el mismo campo de caminos de los monstruos) y se quita sola al llegar; al llegar a un NPC se abre su diálogo.
+- **Para novatos:** al entrar por primera vez a Prontera, la Navegación sugiere "Ir a un maestro de clase" cuando ya puedes cambiar, o "Salida: Campo de Prontera" si aún no.
+- **Dónde:** `navegacion.js` (nuevo), `mapa.js` (posición en el minimapa y camino), `render.js` (flecha), `ui.js`, `tools/hacer_interfaz.py` (piezas de navegación y minimapa).
+- 🗂 `navigation_interface3`, `minimap/`, `navi_map_us.lub` (están en el `.grf` entregado; se suman a `recursos/`).
+- ✔ elegir cada destino y llegar siguiendo la flecha; el punto del minimapa coincide con tu posición.
+
+### 0.10.5 · Inventario de consumibles y vendedor de herramientas
 - **Inventario** (ventana original `itemwin`), por ahora solo consumibles; se guarda por personaje.
 - **Vendedor de herramientas:** Poción Roja, Poción Azul (sirve desde la 0.11.3), Ala de Mosca, Ala de Mariposa, con precios de RO.
 - **Atajos:** la barra de abajo acepta ítems (arrastrar o tocar); teclas F1-F9 en PC.
 - Poción Roja en partida: cura al instante (las pociones que caen siguen igual).
 - ✔ comprar, usar en partida, quedan guardadas.
 
-### 0.10.5 · Salidas de caza sin límite
+### 0.10.6 · Salidas de caza sin límite
 - **Sin reloj de 15 min.** La dificultad pasa a **ciclos**: sube ~15 min, sale el MVP y, al matarlo, vuelve a empezar algo más fuerte que el ciclo anterior.
 - **MVP que reaparecen** con aviso; jefes intermedios en cada ciclo.
 - **Morir:** −1% de la exp del nivel base y −20% del zeny ganado en la salida; vuelves a Prontera (ver decisiones abajo).
 - **Ala de Mariposa:** vuelves a Prontera cuando quieras, sin pérdida. **Ala de Mosca:** te lleva a otro punto del mismo mapa.
-- **Cambio de clase:** en la salida (ventana con "Más tarde") o con los maestros de clase en Prontera.
+- **Cambio de clase:** en la salida (ventana con "Más tarde") o con los maestros de clase en Prontera (la Navegación te lleva).
 - **Dos barras:** nivel base/Job permanentes (lentos) + nivel de salida temporal (rápido, mejoras al azar).
 - **Bajar zeny y exp:** zeny por monstruo de `exp × 2` a ~`exp × 0.5` y sin el ×1.5 al ganar (meta: en el primer mapa, una salida de 15 min da unos 4-8 mil zeny, no 40 mil). Se ajusta jugando.
 - **Nivel recomendado por mundo** (como los mapas de RO): Campo de Prontera 1-15 · Alcantarillas 10-25 · Bosque de Payon 20-35 · Aldea Orca 30-50 · Desierto de Morroc 35-55 · Glast Heim 50-70 (se ajusta jugando). Se ve en el teletransporte de la Kafra. Si tu nivel base supera el rango por más de 10, la exp baja (−25% por cada 5 niveles de más, mínimo 10%), para que convenga ir a mapas más difíciles.
