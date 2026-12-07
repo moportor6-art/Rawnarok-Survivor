@@ -70,6 +70,7 @@ El `data.grf` (4.5 GB) **no está en el repo**. Si hace falta sacar más recurso
 | `hacer_interfaz.py` | íconos de habilidades e ítems, ilustraciones de cartas, piezas de basic_interface, minimapas, Kafra → `assets/ui` |
 | `sacar_mapa.py` → `mapa_prep.py` → `render_mapa.cjs` → `hacer_mapa.py` | mapas: .rsw/.gnd/.rsm/.gat → render WebGL (cámara RO a 45°) → mosaicos del suelo, objetos como sprites con su base, colisión → `assets/mapas/<id>`, `js/mapa-<id>.js` |
 | `hacer_inicio.py` | fondo de título (`rag_title.bmp`) → `assets/ui/inicio.webp`, ilustraciones de carga (`basepic/loading00-03`) → `assets/ui/carga/`, e ícono del dueño (arte de fan, no del .grf) → mipmaps de la APK + `icono.png` |
+| `sacar_recursos.py` | fase R: materia prima de las fases B y C → `recursos/` (Prontera, NPCs con posiciones de rAthena, ventanas, íconos, Lua del cliente, BGM, base pre-renewal) |
 | `vista.py` | vista previa de una hoja de sprites |
 
 Notas técnicas que costó descubrir:
@@ -90,7 +91,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Siguiente: **fase R** (sacar recursos) y **0.10.1**. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`, guardados en `ro-opciones` (`meta`, `auto`); en la 0.10.1 pasan al personaje.
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Siguiente: **0.10.1**. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`, guardados en `ro-opciones` (`meta`, `auto`); en la 0.10.1 pasan al personaje.
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).

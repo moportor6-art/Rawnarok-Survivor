@@ -1,0 +1,883 @@
+{
+ "fuente": "rAthena pre-renewal (npc/pre-re/scripts_main.conf)",
+ "npcs": [
+  {
+   "x": 123,
+   "y": 83,
+   "dir": 3,
+   "tipo": "duplicate",
+   "nombre": "Maroll Battle Recruiter",
+   "sprite": "4_f_job_knight",
+   "script": "npc/battleground/bg_common.txt"
+  },
+  {
+   "x": 223,
+   "y": 99,
+   "dir": 1,
+   "tipo": "duplicate",
+   "nombre": "Guard",
+   "sprite": "8w_soldier",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 229,
+   "y": 104,
+   "dir": 5,
+   "tipo": "duplicate",
+   "nombre": "Guard",
+   "sprite": "8w_soldier",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 47,
+   "y": 339,
+   "dir": 5,
+   "tipo": "duplicate",
+   "nombre": "Guard",
+   "sprite": "8w_soldier",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 101,
+   "y": 288,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Shuger",
+   "sprite": "4w_m_02",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 54,
+   "y": 240,
+   "dir": 6,
+   "tipo": "script",
+   "nombre": "Tono",
+   "sprite": "4w_m_01",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 106,
+   "y": 116,
+   "dir": 6,
+   "tipo": "script",
+   "nombre": "Merideth",
+   "sprite": "4_f_02",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 160,
+   "y": 133,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "YuPi",
+   "sprite": "8_f",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 149,
+   "y": 202,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "YuNa",
+   "sprite": "8_f_girl",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 216,
+   "y": 70,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "Strife",
+   "sprite": "1_m_02",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 78,
+   "y": 150,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Dairenne",
+   "sprite": "4_f_01",
+   "script": "npc/cities/prontera.txt"
+  },
+  {
+   "x": 164,
+   "y": 125,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Kafra Voting Staff",
+   "sprite": "4_f_kafra2",
+   "script": "npc/kafras/dts_warper.txt"
+  },
+  {
+   "x": 147,
+   "y": 125,
+   "dir": 6,
+   "tipo": "duplicate",
+   "nombre": "Cool Event Staff",
+   "sprite": "4_m_zondaman",
+   "script": "npc/kafras/dts_warper.txt"
+  },
+  {
+   "x": 152,
+   "y": 326,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra6",
+   "script": "npc/kafras/kafras.txt"
+  },
+  {
+   "x": 151,
+   "y": 29,
+   "dir": 0,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra3",
+   "script": "npc/kafras/kafras.txt"
+  },
+  {
+   "x": 29,
+   "y": 207,
+   "dir": 6,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra5",
+   "script": "npc/kafras/kafras.txt"
+  },
+  {
+   "x": 282,
+   "y": 200,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra4",
+   "script": "npc/kafras/kafras.txt"
+  },
+  {
+   "x": 146,
+   "y": 89,
+   "dir": 6,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra1",
+   "script": "npc/kafras/kafras.txt"
+  },
+  {
+   "x": 165,
+   "y": 60,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "Apprentice Craftsman",
+   "sprite": "1_f_merchant_01",
+   "script": "npc/merchants/enchan_arm.txt"
+  },
+  {
+   "x": 73,
+   "y": 140,
+   "dir": 0,
+   "tipo": "script",
+   "nombre": "Milk Vendor",
+   "sprite": "4_m_04",
+   "script": "npc/merchants/milk_trader.txt"
+  },
+  {
+   "x": 123,
+   "y": 102,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Merchant",
+   "sprite": "4_m_03",
+   "script": "npc/merchants/novice_exchange.txt"
+  },
+  {
+   "x": 55,
+   "y": 350,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Peco Peco Breeder",
+   "sprite": "8w_soldier",
+   "script": "npc/merchants/renters.txt"
+  },
+  {
+   "x": 232,
+   "y": 318,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Peco Peco Breeder",
+   "sprite": "8w_soldier",
+   "script": "npc/merchants/renters.txt"
+  },
+  {
+   "x": 73,
+   "y": 134,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Vendor from Milk Ranch",
+   "sprite": "4_f_01",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 104,
+   "y": 49,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Fruit Gardener",
+   "sprite": "8_f",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 64,
+   "y": 125,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Butcher",
+   "sprite": "4_m_barber",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 58,
+   "y": 182,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Flower Girl",
+   "sprite": "4w_kid",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 113,
+   "y": 42,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Flower Lady",
+   "sprite": "4_f_01",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 105,
+   "y": 87,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Gift Merchant",
+   "sprite": "4_f_02",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 248,
+   "y": 153,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Doll Supplier",
+   "sprite": "4_m_03",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 48,
+   "y": 58,
+   "dir": 0,
+   "tipo": "shop",
+   "nombre": "Vegetable Gardener",
+   "sprite": "4_f_02",
+   "script": "npc/merchants/shops.txt"
+  },
+  {
+   "x": 218,
+   "y": 218,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Pet Enthusiast",
+   "sprite": "4w_kid",
+   "script": "npc/merchants/wander_pet_food.txt"
+  },
+  {
+   "x": 220,
+   "y": 218,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Berry Toe",
+   "sprite": "4_donkey",
+   "script": "npc/merchants/wander_pet_food.txt"
+  },
+  {
+   "x": 218,
+   "y": 120,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Auction Hall Guide",
+   "sprite": "4_f_kafra1",
+   "script": "npc/other/auction.txt"
+  },
+  {
+   "x": 216,
+   "y": 120,
+   "dir": 4,
+   "tipo": "duplicate",
+   "nombre": "Information Post",
+   "sprite": "2_bulletin_board",
+   "script": "npc/other/auction.txt"
+  },
+  {
+   "x": 148,
+   "y": 49,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Bulletin Board",
+   "sprite": "2_bulletin_board",
+   "script": "npc/other/bulletin_boards.txt"
+  },
+  {
+   "x": 146,
+   "y": 86,
+   "dir": 0,
+   "tipo": "duplicate",
+   "nombre": "Mailbox",
+   "sprite": "2_postbox",
+   "script": "npc/other/mail.txt"
+  },
+  {
+   "x": 275,
+   "y": 213,
+   "dir": 0,
+   "tipo": "duplicate",
+   "nombre": "Mailbox",
+   "sprite": "2_postbox",
+   "script": "npc/other/mail.txt"
+  },
+  {
+   "x": 34,
+   "y": 212,
+   "dir": 0,
+   "tipo": "duplicate",
+   "nombre": "Mailbox",
+   "sprite": "2_postbox",
+   "script": "npc/other/mail.txt"
+  },
+  {
+   "x": 41,
+   "y": 337,
+   "dir": 5,
+   "tipo": "duplicate",
+   "nombre": "Mercenary Manager",
+   "sprite": "8w_soldier",
+   "script": "npc/other/mercenary_rent.txt"
+  },
+  {
+   "x": 30,
+   "y": 337,
+   "dir": 4,
+   "tipo": "duplicate",
+   "nombre": "Mercenary Merchant",
+   "sprite": "8_f_girl",
+   "script": "npc/other/mercenary_rent.txt"
+  },
+  {
+   "x": 299,
+   "y": 379,
+   "dir": 5,
+   "tipo": "duplicate",
+   "nombre": "Mercenary Switch",
+   "sprite": "8w_soldier",
+   "script": "npc/other/mercenary_rent.txt"
+  },
+  {
+   "x": 160,
+   "y": 330,
+   "dir": 4,
+   "tipo": "duplicate",
+   "nombre": "Guard",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/cities/prontera.txt"
+  },
+  {
+   "x": 154,
+   "y": 187,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Guide",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/guides/guides_prontera.txt"
+  },
+  {
+   "x": 282,
+   "y": 208,
+   "dir": 2,
+   "tipo": "duplicate",
+   "nombre": "East Gate-Guide",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/guides/guides_prontera.txt"
+  },
+  {
+   "x": 29,
+   "y": 200,
+   "dir": 6,
+   "tipo": "duplicate",
+   "nombre": "West Gate-Guide",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/guides/guides_prontera.txt"
+  },
+  {
+   "x": 160,
+   "y": 29,
+   "dir": 0,
+   "tipo": "duplicate",
+   "nombre": "South Gate-Guide",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/guides/guides_prontera.txt"
+  },
+  {
+   "x": 151,
+   "y": 330,
+   "dir": 4,
+   "tipo": "duplicate",
+   "nombre": "North Gate-Guide",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/guides/guides_prontera.txt"
+  },
+  {
+   "x": 248,
+   "y": 42,
+   "dir": 0,
+   "tipo": "script",
+   "nombre": "Kafra Employee",
+   "sprite": "4_f_kafra2",
+   "script": "npc/pre-re/jobs/1-1/merchant.txt"
+  },
+  {
+   "x": 156,
+   "y": 212,
+   "dir": 1,
+   "tipo": "shop",
+   "nombre": "Chef Assistant",
+   "sprite": "8_f_girl",
+   "script": "npc/pre-re/merchants/shops.txt"
+  },
+  {
+   "x": 218,
+   "y": 211,
+   "dir": 4,
+   "tipo": "shop",
+   "nombre": "Pet Groomer",
+   "sprite": "4_m_teleporter",
+   "script": "npc/pre-re/merchants/shops.txt"
+  },
+  {
+   "x": 146,
+   "y": 232,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Hypnotist",
+   "sprite": "4_f_teleporter",
+   "script": "npc/pre-re/other/resetskill.txt"
+  },
+  {
+   "x": 153,
+   "y": 353,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Messenger",
+   "sprite": "8w_soldier",
+   "script": "npc/pre-re/quests/quests_morocc.txt"
+  },
+  {
+   "x": 197,
+   "y": 188,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "Veeyop",
+   "sprite": "1_m_04",
+   "script": "npc/quests/doomed_swords.txt"
+  },
+  {
+   "x": 269,
+   "y": 326,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Clanux Heffron",
+   "sprite": "1_m_04",
+   "script": "npc/quests/eye_of_hellion.txt"
+  },
+  {
+   "x": 126,
+   "y": 335,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Arthail",
+   "sprite": "1_m_bard",
+   "script": "npc/quests/first_class/tu_archer.txt"
+  },
+  {
+   "x": 167,
+   "y": 281,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "New Guild Master",
+   "sprite": "4_m_monk",
+   "script": "npc/quests/first_class/tu_archer.txt"
+  },
+  {
+   "x": 144,
+   "y": 301,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Mage",
+   "sprite": "2_f_magicmaster",
+   "script": "npc/quests/first_class/tu_archer.txt"
+  },
+  {
+   "x": 66,
+   "y": 111,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Sagle",
+   "sprite": "4_kid01",
+   "script": "npc/quests/first_class/tu_merchant.txt"
+  },
+  {
+   "x": 93,
+   "y": 330,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Kellion",
+   "sprite": "4w_m_01",
+   "script": "npc/quests/first_class/tu_merchant.txt"
+  },
+  {
+   "x": 247,
+   "y": 129,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Jayon",
+   "sprite": "4_m_03",
+   "script": "npc/quests/first_class/tu_merchant.txt"
+  },
+  {
+   "x": 157,
+   "y": 187,
+   "dir": 4,
+   "tipo": "duplicate",
+   "nombre": "Smile Assistance",
+   "sprite": "4_f_03",
+   "script": "npc/quests/mrsmile.txt"
+  },
+  {
+   "x": 165,
+   "y": 232,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Nephia",
+   "sprite": "4_f_alche",
+   "script": "npc/quests/newgears/2004_headgears.txt"
+  },
+  {
+   "x": 163,
+   "y": 53,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Promotional Staff",
+   "sprite": "4w_sailor",
+   "script": "npc/quests/quests_13_1.txt"
+  },
+  {
+   "x": 161,
+   "y": 192,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Ash-Vacuum Warper",
+   "sprite": "4_m_moc_soldier",
+   "script": "npc/quests/quests_13_1.txt"
+  },
+  {
+   "x": 275,
+   "y": 86,
+   "dir": 2,
+   "tipo": "script",
+   "nombre": "Young man",
+   "sprite": "4w_m_01",
+   "script": "npc/quests/quests_gonryun.txt"
+  },
+  {
+   "x": 164,
+   "y": 304,
+   "dir": 3,
+   "tipo": "duplicate",
+   "nombre": "Continental Messenger",
+   "sprite": "4_m_mocass1",
+   "script": "npc/quests/quests_morocc.txt"
+  },
+  {
+   "x": 228,
+   "y": 279,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Wanderer",
+   "sprite": "4_m_rusman2",
+   "script": "npc/quests/quests_moscovia.txt"
+  },
+  {
+   "x": 148,
+   "y": 326,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Chief Officer",
+   "sprite": "4_m_job_knight2",
+   "script": "npc/quests/quests_nameless.txt"
+  },
+  {
+   "x": 140,
+   "y": 304,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Old Soldier",
+   "sprite": "4_m_huoldarmy",
+   "script": "npc/quests/quests_nameless.txt"
+  },
+  {
+   "x": 163,
+   "y": 204,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Man from Morocc",
+   "sprite": "4w_m_03",
+   "script": "npc/quests/quests_nameless.txt"
+  },
+  {
+   "x": 248,
+   "y": 212,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Busy Boy",
+   "sprite": "4_m_kid1",
+   "script": "npc/quests/quests_prontera.txt"
+  },
+  {
+   "x": 202,
+   "y": 122,
+   "dir": 0,
+   "tipo": "script",
+   "nombre": "Kid",
+   "sprite": "4_f_kid2",
+   "script": "npc/quests/quests_veins.txt"
+  },
+  {
+   "x": 109,
+   "y": 161,
+   "dir": 6,
+   "tipo": "script",
+   "nombre": "Young Man",
+   "sprite": "4_m_01",
+   "script": "npc/quests/quests_veins.txt"
+  },
+  {
+   "x": 260,
+   "y": 354,
+   "dir": 4,
+   "tipo": "script",
+   "nombre": "Woman",
+   "sprite": "4w_f_01",
+   "script": "npc/quests/seals/brisingamen_seal.txt"
+  },
+  {
+   "x": 124,
+   "y": 297,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Tialfi",
+   "sprite": "4_m_kid1",
+   "script": "npc/quests/seals/mjolnir_seal.txt"
+  },
+  {
+   "x": 113,
+   "y": 294,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Sign Post",
+   "sprite": "2_bulletin_board",
+   "script": "npc/quests/seals/seal_status.txt"
+  },
+  {
+   "x": 174,
+   "y": 328,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Young Man",
+   "sprite": "4_m_orient02",
+   "script": "npc/quests/skills/bard_skills.txt"
+  },
+  {
+   "x": 183,
+   "y": 333,
+   "dir": 1,
+   "tipo": "script",
+   "nombre": "Aelle",
+   "sprite": "1_f_priest",
+   "script": "npc/quests/skills/dancer_skills.txt"
+  },
+  {
+   "x": 72,
+   "y": 352,
+   "dir": 7,
+   "tipo": "script",
+   "nombre": "Grand Master",
+   "sprite": "4_m_job_knight1",
+   "script": "npc/quests/skills/knight_skills.txt"
+  },
+  {
+   "x": 78,
+   "y": 354,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Knight",
+   "sprite": "4_m_job_knight2",
+   "script": "npc/quests/skills/knight_skills.txt"
+  },
+  {
+   "x": 73,
+   "y": 357,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Knight",
+   "sprite": "4_m_job_knight2",
+   "script": "npc/quests/skills/knight_skills.txt"
+  },
+  {
+   "x": 78,
+   "y": 357,
+   "dir": 3,
+   "tipo": "script",
+   "nombre": "Knight",
+   "sprite": "4_m_job_knight2",
+   "script": "npc/quests/skills/knight_skills.txt"
+  },
+  {
+   "x": 66,
+   "y": 358,
+   "dir": 5,
+   "tipo": "script",
+   "nombre": "Knight",
+   "sprite": "4_m_job_knight1",
+   "script": "npc/quests/skills/knight_skills.txt"
+  }
+ ],
+ "warps": [
+  {
+   "x": 156,
+   "y": 360,
+   "nombre": "prt005",
+   "a": "4,2,prt_castle,102,20"
+  },
+  {
+   "x": 107,
+   "y": 215,
+   "nombre": "prt01",
+   "a": "2,2,prt_in,240,139"
+  },
+  {
+   "x": 120,
+   "y": 267,
+   "nombre": "prt02",
+   "a": "2,2,prt_in,180,97"
+  },
+  {
+   "x": 133,
+   "y": 183,
+   "nombre": "prt03",
+   "a": "2,2,prt_in,50,105"
+  },
+  {
+   "x": 134,
+   "y": 221,
+   "nombre": "prt04",
+   "a": "1,1,prt_in,131,71"
+  },
+  {
+   "x": 156,
+   "y": 22,
+   "nombre": "prt001",
+   "a": "3,2,prt_fild08,170,375"
+  },
+  {
+   "x": 177,
+   "y": 221,
+   "nombre": "prt05",
+   "a": "2,2,prt_in,168,128"
+  },
+  {
+   "x": 179,
+   "y": 184,
+   "nombre": "prt06",
+   "a": "2,2,prt_in,60,73"
+  },
+  {
+   "x": 192,
+   "y": 267,
+   "nombre": "prt07",
+   "a": "2,2,prt_in,178,55"
+  },
+  {
+   "x": 204,
+   "y": 192,
+   "nombre": "prt08",
+   "a": "2,2,prt_in,68,134"
+  },
+  {
+   "x": 208,
+   "y": 154,
+   "nombre": "prt09",
+   "a": "2,2,prt_in,172,29"
+  },
+  {
+   "x": 22,
+   "y": 203,
+   "nombre": "prt002",
+   "a": "2,3,prt_fild05,367,205"
+  },
+  {
+   "x": 237,
+   "y": 317,
+   "nombre": "prt004",
+   "a": "2,2,prt_church,100,60"
+  },
+  {
+   "x": 289,
+   "y": 203,
+   "nombre": "prt003",
+   "a": "2,3,prt_fild06,27,193"
+  },
+  {
+   "x": 42,
+   "y": 67,
+   "nombre": "prt10",
+   "a": "2,2,prt_in,44,29"
+  },
+  {
+   "x": 45,
+   "y": 346,
+   "nombre": "prt11",
+   "a": "2,2,prt_in,80,110"
+  },
+  {
+   "x": 73,
+   "y": 100,
+   "nombre": "prt12",
+   "a": "1,1,prt_in,208,176"
+  },
+  {
+   "x": 74,
+   "y": 90,
+   "nombre": "prt13",
+   "a": "2,2,prt_in,248,170"
+  },
+  {
+   "x": 84,
+   "y": 89,
+   "nombre": "prt14-1",
+   "a": "1,1,prt_in,282,176"
+  },
+  {
+   "x": 263,
+   "y": 279,
+   "nombre": "prt15-2",
+   "a": "2,2,prt_in,227,18"
+  }
+ ]
+}

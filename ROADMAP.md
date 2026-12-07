@@ -159,7 +159,9 @@ Hoy: los atributos dicen "FUE (STR) · +3% daño físico por punto" y las 14 car
 
 ---
 
-## Fase R · Sacar recursos (una sola vez)
+## ✅ Fase R · Sacar recursos (una sola vez)
+**Hecho (dic 2026):** `tools/sacar_recursos.py` dejó en `recursos/` (60 MB, fuera de la APK) todo lo de las fases B y C: Prontera, 84 NPCs de Prontera con su posición de rAthena (47 sprites) + 20 sprites para Hollegren, estilista y maestros de clase, 811 piezas de ventanas, 10 772 íconos de ítems, datos Lua del cliente, la música de Prontera y la base de datos pre-renewal de rAthena. Las fases D y E (sombreros, escudos, efectos de MVP: cientos de MB) se sacan en su momento.
+
 El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca y convierte con `tools/` todo lo de las fases B a E:
 
 | Para | Qué | Dónde está en el .grf |
