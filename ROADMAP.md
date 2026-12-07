@@ -227,17 +227,23 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 ### 0.10.5 · Salidas de caza sin límite
 - **Sin reloj de 15 min.** La dificultad pasa a **ciclos**: sube ~15 min, sale el MVP y, al matarlo, vuelve a empezar algo más fuerte que el ciclo anterior.
 - **MVP que reaparecen** con aviso; jefes intermedios en cada ciclo.
-- **Morir:** pierdes 1% de la exp del nivel (no bajas de nivel) y vuelves a Prontera con lo recogido hasta ese momento (zeny, cartas, niveles).
+- **Morir:** −1% de la exp del nivel base y −20% del zeny ganado en la salida; vuelves a Prontera (ver decisiones abajo).
 - **Ala de Mariposa:** vuelves a Prontera cuando quieras, sin pérdida. **Ala de Mosca:** te lleva a otro punto del mismo mapa.
-- **Maestros de clase:** el cambio de clase se hace con ellos. En la salida, al llegar al nivel, aviso "Ya puedes cambiar de clase en Prontera".
+- **Cambio de clase:** en la salida (ventana con "Más tarde") o con los maestros de clase en Prontera.
+- **Dos barras:** nivel base/Job permanentes (lentos) + nivel de salida temporal (rápido, mejoras al azar).
 - **Bajar zeny y exp:** zeny por monstruo de `exp × 2` a ~`exp × 0.5` y sin el ×1.5 al ganar (meta: en el primer mapa, una salida de 15 min da unos 4-8 mil zeny, no 40 mil). Se ajusta jugando.
 - **Récords** por personaje: tiempo de la mejor salida, MVP derrotados.
 - ✔ salir, morir (−1%), volver con Ala de Mariposa, ver reaparecer un MVP, cambiar de clase con el maestro.
 
-**Decisiones del dueño antes de la 0.10.5** (se preguntan al llegar):
-1. Cambio de clase solo en Prontera, o también en la salida con un objeto.
-2. Al morir, ¿se conserva el zeny recogido en la salida o se pierde una parte?
-3. Las mejoras al azar (cartas y habilidades al subir de nivel), ¿se reinician en cada salida o se quedan hasta la 0.11?
+**Decidido con el dueño (dic 2026):**
+- **Dos barras de progreso:**
+  - **Nivel base y Job (permanentes):** suben lento, como RO. Cada nivel base da **puntos de estadística** como en RO pre-renewal (`nivel ÷ 5 + 3` por nivel) para repartir en Status (a mano o Auto); cada nivel de Job da 1 punto de habilidad. Los puntos se acumulan desde la 0.10.5 y se reparten cuando llega la ventana Status (0.11.2).
+  - **Nivel de salida (temporal):** sube rápido, igual que hoy, y da las mejoras al azar del Survivor (+nivel de habilidad, cartas, +3 atributo). Vuelve a 1 al terminar cada salida.
+- **Ritmo del nivel base:** nivel 10 (1ª clase) en la 1ª o 2ª salida · nivel 40 (2ª clase) en unas 10-15 salidas · 99 como meta de largo plazo.
+- **Cartas:** las que sueltan los monstruos son **permanentes** (inventario; desde la 0.13 van en los slots). Las de la ventana de mejoras son bono temporal de la salida.
+- **Habilidades hasta la 0.11:** las de tu clase quedan aprendidas en nivel 1 para siempre; en la salida se suben temporalmente.
+- **Cambio de clase en ambos lados:** en la salida sale la ventana al llegar al Job (con botón "Más tarde") y en Prontera con el maestro de clase. Sin objeto.
+- **Morir:** −1% de la exp del nivel base (sin bajar de nivel) y −20% del zeny ganado en esa salida (los ahorros no se tocan). Con **Ala de Mariposa** vuelves con el 100%.
 
 ---
 
