@@ -132,13 +132,14 @@ const RENDER = (() => {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
     if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
     sombra(x, y + 2, 11);
-    // Acciones de personaje en RO: 0 quieto, 1 andar, 5 atacar, 6 recibir daño, 8 muerto, 12 lanzar habilidad
-    let acc = 0, t = G.t, dir = dirDe(P.dx, P.dy), unaVez = false;
+    // Acciones de personaje en RO: 0 quieto, 1 andar, 4 en guardia (con el arma), 6 recibir daño, 8 muerto, 10 atacar con arma, 12 lanzar habilidad
+    let acc = G.t - P.ultAtk < 3 ? 4 : 0, t = G.t, dir = dirDe(P.dx, P.dy), unaVez = false;
     if (G.fin === 'derrota') { acc = 8; t = 1; }
     else if (P.herido > 0) { acc = 6; t = 0.25 - P.herido; unaVez = true; }
     else if (P.ataca > 0) { acc = P.atkAcc; t = 0.35 - P.ataca; unaVez = true; dir = dirDe(P.fx, P.fy); }
+    else if (acc === 4) dir = dirDe(P.fx, P.fy);   // en guardia mira al último enemigo
     else if (P.anda > 0) { acc = 1; t = P.anda; }
-    if (sprite(P.clase, acc, dir, t, x, y, unaVez)) { ctx.globalAlpha = 1; return; }
+    if (PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez)) { ctx.globalAlpha = 1; return; }
     ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 5, y - 7 + paso, 4, 8); ctx.fillRect(x + 1, y - 7 - paso, 4, 8);   // piernas
     ctx.fillStyle = P.golpe > 0 ? '#fff' : cl.color; ctx.beginPath(); ctx.roundRect(x - 8, y - 22, 16, 17, 4); ctx.fill();   // cuerpo
     ctx.fillStyle = '#f5d3ae'; ctx.beginPath(); ctx.arc(x, y - 30, 10, 0, 7); ctx.fill();                                  // cabeza
@@ -239,9 +240,13 @@ const RENDER = (() => {
     ctx.globalAlpha = 1;
   }
   // Miniatura animada de un personaje (para elegir clase): cuadro de la acción quieto, mirando al frente
-  function miniatura(cv, id, t = 0) {
+  function miniatura(cv, id, t = 0, conf, acc = 0, dir = 0) {
     const c = cv.getContext('2d'), S = SPR[id];
     c.clearRect(0, 0, cv.width, cv.height);
+    c.imageSmoothingEnabled = false;
+    // tu personaje (con su peinado, colores y arma); si no se puede, el sprite armado
+    const esc = Math.min(1.6, cv.height / 110);
+    if (PERSONAJE.dibujar(c, id, acc, dir, t, cv.width / 2, cv.height - 6, false, esc, conf)) return;
     if (!listo(id)) return;
     const fr = S.acciones[0][0], f = S.cuadros[fr[Math.floor(t * 2) % fr.length]];
     if (!f) return;

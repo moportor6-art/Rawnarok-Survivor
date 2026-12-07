@@ -34,6 +34,7 @@
     <div class="ro-titulo">Menú</div>
     <div class="ro-cuerpo col">
       <button id="m-jugar">Jugar · Campo de Prontera</button>
+      <button id="m-personaje">Personaje</button>
       <button id="m-opciones">Opciones</button>
       <button id="m-salir">Salir</button>
       <p id="record"></p>
@@ -48,6 +49,25 @@
   <div id="op-upd"><button id="op-buscar">Buscar actualización</button><button id="op-reset">Volver al contenido de la APK</button></div>
   <button id="op-volver">Volver</button>
 </div></div></div>
+
+<div id="crear" class="ventana">
+  <div class="ro-ventana crear-caja">
+    <div class="ro-titulo">Crear personaje</div>
+    <div class="crear-cuerpo">
+      <div class="crear-vista"><canvas id="c-vista" width="150" height="190"></canvas>
+        <div class="selector"><button class="flecha" id="c-clase-a">◀</button><span id="c-clase"></span><button class="flecha" id="c-clase-s">▶</button></div>
+      </div>
+      <div class="crear-campos">
+        <label>Nombre <input id="c-nombre" maxlength="16" autocomplete="off"></label>
+        <div class="selector"><b>Sexo</b><button class="flecha" id="c-sexo-m">♂</button><button class="flecha" id="c-sexo-f">♀</button></div>
+        <div class="selector"><b>Peinado</b><button class="flecha" id="c-pelo-a">◀</button><span id="c-pelo"></span><button class="flecha" id="c-pelo-s">▶</button></div>
+        <div class="selector"><b>Color de pelo</b><button class="flecha" id="c-cpelo-a">◀</button><span id="c-cpelo"></span><button class="flecha" id="c-cpelo-s">▶</button></div>
+        <div class="selector"><b>Color de ropa</b><button class="flecha" id="c-ropa-a">◀</button><span id="c-ropa"></span><button class="flecha" id="c-ropa-s">▶</button></div>
+        <div class="fila-botones"><button id="c-listo">Listo</button><button id="c-volver">Volver</button></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div id="subir-ops" class="tarjetas"></div></div>
 <div id="clase" class="ventana"><h2>Cambio de clase</h2><p>Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div></div>
@@ -67,6 +87,8 @@
 <div id="salir" class="ventana"><div class="ro-ventana"><div class="ro-titulo">¿Salir de Ragnarok Survivor?</div><div class="ro-cuerpo col"><p id="salir-web"></p><div class="fila-botones"><button id="salir-si">Salir</button><button id="salir-no">Cancelar</button></div></div></div></div>
 
 <script src="js/sprites-datos.js"></script>
+<script src="js/pj-datos.js"></script>
+<script src="js/personaje.js"></script>
 <script src="js/efectos-datos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/mapa-prt_fild08.js"></script>

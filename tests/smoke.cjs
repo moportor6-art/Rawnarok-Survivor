@@ -27,6 +27,13 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('menú', async () => { await page.waitForSelector('#m-jugar', { state: 'visible' }); await page.screenshot({ path: `${OUT}/1-menu.png` }); });
   await paso('empezar partida', async () => {
     await page.click('#m-jugar');
+    // la primera vez pide crear el personaje
+    await page.waitForSelector('#crear', { state: 'visible' });
+    await page.click('#c-sexo-f'); await page.click('#c-pelo-s'); await page.click('#c-cpelo-s'); await page.click('#c-ropa-s');
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/1b-crear.png` });
+    await page.click('#c-listo');
+    await page.waitForFunction(() => G && G.t > 0);
     const x0 = await page.evaluate(() => G.P.x);
     await page.keyboard.down('KeyD'); await page.waitForTimeout(1500); await page.keyboard.up('KeyD');
     if (!(await page.evaluate(x0 => G && G.t > 0.5 && G.P.x > x0 + 20, x0))) throw new Error('el jugador no se movió');

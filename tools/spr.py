@@ -160,3 +160,76 @@ def exportar(acciones_partes, ms, sonidos, png, escala=1.0):
     sheet.save(png, optimize=True)
     return dict(cuadros=[[pos[i][0], pos[i][1], imgs[i].width, imgs[i].height, meta[i][0], meta[i][1]] for i in range(len(imgs))],
                 acciones=acc_out, ms=ms, sonidos=sonidos)
+
+
+# ---------------- Capas indexadas (para recolorear con paletas, como RO) ----------------
+def leer_spr_indices(d):
+    """Como leer_spr pero devuelve los cuadros como imágenes 'L' con el índice de paleta (0 = transparente) y la paleta."""
+    assert d[:2] == b'SP'
+    ver = struct.unpack_from('<H', d, 2)[0]
+    n_pal, = struct.unpack_from('<H', d, 4)
+    p = 8 if ver >= 0x200 else 6
+    out = []
+    for _ in range(n_pal):
+        w, h = struct.unpack_from('<HH', d, p); p += 4
+        if ver >= 0x201:
+            tam, = struct.unpack_from('<H', d, p); p += 2
+            src, buf, i = d[p:p + tam], bytearray(), 0
+            while i < len(src):
+                b = src[i]; i += 1
+                if b == 0: buf += b'\0' * src[i]; i += 1
+                else: buf.append(b)
+            p += tam; idx = bytes(buf[:w * h]).ljust(w * h, b'\0')
+        else:
+            idx = d[p:p + w * h]; p += w * h
+        out.append(Image.frombytes('L', (w, h), idx) if w and h else None)
+    pal = np.frombuffer(d[-1024:], np.uint8).reshape(256, 4)[:, :3].copy()
+    return out, pal
+
+
+def componer_idx(cuadro, imgs, dx=0, dy=0):
+    """Une las capas indexadas de un cuadro (solo las de paleta). Devuelve (L recortada, ox, oy) o None."""
+    piezas = []
+    for c in cuadro['capas']:
+        if c['tipo'] == 1 or c['spr'] < 0 or c['spr'] >= len(imgs) or imgs[c['spr']] is None: continue
+        im = imgs[c['spr']]
+        if c['espejo']: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        w, h = max(1, round(im.width * abs(c['sx']))), max(1, round(im.height * abs(c['sy'])))
+        if (w, h) != im.size: im = im.resize((w, h), Image.NEAREST)
+        if c['rot']: im = im.rotate(-c['rot'], resample=Image.NEAREST, expand=True, fillcolor=0)
+        piezas.append((im, c['x'] + dx - im.width // 2, c['y'] + dy - im.height // 2))
+    if not piezas: return None
+    x0 = min(p[1] for p in piezas); y0 = min(p[2] for p in piezas)
+    x1 = max(p[1] + p[0].width for p in piezas); y1 = max(p[2] + p[0].height for p in piezas)
+    lienzo = Image.new('L', (x1 - x0, y1 - y0), 0)
+    for im, x, y in piezas: lienzo.paste(im, (x - x0, y - y0), im.point(lambda v: 255 if v else 0))
+    bb = lienzo.getbbox()
+    if not bb: return None
+    return lienzo.crop(bb), -x0 - bb[0], -y0 - bb[1]
+
+
+def exportar_capa(acc, imgs, ms, png):
+    """Hoja 'L' de una capa (cuerpo, cabeza o arma). cuadros: [x, y, w, h, ox, oy, ax, ay] con el anclaje relativo al origen."""
+    lista, meta, vistos, acc_out = [], [], {}, []
+    for a in range(len(acc) // 8):
+        fila = []
+        for d in range(8):
+            idxs = []
+            for c in acc[a * 8 + d]:
+                r = componer_idx(c, imgs)
+                if r is None: idxs.append(-1); continue
+                im, ox, oy = r
+                an = c['anclas'][0] if c['anclas'] else (0, 0)
+                clave = (im.tobytes(), im.size, ox, oy, an)
+                if clave not in vistos:
+                    vistos[clave] = len(lista); lista.append(im); meta.append((ox, oy, an[0], an[1]))
+                idxs.append(vistos[clave])
+            fila.append(idxs)
+        acc_out.append(fila)
+    sheet, pos = hoja([im.convert('RGBA') for im in lista], 1024) if lista else (Image.new('RGBA', (1, 1)), [])
+    # la hoja guarda el índice de paleta como gris (el juego lo cambia por el color)
+    gris = Image.new('L', sheet.size, 0)
+    for im, p in zip(lista, pos): gris.paste(im, p)
+    gris.save(png, optimize=True)
+    return dict(cuadros=[[pos[i][0], pos[i][1], lista[i].width, lista[i].height, *meta[i]] for i in range(len(lista))],
+                acciones=acc_out, ms=[ms[a * 8] for a in range(len(acc) // 8)])

@@ -18,7 +18,7 @@ function nuevaPartida() {
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
-         herido: 0, ataca: 0, atkAcc: 5, fx: 0, fy: 1,
+         herido: 0, ataca: 0, atkAcc: 10, fx: 0, fy: 1, ultAtk: -9,
          attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {}, cdMax: {} },
     enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [], nombres: {},
     aparecer: 0, jefesHechos: 0, jefe: null, aviso: null, D: null,
@@ -231,10 +231,10 @@ function actualizar(dt) {
       if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
       if (id !== 'golpe' && (G.nombres[id] || 0) <= G.t) { G.nombres[id] = G.t + 2.5; G.textos.push({ x: P.x, y: P.y - 62, v: h.nombre + '!!', t: 1.1, hab: true }); }
       if (h.tipo !== 'curar') {   // animación de ataque o de lanzar magia mirando al objetivo
-        P.ataca = 0.35; P.atkAcc = h.fis ? 5 : 12;
+        P.ataca = 0.35; P.atkAcc = h.fis ? 10 : 12; P.ultAtk = G.t;   // 10: ataque con arma, 12: lanzar magia
         const [o] = masCercanos(P.x, P.y, 1, 500);
         if (o) { P.fx = o.x - P.x; P.fy = o.y - P.y; }
-        if (h.fis) AUDIO.sfx(AUDIO.sonidoDe(P.clase, 5), 0.6);
+        if (h.fis) AUDIO.sfx(AUDIO.sonidoDe(P.clase, 10), 0.6);
       }
     }
   }

@@ -36,9 +36,11 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 - Elegir clase con las 6 clases animadas; pausa con la ventana de estado original (Str…Luk, Atk, Matk, Hit, Critical…).
 - Botín con los íconos originales: Jellopy, Poción Roja y Caja Azul Antigua.
 
-## 0.6 · Tu personaje
-- Crear personaje: sexo, peinado y colores de pelo y ropa (paletas originales).
-- Armas y accesorios visibles sobre el personaje según la clase.
+## ✅ 0.6 · Tu personaje
+- Pantalla Crear personaje (la primera vez, o desde Menú → Personaje): nombre, sexo, 23 peinados, 9 colores de pelo y los colores de ropa de cada clase, con vista previa caminando y girando; puedes ver cómo queda en cada clase.
+- El personaje se arma por capas como en RO (cuerpo + cabeza + arma) y se recolorea con las 308 paletas originales (`tools/hacer_pj.py`).
+- Arma clásica visible de cada clase: daga (Novato, Ladrón), espada, vara, arco, maza y hacha; postura de guardia y ataque con arma como en RO.
+- Tu nombre aparece en la ventana de información.
 
 ## 0.7 · Segundas clases
 - Cambio a 2ª clase a nivel 40: Caballero, Wizard, Cazador (con halcón), Sacerdote, Asesino, Herrero.

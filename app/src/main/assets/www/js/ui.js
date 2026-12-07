@@ -5,15 +5,47 @@ const $ = id => document.getElementById(id);
 const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const UI = (() => {
-  const VENTANAS = ['menu', 'opciones', 'subir', 'clase', 'pausa', 'fin', 'salir'];
-  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && id !== 'menu' && id !== 'opciones' ? 'block' : 'none'; }
+  const VENTANAS = ['menu', 'opciones', 'crear', 'subir', 'clase', 'pausa', 'fin', 'salir'];
+  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'crear'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
     G = null; ver('menu'); AUDIO.tema('01');
     let r = {}; try { r = JSON.parse(localStorage.getItem('ro-record') || '{}'); } catch (e) { /* nada */ }
     $('record').textContent = r.t ? `Mejor partida: ${mmss(r.t)} · Nv. ${r.nivel} ${CLASES[r.clase] ? CLASES[r.clase].nombre : ''} · ${r.muertes} monstruos` : '';
   }
-  function empezar() { nuevaPartida(); ver(null); AUDIO.tema('12'); }   // 12: música del campo de Prontera (prt_fild08)
+  function empezar() {
+    if (!PERSONAJE.conf) return crear(empezar);   // la primera vez se crea el personaje
+    nuevaPartida(); ver(null); AUDIO.tema('12');
+  }
+
+  // ---- Crear personaje: nombre, sexo, peinado y colores (paletas originales), con vista previa animada ----
+  const CLASES_VISTA = Object.keys(CLASES);
+  let borrador = null, alTerminar = null, vistaClase = 0, vistaT0 = 0;
+  function crear(despues) {
+    alTerminar = despues || menu;
+    borrador = Object.assign({}, PERSONAJE.actual);
+    vistaClase = 0; vistaT0 = performance.now();
+    $('c-nombre').value = borrador.nombre;
+    pintarCrear(); ver('crear');
+    (function animar() {
+      if ($('crear').style.display !== 'flex') return;
+      const t = (performance.now() - vistaT0) / 1000, dir = Math.floor(t / 1.6) % 8;   // camina girando
+      RENDER.miniatura($('c-vista'), CLASES_VISTA[vistaClase], t, borrador, 1, dir);
+      requestAnimationFrame(animar);
+    })();
+  }
+  function pintarCrear() {
+    const cl = CLASES_VISTA[vistaClase], nRopa = PJ.cuerpo[cl + '_' + borrador.sexo].ropa.length;
+    if (borrador.colorRopa >= nRopa) borrador.colorRopa = -1;
+    $('c-clase').textContent = CLASES[cl].nombre;
+    $('c-pelo').textContent = borrador.pelo;
+    $('c-cpelo').textContent = borrador.colorPelo + 1;
+    $('c-ropa').textContent = borrador.colorRopa < 0 ? 'Original' : borrador.colorRopa + 1;
+    $('c-sexo-m').classList.toggle('activo', borrador.sexo === 'm'); $('c-sexo-f').classList.toggle('activo', borrador.sexo === 'f');
+  }
+  const ciclo = (v, n, d) => (v + d + n) % n;
+  function moverPelo(d) { const l = PERSONAJE.opciones.peinados, i = l.indexOf(borrador.pelo); borrador.pelo = l[ciclo(i < 0 ? 0 : i, l.length, d)]; pintarCrear(); }
+  function moverRopa(d) { const n = PJ.cuerpo[CLASES_VISTA[vistaClase] + '_' + borrador.sexo].ropa.length + 1; borrador.colorRopa = ciclo(borrador.colorRopa + 1, n, d) - 1; pintarCrear(); }   // 12: música del campo de Prontera (prt_fild08)
 
   // Tarjeta de elección con la ventana de RO: título, imagen (ícono, ilustración de carta o personaje) y descripción
   function tarjeta(titulo, sub, desc, alElegir, imagen) {
@@ -121,7 +153,7 @@ const UI = (() => {
     $('h-exp2').style.width = (P.exp / P.expSig * 100) + '%';
     $('h-exp-txt').textContent = (P.exp / P.expSig * 100).toFixed(1) + ' %';
     atajos(P);
-    $('h-nivel').textContent = `Nv. base ${P.nivel} · ${CLASES[P.clase].nombre}`;
+    $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
     $('h-tiempo').textContent = mmss(G.t);
     $('h-muertes').textContent = G.muertes;
     const j = G.jefe && G.jefe.vida > 0 ? G.jefe : null;
@@ -133,6 +165,17 @@ const UI = (() => {
   // Botones
   $('m-jugar').onclick = empezar;
   $('m-opciones').onclick = opciones;
+  $('m-personaje').onclick = () => crear(menu);
+  $('c-clase-a').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, -1); pintarCrear(); };
+  $('c-clase-s').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, 1); pintarCrear(); };
+  $('c-sexo-m').onclick = () => { borrador.sexo = 'm'; pintarCrear(); };
+  $('c-sexo-f').onclick = () => { borrador.sexo = 'f'; pintarCrear(); };
+  $('c-pelo-a').onclick = () => moverPelo(-1); $('c-pelo-s').onclick = () => moverPelo(1);
+  $('c-cpelo-a').onclick = () => { borrador.colorPelo = ciclo(borrador.colorPelo, 9, -1); pintarCrear(); };
+  $('c-cpelo-s').onclick = () => { borrador.colorPelo = ciclo(borrador.colorPelo, 9, 1); pintarCrear(); };
+  $('c-ropa-a').onclick = () => moverRopa(-1); $('c-ropa-s').onclick = () => moverRopa(1);
+  $('c-listo').onclick = () => { borrador.nombre = $('c-nombre').value.trim() || 'Novato'; PERSONAJE.guardar(borrador); const f = alTerminar; f(); };
+  $('c-volver').onclick = menu;
   $('m-salir').onclick = () => { $('salir-web').textContent = NATIVO ? '' : 'En el navegador, cierra la pestaña para salir.'; ver('salir'); };
   $('salir-si').onclick = () => { try { if (NATIVO && NATIVO.salir) return NATIVO.salir(); } catch (e) { /* nada */ } window.close(); };
   $('salir-no').onclick = menu;
@@ -147,5 +190,5 @@ const UI = (() => {
   $('f-otra').onclick = empezar;
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear };
 })();
