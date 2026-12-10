@@ -141,7 +141,7 @@ const EQUIPO = (() => {
   // ---- Botín ----
   function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 5 porque aquí caen cientos)
     const l = DROPS_EQ[e.spr]; if (!l) return;
-    for (const [id, pct] of l) if (Math.random() * 100 < pct * 5 * (1 + G.D.a.luk * 0.02)) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
+    for (const [id, pct] of l) if (Math.random() * 100 < pct * 5 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
   }
   function recibir(id) {   // recoger del suelo: a la mochila (o se vende solo si está llena)
     const p = asegurar(), d = def(id);

@@ -780,6 +780,22 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (h.ciudad && h.d > 0 && !(await page.evaluate(([x, y]) => Math.hypot(G.P.x - x, G.P.y - y) > 20, [g.x0, g.y0]))) throw new Error('la caminata automática no se movió: ' + JSON.stringify(h));
     await page.evaluate(() => { OPC.poner('autoCamino', false); if (G.nav) NAV.cancelar(); });
   });
+  await paso('0.16.2: cofres con premios múltiples y Maldición', async () => {
+    await page.evaluate(() => { OPC.poner('maldicion', 3); UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = { mald: G.mald }; crearMonstruo('poring'); const e = G.enemigos[G.enemigos.length - 1];
+      const base = MONSTRUOS.poring.vida * G.mundo.mult.vida; o.vida = e.vidaMax >= base * 1.6 - 1;
+      o.recomp = Math.abs(recompMald() - 1.75) < 1e-9;
+      const antes = G.zeny; const lin = premiosCofre({ spr: 'baphomet', mvp: true }); o.nMvp = lin.length; o.lin = lin.every(x => typeof x === 'string' && x.length);
+      const lin2 = premiosCofre({ spr: 'angeling', mvp: false }); o.nJefe = lin2.length;
+      G.P.nivel = 5; G.cofres.push({ spr: 'angeling', mvp: false }); G.pendientes = 0; revisarSubida(); o.panel = G.modal === 'panel' || !!OPC.datos.auto;
+      return o;
+    });
+    if (r.mald !== 3 || !r.vida || !r.recomp || r.nMvp < 6 || r.nJefe < 4 || !r.lin || !r.panel) throw new Error('cofres/maldición mal: ' + JSON.stringify(r));
+    await page.screenshot({ path: `${OUT}/20-cofre.png` });
+    await page.evaluate(() => { PANEL.cerrar(); OPC.poner('maldicion', 0); });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });

@@ -17,7 +17,7 @@
 - ✅ **0.16.0 · Evoluciones de habilidades** (habilidad al máximo + pasiva nv 3+ = versión evolucionada: ×2 daño, −20% recarga, más proyectiles/rebotes/área; 25 evoluciones en `EVOLUCIONES`, `habEf` en juego.js)
 - ✅ **0.16.1 · Objetos del suelo y descartar:** Carne (cura 50%), Lupa (imán de botín), Botella de fuego (bomba de pantalla), íconos originales (`tools/hacer_objetos.py`) · botón Descartar (3 por salida) al subir de nivel
 - ✅ **0.16 extra · Guía y caminata automática:** Navegación con «★ Siguiente objetivo» (misión activa → su mundo; si no, el próximo mundo sin superar por dificultad), tecla G, opción «Caminar solo hacia la guía» (sin teletransportar, cualquier control la cancela). Prontera tiene ahora una puerta a cada uno de los 6 mundos. Drops: ya son por monstruo (rAthena `DROPS_EQ`), el Poring solo suelta un Cuchillo.
-- ⬜ **0.16.2 · Cofres con premios múltiples y Maldición** (más dificultad = más recompensa)
+- ✅ **0.16.2 · Cofres con premios múltiples y Maldición:** el cofre de jefe da 3 premios y el de MVP 5 (evolución si hay, mejoras, zeny, vida/SP, equipo de su tabla rAthena, carta) · Maldición 0-5 al elegir mundo: +20% vida, +15% daño y +10% apariciones por nivel, a cambio de +25% exp/zeny/drops/cartas por nivel y +1/+2 premios por cofre (`premiosCofre`, `recompMald` en juego.js)
 - ⬜ **0.17.0 · Pulido de RO pendiente:** habilidades nuevas del cliente (Cross Impact, Rolling Cutter) · círculos mágicos y banners originales · piezas originales de la ventana de Navegación
 - ⬜ **0.17.1 · Mercenario y NPCs:** dibujar el mercenario y que pelee · sprite de sentado · NPCs que dicen "Próximamente" con función real
 - ⬜ **0.18.0 · Colección:** Enciclopedia de monstruos con bonos · misiones con guía de Navegación · títulos de logros

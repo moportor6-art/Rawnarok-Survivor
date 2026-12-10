@@ -16,7 +16,7 @@ function efecto(id, x, y, esc = 1) {
 
 function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G = {
-    t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cambioClase: false,
+    t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cofres: [], mald: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
          herido: 0, ataca: 0, atkAcc: 10, fx: 0, fy: 1, ultAtk: -9,
          attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {}, cdMax: {}, buffs: {}, escudo: 0 },
@@ -35,7 +35,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G.mapa = mapa;
   G.mundo = MUNDOS.find(m => m.id === mapa) || MUNDOS[0];
   const mc = CUENTA.mods();
-  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
+  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -194,15 +194,15 @@ function morir(e) {
   if (dur) G.cadaveres.push({ id: e.spr, esc: e.m.escala || 1, x: e.x, y: e.y, dir: RENDER.dirDe(G.P.x - e.x, G.P.y - e.y), t: 0, dur: dur + 0.25 });
   const D = G.D;
   if (e.m.jefe) {
-    G.botin.push({ x: e.x, y: e.y, tipo: 'caja' });
+    G.botin.push({ x: e.x, y: e.y, tipo: 'caja', spr: e.spr, mvp: !!e.m.mvp });
     if (G.jefe === e) G.jefe = null;
     if (e.m.mvp) G.mvps++;
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
-  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp });
-  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 600 : e.m.jefe ? 100 : 0)) * G.mundo.mult.exp * D.zeny;   // 0.10.6: zeny bajado (antes exp × 2)
+  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp * recompMald() });
+  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 600 : e.m.jefe ? 100 : 0)) * G.mundo.mult.exp * D.zeny * recompMald();   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
-  if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
+  if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02) * recompMald()) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
   { const r = Math.random(), k = 1 + D.a.luk * 0.01;   // 0.16.1: objetos del suelo (los jefes sueltan uno seguro)
     if (e.m.jefe) G.botin.push({ x: e.x + 14, y: e.y + 6, tipo: ['pollo', 'iman', 'bomba'][Math.floor(Math.random() * 3)] });
@@ -587,7 +587,7 @@ function recoger(b) {
   } else if (b.tipo === 'pocion') {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
-  } else if (b.tipo === 'caja') G.pendientes++;
+  } else if (b.tipo === 'caja') G.cofres.push(b);   // 0.16.2: se abre cuando no hay otra ventana (premios múltiples)
   else if (b.tipo === 'equipo') {
     const d = EQUIPO.recibir(b.id);
     G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + EQUIPO.def(b.id).n + (d ? '' : ' (vendido)') + '!', t: 1.6, hab: true });
@@ -619,7 +619,7 @@ function aparecerMonstruos(dt) {
     G.aviso = { txt: (MONSTRUOS[j.id].mvp ? '¡Apareció el MVP ' : '¡Apareció ') + MONSTRUOS[j.id].nombre + '!', t: 3.5 };
   }
   if (G.enemigos.length >= 320) return;
-  G.aparecer += dt * (1.2 + G.t / 25);
+  G.aparecer += dt * (1.2 + G.t / 25) * (1 + 0.1 * (G.mald || 0));
   let oleada = G.mundo.oleadas[0];
   for (const o of G.mundo.oleadas) if (tc >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
@@ -644,8 +644,8 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : 1 + G.t / 300) * mult.vida * cic;   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
-  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : 1 + G.t / 300) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
+  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };
   G.enemigos.push(e);
@@ -703,7 +703,36 @@ function revisarSubida() {
       G.textos.push({ x: G.P.x, y: G.P.y - 78, v: 'Auto: ' + o.titulo, t: 1.4, hab: true });
       G.autoElegidas = (G.autoElegidas || 0) + 1;
     } else UI.subida(ops);
+  } else if (G.cofres.length) abrirCofre(G.cofres.shift());
+}
+// ---- 0.16.2: Maldición y cofres con premios múltiples ----
+const recompMald = () => 1 + 0.25 * ((G && G.mald) || 0);
+function premiosCofre(b) {   // jefe: 3 premios, MVP: 5; la Maldición 3+ añade más. Los aplica y devuelve sus líneas
+  const P = G.P, D = G.D, n = (b.mvp ? 5 : 3) + (G.mald >= 5 ? 2 : G.mald >= 3 ? 1 : 0), lin = [];
+  const ev = evolucionesDisponibles()[0];
+  for (let i = 0; i < n; i++) {
+    const r = Math.random();
+    if (i === 0 && ev) { aplicarOpcion({ tipo: 'evo', id: ev.hab, evo: ev }); lin.push('★ Evolución: ' + ev.nombre); continue; }
+    if (r < 0.5) {
+      const ops = opcionesSubida().filter(o => o.tipo !== 'nada');
+      if (ops.length) { const o = ops[Math.floor(Math.random() * ops.length)]; aplicarOpcion(o); lin.push(o.titulo + ' · ' + o.sub); continue; }
+    }
+    if (r < 0.75) { const z = Math.round((80 + P.nivel * 10) * G.mundo.mult.exp * recompMald()); G.zeny += z; lin.push(z.toLocaleString('es-MX') + ' zeny'); continue; }
+    if (r < 0.88) { P.vida = D.vidaMax; P.sp = D.spMax; lin.push('Vida y SP al máximo'); continue; }
+    const dr = DROPS_EQ[b.spr];   // equipo de ese jefe según rAthena (nunca algo fuera de su tabla)
+    if (dr && dr.length) { const [id] = dr[Math.floor(Math.random() * dr.length)]; const ok = EQUIPO.recibir(id); lin.push(EQUIPO.def(id).n + (ok ? '' : ' (vendido)')); obtener(EQUIPO.def(id).n, 'assets/ui/items/eq/' + id + '.png'); continue; }
+    G.pendientes++; lin.push('Un nivel de bonificación');
   }
+  if (CARTAS[b.spr] && Math.random() < (b.mvp ? 0.3 : 0.1)) { const c = { tipo: 'carta', id: b.spr }; recoger(c); lin.push(CARTAS[b.spr].nombre); }
+  return lin;
+}
+function abrirCofre(b) {
+  AUDIO.sfx('ef_coin.wav', 0.9); OPC.vibrar(120);
+  const lin = premiosCofre(b);
+  if (OPC.datos.auto) { G.textos.push({ x: G.P.x, y: G.P.y - 78, v: 'Cofre: ' + lin.length + ' premios', t: 1.6, hab: true }); return; }
+  PANEL.abrir({ titulo: b.mvp ? '¡Cofre de MVP!' : '¡Cofre del jefe!', texto: `${lin.length} premios${G.mald ? ' (Maldición ' + G.mald + ')' : ''}`, cuerpo: c => {
+    for (const t of lin) { const f = document.createElement('div'); f.className = 'k-fila'; f.textContent = '• ' + t; c.appendChild(f); }
+  }, cerrar: 'Aceptar' });
 }
 function opcionesSubida() {
   const P = G.P, pool = [];

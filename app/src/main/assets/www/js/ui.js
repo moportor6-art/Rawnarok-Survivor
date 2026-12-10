@@ -98,6 +98,7 @@ const UI = (() => {
       if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}${r.mvps ? ' · MVP: ' + r.mvps : ''}</span>`);
       l.appendChild(t);
     }
+    $('mundos-mald').value = String(OPC.datos.maldicion || 0);
     ver('mundos');
   }
   function jugarEn(id) {
@@ -520,6 +521,7 @@ const UI = (() => {
   $('p-hud').onclick = () => HUDED.abrir();
   $('op-hud').onclick = () => HUDED.abrir();
   $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
+  $('mundos-mald').onchange = e => OPC.poner('maldicion', +e.target.value);
   $('op-autocamino').onchange = e => OPC.poner('autoCamino', e.target.checked);
   $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
