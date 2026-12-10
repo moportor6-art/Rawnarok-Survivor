@@ -33,9 +33,9 @@
 - ✅ **0.27 · Modo sin red:** grupos de IA (3 aventureros contratables) · Arena de 5 duelos contra jugadores de IA · defensa del Emperium en el castillo de Payon (8 min) · ranking local
 - ✅ **0.28 · Casino y eventos de temporada:** Casino de Prontera (tragamonedas, dados, ruleta, blackjack) · eventos de Halloween, Navidad y Primavera por fecha con fichas, tienda y bonos
 - ✅ **0.29 · Modo clásico:** toca/clic para caminar y atacar (solo atacas lo que tocas), población fija sin oleadas, sin Segador, +25% exp; casilla en Opciones
-- ⬜ **0.30 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
-- ⬜ **0.31 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
-- ⬜ **0.32 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)
+- 🟡 **0.30 · Calidad Clásica / Mejorada:** motor y opción listos (`calidad.js`, `tools/upscale.py` con Real-ESRGAN); íconos de ítems/habilidades/cartas ampliados 2× y sprites de monstruos en proceso (ver `assets/hd/`). Personaje por capas y efectos no se amplían (paleta/mezcla aditiva)
+- 🟡 **0.31 · Mapas en alta definición:** motor, opción «Calidad de mapas» y sprites nítidos listos; mapas re-renderizados a 1.5× en `assets/mapas/<id>/hd/` (ver `js/mapa-hd.js`, herramienta `tools/hacer_mapa.py` con `RO_HD`)
+- ✅ **0.32 · Arte de menú y pantallas de carga en alta calidad:** 19 ilustraciones oficiales al azar en menú, selección y carga; opción para volver al fondo original
 - ✅ **0.33 · Ítems custom (fase 1):** 1.128 ítems equipables del servidor del dueño (464 armas, 211 armaduras, 174 sombreros, 111 accesorios, 81 zapatos, 65 capas, 22 escudos) con ícono, estadísticas leídas de la descripción y botín por nivel. **Pendiente (fase 2):** cartas custom (460), aspecto visible de sombreros/escudos/armas custom, disfraces y habilidades/bonos de set/refinamiento que otorgan (ver `tools/omitidos_custom.txt`)
 
 ### 🏁 CIERRE

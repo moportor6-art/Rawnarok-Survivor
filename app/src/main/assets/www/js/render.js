@@ -22,6 +22,13 @@ const RENDER = (() => {
   const SPR = window.SPRITES || {}, HOJAS = {};
   for (const id in SPR) { HOJAS[id] = new Image(); HOJAS[id].src = 'assets/sprites/' + id + '.webp'; }
   const listo = id => SPR[id] && HOJAS[id].complete && HOJAS[id].naturalWidth > 0;
+  // 0.30: con calidad Mejorada, la hoja ampliada 2× (assets/hd/sprites) en lugar de la original, cuando ya cargó
+  const HOJAS_HD = {};
+  function hojaDe(id) {
+    if (typeof CALIDAD === 'undefined' || !CALIDAD.activa() || !CALIDAD.tiene('sprites/' + id)) return HOJAS[id];
+    let h = HOJAS_HD[id]; if (!h) { h = HOJAS_HD[id] = new Image(); h.src = 'assets/hd/sprites/' + id + '.webp'; }
+    return h.complete && h.naturalWidth > 0 ? h : HOJAS[id];
+  }
   // Dirección de Ragnarok: 0 abajo, 1 abajo-izq, 2 izq, 3 arriba-izq, 4 arriba, 5 arriba-der, 6 der, 7 abajo-der
   const dirDe = (dx, dy) => (((Math.round((Math.atan2(dy, dx) * 180 / Math.PI - 90) / 45)) % 8) + 8) % 8;
   // Dibuja un cuadro; devuelve false si la hoja no está (entonces se usa el dibujo de relleno)
@@ -35,8 +42,10 @@ const RENDER = (() => {
     if (fr[i] < 0) return true;
     const [fx, fy, w, h, ox, oy] = S.cuadros[fr[i]];
     const k = E * esc;
-    ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k);
-    if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(HOJAS[id], fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+    const hj = hojaDe(id), z = hj === HOJAS[id] ? 1 : hj.naturalWidth / HOJAS[id].naturalWidth;   // z = factor de la hoja ampliada (2)
+    ctx.imageSmoothingEnabled = OPC.datos.nitidez !== 'nitida';
+    ctx.drawImage(hj, fx * z, fy * z, w * z, h * z, x - ox * k, y - oy * k, w * k, h * k);
+    if (brillo) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.6; ctx.drawImage(hj, fx * z, fy * z, w * z, h * z, x - ox * k, y - oy * k, w * k, h * k); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     return true;
   }
   // ---- Efectos de habilidades (horneados desde los .str de RO): luz que se suma ----
@@ -205,7 +214,7 @@ const RENDER = (() => {
     const w = 70; ctx.fillStyle = '#1b1b2e'; ctx.fillRect(x - w / 2 - 1, y - 62, w + 2, 7); ctx.fillStyle = p > 0.3 ? '#5ab4ff' : '#ff4a4a'; ctx.fillRect(x - w / 2, y - 61, w * p, 5);
     ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8f4ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeText('Emperium', x, y - 68); ctx.fillText('Emperium', x, y - 68);
   }
-  const CARGA = [0, 1, 2, 3].map(i => { const im = new Image(); im.src = `assets/ui/carga/${i}.webp`; return im; });
+  const CARGA = [...[0, 1, 2, 3].map(i => `assets/ui/carga/${i}.webp`), ...Array.from({ length: 19 }, (_, i) => `assets/ui/menu/${i}.webp`)].map(s => { const im = new Image(); im.src = s; return im; });   // 0.32: + 19 ilustraciones oficiales en alta calidad
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
   function jugador(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
@@ -273,7 +282,7 @@ const RENDER = (() => {
   const ICONOS = {};
   for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja'], ['carta', 'carta'], ['pollo', 'pollo'], ['iman', 'iman'], ['bomba', 'bomba']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
   const ICOEQ = {};
-  const iconoEq = id => ICOEQ[id] || (ICOEQ[id] = Object.assign(new Image(), { src: 'assets/ui/items/eq/' + id + '.png' }));
+  const iconoEq = id => ICOEQ[id] || (ICOEQ[id] = Object.assign(new Image(), { src: (typeof CALIDAD !== 'undefined' ? CALIDAD.ruta('assets/ui/items/eq/' + id + '.png') : 'assets/ui/items/eq/' + id + '.png') }));
   function botin(b) {
     const ic = b.tipo === 'equipo' ? iconoEq(b.id) : ICONOS[b.tipo];
     if (ic.complete && ic.naturalWidth) {

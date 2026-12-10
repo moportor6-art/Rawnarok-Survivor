@@ -6,7 +6,14 @@ const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStar
 
 const UI = (() => {
   const VENTANAS = ['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir', 'panel'];
-  function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
+  // 0.32: fondo del menú y de la selección: una ilustración oficial al azar (o la pantalla de título original)
+  let fondoIdx = -1;
+  function fondoMenu(nuevo) {
+    if (nuevo || fondoIdx < 0) fondoIdx = (Math.random() * 19) | 0;
+    const st = OPC.datos.fondo === 'original' ? '' : `#10131d url(assets/ui/menu/${fondoIdx}.webp) center ${fondoIdx === 17 ? '25%' : 'center'} / cover no-repeat`;
+    for (const id of ['menu', 'seleccion']) { const el = $(id); if (el) el.style.background = st; }
+  }
+  function ver(id) { if (id === 'menu') fondoMenu(true); else if (id === 'seleccion') fondoMenu(false); for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
     G = null; ver('menu'); AUDIO.tema('01');
@@ -314,7 +321,7 @@ const UI = (() => {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas; $('op-clasico').checked = !!OPC.datos.clasico;
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas; $('op-clasico').checked = !!OPC.datos.clasico; $('op-fondo').value = OPC.datos.fondo || 'azar'; $('op-calimg').value = OPC.datos.calidadImg || 'clasica'; $('op-mapas').value = OPC.datos.mapas || 'normal'; $('op-nitidez').value = OPC.datos.nitidez || 'suave';
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -541,6 +548,10 @@ const UI = (() => {
   $('op-zoom').oninput = e => OPC.poner('zoom', +e.target.value); $('op-texto').onchange = e => OPC.poner('texto', e.target.value);
   $('op-tuto').onclick = () => { if (typeof TUTO !== 'undefined') TUTO.reiniciar(); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
+  $('op-calimg').onchange = e => OPC.poner('calidadImg', e.target.value);
+  $('op-mapas').onchange = e => OPC.poner('mapas', e.target.value);
+  $('op-nitidez').onchange = e => OPC.poner('nitidez', e.target.value);
+  $('op-fondo').onchange = e => { OPC.poner('fondo', e.target.value); fondoMenu(true); };
   $('op-clasico').onchange = e => OPC.poner('clasico', e.target.checked);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
   // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto

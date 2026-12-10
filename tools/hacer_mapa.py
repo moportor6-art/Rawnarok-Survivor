@@ -12,11 +12,15 @@ sys.path.insert(0, os.path.dirname(__file__))
 from spr import hoja
 
 PREP, REN, WWW, ID = sys.argv[1:5]
+HD = float(os.environ.get('RO_HD', '0'))   # 0.31: factor de la versión en alta definición (REN = carpeta de render_mapa con RO_K igual; REN1 = render normal)
+REN1 = os.environ.get('RO_REN1', REN)
 PUNTOS = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else {}
 J = json.load(open(os.path.join(REN, 'objetos.json')))
 G = json.load(open(os.path.join(PREP, 'geo.json')))
 GAT = json.load(open(os.path.join(PREP, 'gat.json')))
-OUT = os.path.join(WWW, 'assets/mapas', ID); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(WWW, 'assets/mapas', ID); OUT1 = OUT
+if HD: OUT = os.path.join(OUT, 'hd')
+os.makedirs(OUT, exist_ok=True)
 X0, Y0, T = J['X0'], J['Y0'], J['tam']
 ANCHO, ALTO = J['cols'] * T, J['filas'] * T   # cuadrícula de mosaicos (la colisión la cubre completa)
 # hasta dónde llega lo dibujado: la cámara no pasa de ahí (sin franjas vacías)
@@ -25,32 +29,44 @@ VIS_W, VIS_H = min(ANCHO, int(J['pant']['x1'] - X0)), min(ALTO, int(J['pant']['y
 # Suelo: mosaicos webp (sin transparencia)
 for i in range(J['cols']):
     for j in range(J['filas']):
-        Image.open(os.path.join(REN, 'suelo', f'{i}_{j}.png')).convert('RGB').save(os.path.join(OUT, f'{i}_{j}.webp'), quality=76, method=6)
+        Image.open(os.path.join(REN, 'suelo', f'{i}_{j}.png')).convert('RGB').save(os.path.join(OUT, f'{i}_{j}.webp'), quality=70 if HD else 76, method=6)
 
 # Objetos: imágenes iguales se guardan una sola vez, empacadas en hojas
 unicas, idx, objs = [], {}, []
 for o in J['objetos']:
-    im = Image.open(os.path.join(REN, 'obj', o['capa'] + '.png'))
+    im = Image.open(os.path.join(REN1, 'obj', o['capa'] + '.png'))
     bb = im.getbbox()
     if not bb: continue
-    im = im.crop(bb)
-    k = im.tobytes()
-    if k not in idx: idx[k] = len(unicas); unicas.append(im)
+    k = im.crop(bb).tobytes()   # la identidad y la disposición salen SIEMPRE de la versión normal (1×)
+    if HD:
+        ih = Image.open(os.path.join(REN, 'obj', o['capa'] + '.png'))
+        im = ih.crop((int(bb[0] * HD), int(bb[1] * HD), math.ceil(bb[2] * HD), math.ceil(bb[3] * HD))).resize((round((bb[2] - bb[0]) * HD), round((bb[3] - bb[1]) * HD)), Image.LANCZOS) if True else ih
+        im1 = (bb[2] - bb[0], bb[3] - bb[1])
+    else:
+        im = im.crop(bb); im1 = im.size
+    if k not in idx: idx[k] = len(unicas); unicas.append((im, im1))
     objs.append([idx[k], o['x'] - X0 + bb[0], o['y'] - Y0 + bb[1], round(o['by'] - Y0)])
 # Repartir en hojas de hasta 2048x2048 (estantes, de más alto a más bajo; una hoja nueva cuando se llena)
+# La disposición sale del tamaño normal (1×); la versión HD pega cada imagen en (x·K, y·K) de una hoja de 2048·K.
 rects, hojas_img = [None] * len(unicas), []
 hoja_act, x, y, alto = None, 0, 0, 0
-for n in sorted(range(len(unicas)), key=lambda k: -unicas[k].height):
-    im = unicas[n]
-    if hoja_act is None or x + im.width > 2048:
+KH = HD or 1; LADO = round(2048 * KH)
+for n in sorted(range(len(unicas)), key=lambda k: -unicas[k][1][1]):
+    im, (w1, h1) = unicas[n]
+    if hoja_act is None or x + w1 > 2048:
         x, y, alto = 0, (y + alto + 1) if hoja_act is not None else 0, 0
-    if hoja_act is None or y + im.height > 2048:
-        hoja_act = Image.new('RGBA', (2048, 2048)); hojas_img.append(hoja_act); x, y, alto = 0, 0, 0
-    hoja_act.paste(im, (x, y)); rects[n] = [len(hojas_img) - 1, x, y, im.width, im.height]
-    x += im.width + 1; alto = max(alto, im.height)
+    if hoja_act is None or y + h1 > 2048:
+        hoja_act = Image.new('RGBA', (LADO, LADO)); hojas_img.append(hoja_act); x, y, alto = 0, 0, 0
+    hoja_act.paste(im, (round(x * KH), round(y * KH))); rects[n] = [len(hojas_img) - 1, x, y, w1, h1]
+    x += w1 + 1; alto = max(alto, h1)
 for h, im in enumerate(hojas_img):
     bb = im.getbbox() or (0, 0, 1, 1)
-    im.crop((0, 0, bb[2], bb[3])).save(os.path.join(OUT, f'h{h}.webp'), quality=85, method=6)
+    im.crop((0, 0, bb[2], bb[3])).save(os.path.join(OUT, f'h{h}.webp'), quality=80 if HD else 85, method=6)
+if HD:   # el HD debe encajar con el mapa ya publicado: mismas hojas y mismos rectángulos
+    objetos = sorted([rects[u] + [x, y, by] for u, x, y, by in objs], key=lambda o: o[7])
+    js = open(os.path.join(WWW, 'js', f'mapa-{ID}.js'), encoding='utf-8').read(); pub = json.loads(js[js.index("] = ") + 4:].rstrip().rstrip(';'))
+    if pub['objetos'] != objetos: print('ERROR: el render normal de hoy no coincide con el publicado; el HD no encajaría'); sys.exit(2)
+    print(f'HD ×{HD}: {len(hojas_img)} hojas y {J["cols"] * J["filas"]} mosaicos en {OUT}'); sys.exit(0)
 hojas = hojas_img
 objetos = [rects[u] + [x, y, by] for u, x, y, by in objs]   # [hoja, sx, sy, w, h, x, y, base]
 objetos.sort(key=lambda o: o[7])

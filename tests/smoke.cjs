@@ -95,7 +95,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   await paso('menú estilo RO: fondo original, teclado y escala en PC', async () => {
     const r = await page.evaluate(() => ({ fondo: getComputedStyle(document.getElementById('menu')).backgroundImage, ui: getComputedStyle(document.documentElement).getPropertyValue('--ui').trim() }));
-    if (!r.fondo.includes('inicio.webp')) throw new Error('el menú no usa el fondo de título original');
+    if (!/inicio\.webp|ui\/menu\/\d+\.webp/.test(r.fondo)) throw new Error('el menú no usa el fondo de título original');
     await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(300);
     await page.evaluate(() => { G.pausa = true; UI.ver('menu'); });
     await page.screenshot({ path: `${OUT}/1d-menu-pc.png` });
@@ -1507,6 +1507,41 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return o;
     });
     if (a.n < 1000 || !a.fusion || !a.validos || !a.botin || !a.iconos || !a.equipa || !a.suma || !a.suelta || !/arma/.test(a.tipos) || !/sombrero/.test(a.tipos)) throw new Error('0.33 ítems custom mal: ' + JSON.stringify(a));
+  });
+  await paso('0.30-0.32: calidad Mejorada, mapas HD, sprites nítidos y arte de menú', async () => {
+    // 0.32: fondo del menú con ilustraciones oficiales
+    const m = await page.evaluate(async () => {
+      const o = {}; UI.ver('menu'); const el = document.getElementById('menu');
+      o.fondo = /assets\/ui\/menu\/\d+\.webp/.test(el.style.background) || /assets\/ui\/menu\/\d+\.webp/.test(el.style.backgroundImage);
+      OPC.poner('fondo', 'original'); UI.ver('menu'); o.original = !/assets\/ui\/menu\//.test(el.style.backgroundImage + el.style.background); OPC.poner('fondo', 'azar'); UI.ver(null);
+      const oks = await Promise.all(Array.from({ length: 19 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth >= 700); im.onerror = () => r(false); im.src = 'assets/ui/menu/' + i + '.webp'; })));
+      o.arte = oks.every(x => x); return o;
+    });
+    if (!m.fondo || !m.original || !m.arte) throw new Error('0.32 arte de menú mal: ' + JSON.stringify(m));
+    // 0.30: calidad Mejorada: rutas, íconos de la interfaz y hojas de sprites
+    const q = await page.evaluate(async () => {
+      const o = {}; o.lista = HD_LISTA.size > 1500; const ic = [...HD_LISTA].find(x => x.startsWith('ui/items/eq/')), sp = [...HD_LISTA].find(x => x.startsWith('sprites/'));
+      o.clasica = CALIDAD.ruta('assets/' + ic + '.png') === 'assets/' + ic + '.png';
+      const img = document.createElement('img'); img.src = 'assets/' + ic + '.png'; document.body.appendChild(img);
+      OPC.poner('calidadImg', 'mejorada'); await new Promise(r => setTimeout(r, 100));
+      o.ruta = CALIDAD.ruta('assets/' + ic + '.png') === 'assets/hd/' + ic + '.webp'; o.img = img.getAttribute('src') === 'assets/hd/' + ic + '.webp';
+      const im2 = document.createElement('img'); im2.src = 'assets/' + ic + '.png'; document.body.appendChild(im2); await new Promise(r => setTimeout(r, 100)); o.nueva = im2.getAttribute('src').startsWith('assets/hd/');
+      const dims = f => new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.onerror = () => r(null); i.src = f; });
+      const a = await dims('assets/' + ic + '.png'), b = await dims('assets/hd/' + ic + '.webp'); o.x2 = !!a && !!b && b[0] === a[0] * 2 && b[1] === a[1] * 2;
+      const c = await dims('assets/' + sp + '.webp'), d = await dims('assets/hd/' + sp + '.webp'); o.sprite2 = !!c && !!d && d[0] === c[0] * 2 && d[1] === c[1] * 2;
+      OPC.poner('calidadImg', 'clasica'); await new Promise(r => setTimeout(r, 100)); o.vuelve = img.getAttribute('src') === 'assets/' + ic + '.png' && CALIDAD.ruta('assets/' + ic + '.png') === 'assets/' + ic + '.png';
+      img.remove(); im2.remove(); return o;
+    });
+    if (!q.lista || !q.clasica || !q.ruta || !q.img || !q.nueva || !q.x2 || !q.sprite2 || !q.vuelve) throw new Error('0.30 calidad mal: ' + JSON.stringify(q));
+    // partida con calidad Mejorada + mapa HD + sprites nítidos (sin errores y con el suelo dibujado)
+    await page.evaluate(() => { OPC.poner('calidadImg', 'mejorada'); OPC.poner('mapas', 'alta'); OPC.poner('nitidez', 'nitida'); UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1.5, null, { timeout: 90000 });
+    const h = await page.evaluate(() => ({ hd: MAPA.hd, mapas: Object.keys(MAPAS_HD).length }));
+    if (h.hd !== 1.5 || h.mapas < 1) throw new Error('0.31 mapa HD no se cargó: ' + JSON.stringify(h));
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/16-hd.png` });
+    await page.evaluate(() => { OPC.poner('calidadImg', 'clasica'); OPC.poner('mapas', 'normal'); OPC.poner('nitidez', 'suave'); UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1 && MAPA.hd === 0, null, { timeout: 90000 });
   });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }

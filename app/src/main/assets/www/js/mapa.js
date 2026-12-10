@@ -6,26 +6,28 @@ const MAPA = (() => {
   // Todo el mapa (suelo y hojas de objetos) se carga y se decodifica UNA vez al entrar, con pantalla de carga.
   // Antes se cargaba a pedazos mientras caminabas y se soltaba: en Payon y la Aldea Orca eso trababa el juego.
   let total = 0, hechos = 0, cargaIdx = 0;
+  const hdDe = n => (OPC.datos.mapas === 'alta' && window.MAPAS_HD && window.MAPAS_HD[n]) || 0;
   function preparar(src, poner) {
     total++;
     const im = new Image(); im.src = src;
     const fin = v => { if (v) poner(v); hechos++; };
     im.decode().then(() => (window.createImageBitmap ? createImageBitmap(im) : im)).then(fin, () => fin(im.complete && im.naturalWidth ? im : null));
   }
+  let hdK = 0;   // 0.31: factor de los mosaicos y hojas en alta definición (0 = normal)
   function cargar(nuevo) {
-    if (id === nuevo) return;
-    id = nuevo; M = window.MAPAS[nuevo];
+    if (id === nuevo && hdK === hdDe(nuevo)) return;
+    id = nuevo; M = window.MAPAS[nuevo]; hdK = hdDe(nuevo);
     for (const b of mosaicos.values()) if (b.close) b.close();   // suelta el mapa anterior
     for (const b of hojas) if (b && b.close) b.close();
     mosaicos.clear();
     const bin = atob(M.col.bits), n = M.col.w * M.col.h;
     col = new Uint8Array(n);
     for (let i = 0; i < n; i++) col[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
-    total = hechos = 0; cargaIdx = (Math.random() * 4) | 0;   // ilustración original de carga (basepic/loading00-03)
+    total = hechos = 0; cargaIdx = (Math.random() * 23) | 0;   // ilustración original de carga (basepic/loading00-03)
     const este = nuevo;
     hojas = new Array(M.hojas).fill(null);
-    for (let h = 0; h < M.hojas; h++) preparar(`assets/mapas/${nuevo}/h${h}.webp`, b => { if (id === este) hojas[h] = b; });
-    for (let j = 0; j < M.filas; j++) for (let i = 0; i < M.cols; i++) preparar(`assets/mapas/${nuevo}/${i}_${j}.webp`, b => { if (id === este) mosaicos.set(i + '_' + j, b); });
+    for (let h = 0; h < M.hojas; h++) preparar(`assets/mapas/${nuevo}/${hdK ? 'hd/' : ''}h${h}.webp`, b => { if (id === este) hojas[h] = b; });
+    for (let j = 0; j < M.filas; j++) for (let i = 0; i < M.cols; i++) preparar(`assets/mapas/${nuevo}/${hdK ? 'hd/' : ''}${i}_${j}.webp`, b => { if (id === este) mosaicos.set(i + '_' + j, b); });
   }
   const libre = (x, y) => {
     const cx = Math.floor(x / M.col.paso), cy = Math.floor(y / M.col.paso);
@@ -105,7 +107,9 @@ const MAPA = (() => {
   }
   function dibujarObjeto(ctx, o) {
     const im = hojas[o[0]];
-    if (im) ctx.drawImage(im, o[1], o[2], o[3], o[4], o[5], o[6], o[3], o[4]);
+    if (!im) return;
+    if (hdK) ctx.drawImage(im, Math.round(o[1] * hdK), Math.round(o[2] * hdK), Math.round(o[3] * hdK), Math.round(o[4] * hdK), o[5], o[6], o[3], o[4]);
+    else ctx.drawImage(im, o[1], o[2], o[3], o[4], o[5], o[6], o[3], o[4]);
   }
 
   // ---- Navegación (0.10.4): campo de distancias de todo el mapa hacia un destino, para la flecha guía ----
@@ -159,5 +163,5 @@ const MAPA = (() => {
   }
 
   return { irA, limpiarNav, hayNav, distNav, rumboNav, puntoLibre, cargar, libre, mover, rumbo, distEn, actualizarCampo, dibujarSuelo, objetosVisibles, dibujarObjeto,
-           get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; }, get cargaIdx() { return cargaIdx; } };
+           get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; }, get cargaIdx() { return cargaIdx; }, get hd() { return hdK; } };
 })();

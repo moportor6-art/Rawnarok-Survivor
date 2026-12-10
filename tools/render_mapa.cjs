@@ -4,8 +4,9 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const DIR = path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3]);
 const TAM = 1024;
+const K = +process.env.RO_K || 1;   // 0.31: factor de resolución (1 = normal; 1.5 / 2 = mapas en alta definición). Las coordenadas del JSON siguen siendo las de 1×.
 
-const PAGINA = `<!DOCTYPE html><canvas id=c width=${TAM} height=${TAM}></canvas><script>
+const PAGINA = `<!DOCTYPE html><script>const K = ${K};</script><canvas id=c width=${TAM} height=${TAM}></canvas><script>
 const c = document.getElementById('c');
 const gl = c.getContext('webgl2', { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: true, alpha: true });
 const VS = \`#version 300 es
@@ -55,7 +56,7 @@ window.iniciar = async () => {
   for (let i = 0; i < INFO.texturas; i++) TEXS.push(subir(await cargarImg('/tex/' + i + '.png'), true));
   LMT = subir(await cargarImg('/lightmap.png'), false);
   gl.uniform1i(U('tex'), 0); gl.uniform1i(U('lmt'), 1);
-  gl.uniform3fv(U('cam'), [INFO.cam.S, INFO.cam.sen, INFO.cam.cos]);
+  gl.uniform3fv(U('cam'), [INFO.cam.S * K, INFO.cam.sen, INFO.cam.cos]);
   gl.uniform2f(U('zr'), INFO.pant.z0 - 10, INFO.pant.z1 + 10);
   const L = INFO.luz.dir, l = Math.hypot(...L); gl.uniform3fv(U('L'), L.map(v => v / l));
   gl.uniform3fv(U('dif'), INFO.luz.dif); gl.uniform3fv(U('amb'), INFO.luz.amb); gl.uniform1f(U('op'), INFO.luz.op);
@@ -67,7 +68,7 @@ function dibujar(capaOk, modo, alfa = 1) {
   gl.uniform1i(U('modo'), modo); gl.uniform1f(U('alfa'), alfa);
   for (const g of INFO.grupos) if (capaOk(g.capa)) { gl.bindTexture(gl.TEXTURE_2D, TEXS[g.tex]); gl.drawArrays(gl.TRIANGLES, g.ini, g.n); }
 }
-function vista(x, y, w, h) { c.width = w; c.height = h; gl.viewport(0, 0, w, h); gl.uniform4f(U('vp'), x, y, w, h); }
+function vista(x, y, w, h) { const W = Math.ceil(w * K), H = Math.ceil(h * K); c.width = W; c.height = H; gl.viewport(0, 0, W, H); gl.uniform4f(U('vp'), x * K, y * K, W, H); }
 const esSuelo = k => k === 'suelo' || k === 'suelo_obj';
 window.mosaico = (x, y, w, h) => {
   vista(x, y, w, h); gl.clearColor(0, 0, 0, 1);   // fuera del suelo, negro como en RO gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
