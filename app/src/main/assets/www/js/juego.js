@@ -198,7 +198,7 @@ function morir(e) {
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
   G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp });
-  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 400 : e.m.jefe ? 80 : 0)) * G.mundo.mult.exp * D.zeny;   // 0.10.6: zeny bajado (antes exp × 2)
+  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 600 : e.m.jefe ? 100 : 0)) * G.mundo.mult.exp * D.zeny;   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
@@ -271,7 +271,8 @@ function usarHabilidad(id, lv) {
         const e = objs[i % objs.length], a = Math.atan2(e.y - P.y, e.x - P.x) + (i >= objs.length ? azar(-0.25, 0.25) : 0);
         const v = h.vel * D.velProy;
         G.proyectiles.push({ x: P.x, y: P.y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1.6, dano, fis: h.fis, ef, color: h.color, r: 5,
-                             vuelo: h.vuelo, escVuelo: h.escVuelo, flecha: h.flecha, edad: 0 });
+                             vuelo: h.vuelo, escVuelo: h.escVuelo, flecha: h.flecha, edad: 0,
+                             perf: h.perfora ? h.perfora + Math.floor((lv - 1) / 2) : 0, tocados: h.perfora ? new Set() : null });
       }
       return true;
     }
@@ -442,7 +443,8 @@ function actualizar(dt) {
     p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt;
     vecinos(p.x, p.y + 10, 30, e => {
       if (p.t > 0 && Math.hypot(e.x - p.x, e.y - (p.y + 10)) < e.m.tam + p.r && !(p.tocados && p.tocados.has(e))) {
-        golpear(e, p.dano, p.fis, p.ef); p.t = 0;
+        golpear(e, p.dano, p.fis, p.ef);
+        if (p.perf > 0) { p.tocados.add(e); p.perf--; } else p.t = 0;   // 0.15.6: las flechas de arquero atraviesan enemigos
         if (p.rebotes > 0) {   // salta al siguiente enemigo que no haya tocado
           p.tocados.add(e); p.rebotes--;
           const sig = masCercanos(p.x, p.y, 6, 260).find(o => !p.tocados.has(o));
@@ -595,7 +597,7 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.jefe ? 1 : 1 + G.t / 300) * mult.vida * cic;   // con el tiempo aguantan más; los mapas difíciles, más
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : 1 + G.t / 300) * mult.vida * cic;   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
   const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };

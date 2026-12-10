@@ -19,9 +19,9 @@ const HABILIDADES = {
   coldbolt:     { nombre: 'Cold Bolt',          tipo: 'proyectil', dano: 13, cd: 1.6, n: 1, vel: 300, color: '#7fd4ff', lento: 0.5, max: 5, impacto: 'icecrash', escImp: 0.35, sonido: 'ef_icearrow.wav', desc: 'Rayos de hielo que ralentizan.' },
   firewall:     { nombre: 'Fire Wall',          tipo: 'muro', dano: 8, cd: 5, dura: 3, largo: 110, color: '#ff8c1a', max: 5, efecto: 'firewall', esc: 0.55, sonido: 'ef_firewall.wav', desc: 'Muro de fuego frente a ti.' },
   // Arquero
-  doble:        { nombre: 'Double Strafe',      tipo: 'proyectil', fis: true, dano: 12, cd: 0.9, n: 2, vel: 480, color: '#e8d9a0', max: 5, flecha: true, sonido: 'arrow.wav', sonImp: '_hit_arrow.wav', desc: 'Dos flechas rápidas al más cercano.' },
-  lluvia:       { nombre: 'Arrow Shower',       tipo: 'lluvia', fis: true, dano: 16, cd: 2.4, radio: 70, color: '#e8d9a0', max: 5, efecto: 'arrowstorm', esc: 0.7, sonido: 'arrowstorm.wav', desc: 'Lluvia de flechas sobre un grupo.' },
-  carga:        { nombre: 'Charge Arrow',       tipo: 'proyectil', fis: true, dano: 20, cd: 2.2, n: 1, vel: 420, color: '#ffe066', empuje: 90, max: 5, flecha: true, impacto: 'windhit', escImp: 0.6, sonido: 'charge.wav', desc: 'Flecha que empuja lejos.' },
+  doble:        { nombre: 'Double Strafe',      tipo: 'proyectil', fis: true, dano: 14, cd: 0.8, n: 2, perfora: 2, vel: 480, color: '#e8d9a0', max: 5, flecha: true, sonido: 'arrow.wav', sonImp: '_hit_arrow.wav', desc: 'Dos flechas rápidas al más cercano; atraviesan enemigos.' },
+  lluvia:       { nombre: 'Arrow Shower',       tipo: 'lluvia', fis: true, dano: 20, cd: 1.9, radio: 90, color: '#e8d9a0', max: 5, efecto: 'arrowstorm', esc: 0.7, sonido: 'arrowstorm.wav', desc: 'Lluvia de flechas sobre un grupo.' },
+  carga:        { nombre: 'Charge Arrow',       tipo: 'proyectil', fis: true, dano: 24, cd: 1.9, n: 1, perfora: 3, vel: 420, color: '#ffe066', empuje: 90, max: 5, flecha: true, impacto: 'windhit', escImp: 0.6, sonido: 'charge.wav', desc: 'Flecha que empuja lejos y atraviesa enemigos.' },
   // Acólito
   luz:          { nombre: 'Holy Light',         tipo: 'proyectil', dano: 24, cd: 1.0, n: 1, vel: 360, color: '#fff6b0', max: 5, impacto: 'holyhit', escImp: 0.55, sonido: 'cru_holy cross.wav', desc: 'Rayo de luz sagrada.' },
   heal:         { nombre: 'Heal',               tipo: 'curar', cura: 12, cd: 5, max: 5, efecto: 'recovery', esc: 0.45, sonido: '_heal_effect.wav', desc: 'Curación poderosa.' },
@@ -50,7 +50,7 @@ const HABILIDADES = {
   meteor:       { nombre: 'Meteor Storm',       tipo: 'lluvia', dano: 35, cd: 3, radio: 70, n: 3, max: 5, efecto: 'meteor1', esc: 0.7, sonido: 'wizard_meteor.wav', desc: 'Lluvia de meteoros: 1 meteoro más cada 2 niveles.' },
   vermilion:    { nombre: 'Lord of Vermilion',  tipo: 'lluvia', dano: 28, cd: 5, radio: 150, max: 5, efecto: 'lord', esc: 0.45, sonido: 'ef_thunderstorm.wav', desc: 'Tormenta de rayos en un área enorme.' },
   // Cazador
-  blitz:        { nombre: 'Blitz Beat',         tipo: 'halcon', dano: 26, cd: 2.2, vel: 360, rebotes: 2, max: 5, sonido: 'hunter_blitzbeat.wav', impacto: 'hit', escImp: 0.5, desc: 'Tu halcón ataca y salta a otro enemigo.' },
+  blitz:        { nombre: 'Blitz Beat',         tipo: 'halcon', dano: 32, cd: 1.8, vel: 360, rebotes: 3, max: 5, sonido: 'hunter_blitzbeat.wav', impacto: 'hit', escImp: 0.5, desc: 'Tu halcón ataca y salta a otro enemigo.' },
   landmine:     { nombre: 'Land Mine',          tipo: 'trampa', fis: true, dano: 45, cd: 2.5, radio: 45, max: 5, efecto: 'landmine', esc: 0.6, sonExp: 'hunter_landmine.wav', desc: 'Mina que explota al pisarla.' },
   claymore:     { nombre: 'Claymore Trap',      tipo: 'trampa', fis: true, dano: 38, cd: 3.5, radio: 75, max: 5, efecto: 'claymore', esc: 0.8, sonExp: 'hunter_claymoretrap.wav', desc: 'Trampa con explosión amplia.' },
   // Sacerdote
@@ -58,8 +58,8 @@ const HABILIDADES = {
   sanctuary:    { nombre: 'Sanctuary',          tipo: 'zona', dano: 6, cura: 5, cd: 10, radio: 80, dura: 5, enJugador: true, max: 5, efecto: 'sanctuary', esc: 0.7, sonido: 'priest_sanctuary.wav', color: '#bfffd8', desc: 'Zona santa: te cura y daña a los monstruos.' },
   kyrie:        { nombre: 'Kyrie Eleison',      tipo: 'escudo', absorbe: 30, cd: 12, max: 5, efecto: 'kyrie', esc: 0.6, sonido: 'priest_kyrie_eleison_a.wav', desc: 'Escudo que absorbe 30 de daño por nivel.' },
   // Asesino
-  sonic:        { nombre: 'Sonic Blow',         tipo: 'cerca', fis: true, dano: 70, cd: 1.8, alcance: 80, max: 5, impacto: 'sonicblow', escImp: 0.6, sonido: 'assasin_sonicblow.wav', desc: 'Ráfaga de 8 cortes con las katar.' },
-  venomdust:    { nombre: 'Venom Dust',         tipo: 'zona', dano: 4, veneno: 8, cd: 5, radio: 70, dura: 5, max: 5, efecto: 'venomdust', esc: 1.0, sonido: 'assasin_venomdust.wav', color: '#c86bff', desc: 'Nube venenosa que envenena el área.' },
+  sonic:        { nombre: 'Sonic Blow',         tipo: 'cerca', fis: true, dano: 85, cd: 1.5, alcance: 95, max: 5, impacto: 'sonicblow', escImp: 0.6, sonido: 'assasin_sonicblow.wav', desc: 'Ráfaga de 8 cortes con las katar.' },
+  venomdust:    { nombre: 'Venom Dust',         tipo: 'zona', dano: 6, veneno: 8, cd: 4, radio: 90, dura: 5, max: 5, efecto: 'venomdust', esc: 1.0, sonido: 'assasin_venomdust.wav', color: '#c86bff', desc: 'Nube venenosa que envenena el área.' },
   katar:        { nombre: 'Katar Mastery',      tipo: 'pasiva', mods: { crit: 0.04, danoFis: 0.04 }, max: 5, desc: '+4% crítico y +4% daño físico por nivel.' },
   // Herrero
   hammerfall:   { nombre: 'Hammer Fall',        tipo: 'aura', fis: true, dano: 20, cd: 3, radio: 100, aturdir: 1.5, max: 5, efecto: 'black_hammerfall', esc: 0.7, sonido: 'black_hammerfall.wav', desc: 'Martillazo que aturde a los cercanos.' },
@@ -71,23 +71,23 @@ const CLASES = {
   novice:   { nombre: 'Novato',      color: '#d9b38c', habs: ['golpe', 'primeros'] },
   swordman: { nombre: 'Espadachín',  color: '#5b7bd5', habs: ['bash', 'magnum', 'maestria', 'recuperacion'], desc: 'Cuerpo a cuerpo y mucha vida.', mods: { vidaMax: 40 } , segunda: 'knight' },
   mage:     { nombre: 'Mago',        color: '#9b59d0', habs: ['firebolt', 'coldbolt', 'firewall', 'srecovery'], desc: 'Magia a distancia y en área.' , segunda: 'wizard' },
-  archer:   { nombre: 'Arquero',     color: '#4caf50', habs: ['doble', 'lluvia', 'carga', 'owl', 'vulture'], desc: 'Flechas rápidas y lejanas.' , segunda: 'hunter' },
+  archer:   { nombre: 'Arquero',     color: '#4caf50', habs: ['doble', 'lluvia', 'carga', 'owl', 'vulture'], desc: 'Flechas rápidas y lejanas.', mods: { vidaMax: 40 }, segunda: 'hunter' },
   acolyte:  { nombre: 'Acólito',     color: '#f0e6c8', habs: ['luz', 'heal', 'ruwach', 'demonbane', 'divine'], desc: 'Luz sagrada y curación.' , segunda: 'priest' },
-  thief:    { nombre: 'Ladrón',      color: '#6d6d6d', habs: ['envenenar', 'doblegolpe', 'piedra'], desc: 'Rápido, veneno y golpes dobles.', mods: { vel: 0.1 } , segunda: 'assassin' },
+  thief:    { nombre: 'Ladrón',      color: '#6d6d6d', habs: ['envenenar', 'doblegolpe', 'piedra'], desc: 'Rápido, veneno y golpes dobles.', mods: { vel: 0.1, vidaMax: 40 } , segunda: 'assassin' },
   merchant: { nombre: 'Mercader',    color: '#c9873a', habs: ['mammonite', 'carro', 'descuento', 'overcharge'], desc: 'Golpes caros y más botín.', segunda: 'blacksmith' },
   // Segundas clases (nivel 40): conservan las habilidades de su primera clase
   knight:     { nombre: 'Caballero', base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Bowling Bash y lanza: el muro del grupo.', mods: { vidaMax: 120 }, trans: 'lordknight' },
   wizard:     { nombre: 'Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Magia de área devastadora.', mods: { vidaMax: 40 }, trans: 'highwizard' },
-  hunter:     { nombre: 'Cazador',   base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Halcón y trampas.', mods: { vidaMax: 60 }, trans: 'sniper' },
+  hunter:     { nombre: 'Cazador',   base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Halcón y trampas.', mods: { vidaMax: 200 }, trans: 'sniper' },
   priest:     { nombre: 'Sacerdote', base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Exorcismo, santuario y escudo divino.', mods: { vidaMax: 70 }, trans: 'highpriest' },
-  assassin:   { nombre: 'Asesino',   base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Katar, críticos y veneno.', mods: { vidaMax: 60, vel: 0.1 }, trans: 'assassincross' },
+  assassin:   { nombre: 'Asesino',   base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Katar, críticos y veneno.', mods: { vidaMax: 160, vel: 0.1 }, trans: 'assassincross' },
   blacksmith: { nombre: 'Herrero',   base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Martillo, furia y fuerza al máximo.', mods: { vidaMax: 90 }, trans: 'whitesmith' },
   // Trascendentes (después de Renacer): la 2ª clase llega como su versión trans, con las mismas habilidades y más poder
   lordknight:    { nombre: 'Lord Knight',    base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Caballero trascendente.', mods: { vidaMax: 200, dano: 0.1 } },
   highwizard:    { nombre: 'High Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Wizard trascendente.', mods: { vidaMax: 80, dano: 0.15 } },
-  sniper:        { nombre: 'Sniper',         base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Cazador trascendente.', mods: { vidaMax: 100, dano: 0.12 } },
+  sniper:        { nombre: 'Sniper',         base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Cazador trascendente.', mods: { vidaMax: 260, dano: 0.12 } },
   highpriest:    { nombre: 'High Priest',    base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Sacerdote trascendente.', mods: { vidaMax: 120, dano: 0.12 } },
-  assassincross: { nombre: 'Assassin Cross', base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Asesino trascendente.', mods: { vidaMax: 100, vel: 0.1, dano: 0.12 } },
+  assassincross: { nombre: 'Assassin Cross', base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Asesino trascendente.', mods: { vidaMax: 220, vel: 0.1, dano: 0.12 } },
   whitesmith:    { nombre: 'Whitesmith',     base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Herrero trascendente.', mods: { vidaMax: 150, dano: 0.1 } },
 };
 const NIVEL_SEGUNDA_CLASE = 40;
@@ -113,11 +113,11 @@ const ATRIBUTOS = {
 };
 // Clase meta (perfil de build): a qué 2ª clase quieres llegar. El Auto elige según 'pesos' (build clásica de RO).
 const METAS = {
-  knight:     { base: 'swordman', build: 'FUE-AGI', pesos: { agi: 4, str: 3, vit: 2, dex: 1 },   desc: 'Cuerpo a cuerpo rápido y fuerte' },
+  knight:     { base: 'swordman', build: 'FUE-AGI', pesos: { agi: 4, str: 3, vit: 3, dex: 1 },   desc: 'Cuerpo a cuerpo rápido y fuerte' },
   wizard:     { base: 'mage',     build: 'INT-DES', pesos: { int: 5, dex: 3, vit: 1 },           desc: 'Magia fuerte y rápida' },
-  hunter:     { base: 'archer',   build: 'DES-AGI', pesos: { dex: 5, agi: 3, luk: 1 },           desc: 'Flechas a distancia y halcón' },
+  hunter:     { base: 'archer',   build: 'DES-AGI', pesos: { dex: 5, agi: 3, vit: 2, luk: 1 },           desc: 'Flechas a distancia y halcón' },
   priest:     { base: 'acolyte',  build: 'INT-VIT', pesos: { int: 4, vit: 3, dex: 2 },           desc: 'Luz sagrada, curación y aguante' },
-  assassin:   { base: 'thief',    build: 'AGI-FUE', pesos: { agi: 5, str: 3, luk: 2 },           desc: 'Muy rápido, críticos y veneno' },
+  assassin:   { base: 'thief',    build: 'AGI-FUE', pesos: { agi: 5, str: 3, vit: 2, luk: 2 },           desc: 'Muy rápido, críticos y veneno' },
   blacksmith: { base: 'merchant', build: 'FUE-DES', pesos: { str: 4, dex: 3, vit: 2 },           desc: 'Golpes pesados y más botín' },
 };
 const PUNTOS_ATRIBUTO = 3;
@@ -265,7 +265,7 @@ const MUNDOS = [
     oleadas: [ { desde: 0, ids: ['desert_wolf_b', 'muka'] }, { desde: 60, ids: ['desert_wolf_b', 'muka', 'hode'] }, { desde: 180, ids: ['hode', 'scorpion', 'condor'] },
                { desde: 330, ids: ['scorpion', 'sand_man', 'pecopeco'] }, { desde: 480, ids: ['sand_man', 'frilldora', 'pecopeco'] }, { desde: 640, ids: ['desert_wolf', 'frilldora', 'sand_man'] } ],
     jefes: [ { t: 240, id: 'frilldora_j' }, { t: 480, id: 'osiris' }, { t: 720, id: 'phreeoni' } ] },
-  { id: 'glast_01', nombre: 'Glast Heim', dif: 4, bgm: '42', mult: { vida: 3, dano: 2.3, exp: 2.6 },
+  { id: 'glast_01', nombre: 'Glast Heim', dif: 4, bgm: '42', mult: { vida: 2.7, dano: 2.1, exp: 2.6 },
     oleadas: [ { desde: 0, ids: ['ghoul', 'mummy'] }, { desde: 60, ids: ['ghoul', 'mummy', 'wraith'] }, { desde: 180, ids: ['wraith', 'evil_druid', 'mummy'] },
                { desde: 330, ids: ['evil_druid', 'raydric', 'wraith'] }, { desde: 480, ids: ['raydric', 'khalitzburg', 'evil_druid'] }, { desde: 640, ids: ['khalitzburg', 'raydric', 'wraith'] } ],
     jefes: [ { t: 240, id: 'bloody_knight' }, { t: 480, id: 'raydric_j' }, { t: 720, id: 'dark_lord' } ] },

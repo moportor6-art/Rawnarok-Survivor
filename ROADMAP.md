@@ -415,6 +415,17 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - **Nunca se vende** lo valioso: con candado 🔒, refinado, con cartas, con efectos especiales para tu clase, de precio ≥ 50 000, ni lo que pondría «Equipar lo mejor». De tu clase pero con nivel mayor se guarda la mejor de cada tipo («para más adelante»). Vender solo en la ciudad.
 - Filtros de la mochila (Todo · Puedo usar · Mejoran mi equipo · Para más adelante · Sobrantes · Valiosas · Con candado), orden por lo mejor y candado por pieza.
 
+### 0.15.6 · Balance (primera pasada, con simulador) ✅
+- Nuevo `tools/simular.cjs`: un bot juega salidas sin dibujar (clase, nivel base con estadísticas repartidas en Auto, mejor equipo de tienda) y mide tiempo vivo, muertes/s y cuánto tarda en caer cada jefe.
+- Lo que midió: **cazador y asesino** casi no mataban (1-3 muertes/s contra 10-19 de mago/sacerdote) y tenían ~170 de vida a cualquier nivel (su build no llevaba VIT); los **jefes y MVP caían en 5-30 s**; Glast Heim mataba incluso a nivel 99.
+- Cambios: builds Auto de Cazador y Asesino con VIT (y Caballero VIT 3); vida extra a Arquero/Ladrón/Cazador/Asesino y sus trans; **flechas que atraviesan** (Double Strafe y Charge Arrow); Arrow Shower, Blitz Beat, Sonic Blow y Venom Dust más fuertes o más amplios; **MVP con el doble de vida y jefes ×1.4**, y más zeny de MVP (600) y jefe (100); Glast Heim −10 % vida y −9 % daño.
+- Límite: el bot es torpe (no esquiva como una persona ni usa cartas ni refinos), así que sirve para comparar clases y detectar extremos, no para fijar la dificultad exacta. Siguen pendientes: Mago/Sacerdote limpian el mapa mucho más rápido que el resto y el Herrero (Mercader) cae en el mundo 4; hay que afinar con tus partidas reales.
+
+### Al final (después de la 1.0) · Arte de menú y pantallas de carga en mayor calidad
+- El dueño entregó **19 ilustraciones oficiales de RO más nítidas** (wallpapers de clases: Taekwon, Soul Linker, Ninja, Gunslinger, Champion, Professor, White Smith, Assassin Cross…, chibis de Warp Portal y un arte vertical con Poring/Peco). Están guardadas en **`arte-menu-hd/menu_00.jpg … menu_18.jpg`** (800×600 casi todas; la 17 es vertical).
+- Plan: reemplazar/añadir al fondo de título (`assets/ui/inicio.webp`) y a las **pantallas de carga** (`assets/ui/carga/`) y, si cabe, a la selección/creación de personaje; recortar los textos de copyright/logotipos de la esquina o dejar el logo de RO; adaptar a pantalla ancha (800×600 → cubrir sin deformar, con degradado en los bordes). Elegir una al azar en cada carga.
+- Es arte original de RO (no generado con IA), así que cumple la regla de recursos. Se hace junto con la 0.15.4 (calidad Clásica/Mejorada) o justo antes de publicar la 1.0.
+
 ### 0.15.4 · Calidad de imagen: Clásica o Mejorada (upscaling)
 - Opción en Opciones, como en el D2 del dueño: **Clásica** (texturas originales de RO, por defecto) o **Mejorada** (versión ampliada con IA a 2× o 4×). Se puede cambiar en cualquier momento y se guarda en `ro-opciones`.
 - Sprites (monstruos, personaje por capas, NPC, efectos, interfaz): ampliarlos con un modelo para pixel art, sin tocar los originales; los de la opción Mejorada viven en carpetas aparte (`assets/hd/…`) y se cargan solo si se elige.
