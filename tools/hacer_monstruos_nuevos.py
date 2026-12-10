@@ -1,0 +1,28 @@
+"""0.23: agrega monstruos nuevos a sprites-datos.js sin regenerar los demás (mismo formato que hacer_sprites.py).
+  hacer_monstruos_nuevos.py <data.grf> <carpeta www>"""
+import json, os, sys, io
+sys.path.insert(0, os.path.dirname(__file__))
+from grf import indice, leer
+from spr import leer_spr, leer_act, exportar
+GRF, WWW = sys.argv[1], sys.argv[2]
+NUEVOS = ['matyr', 'drainliar', 'requiem', 'isis', 'anubis', 'pharaoh',
+          'skeleton', 'zombie', 'munak', 'zombie_prisoner', 'skel_prisoner', 'nine_tail',
+          'golem', 'whisper', 'giearth', 'geographer', 'stem_worm', 'marc', 'dracula', 'doppelganger',
+          'kukre', 'cornutus', 'strouf', 'merman', 'pasana', 'drake']
+f, _, ents = indice(GRF)
+pd = lambda l: [l[i:i + 8] for i in range(0, len(l) // 8 * 8, 8)]
+p = os.path.join(WWW, 'js/sprites-datos.js'); t = open(p, encoding='utf-8').read()
+i = t.index('window.SPRITES = ') + len('window.SPRITES = '); datos = json.loads(t[i:].rstrip().rstrip(';'))
+WAV = os.path.join(WWW, 'assets/wav'); os.makedirs(WAV, exist_ok=True)
+for n in NUEVOS:
+    es, ea = ents.get(f'data/sprite/몬스터/{n}.spr'), ents.get(f'data/sprite/몬스터/{n}.act')
+    if not es or not ea: print('FALTA', n); continue
+    spr = leer_spr(leer(f, es)); acc, ev, ms = leer_act(leer(f, ea))
+    partes = [[[[(c, spr, 0, 0)] for c in cuadros] for cuadros in dirs] for dirs in pd(acc)]
+    son = [[[ev[c['evento']] if 0 <= c['evento'] < len(ev) and ev[c['evento']].endswith('.wav') else None for c in cuadros] for cuadros in dirs] for dirs in pd(acc)]
+    datos[n] = exportar(partes, ms[::8][:len(partes)], son, os.path.join(WWW, 'assets/sprites', n + '.webp'))
+    for s in {s for a in son for d in a for s in d if s}:
+        e = ents.get('data/wav/' + s.lower())
+        if e and not os.path.exists(os.path.join(WAV, s)): open(os.path.join(WAV, s), 'wb').write(leer(f, e))
+    print(n, len(datos[n]['cuadros']), 'cuadros;', len(partes), 'acciones')
+open(p, 'w', encoding='utf-8').write(t[:i] + json.dumps(datos, separators=(',', ':'), ensure_ascii=False) + ';\n')

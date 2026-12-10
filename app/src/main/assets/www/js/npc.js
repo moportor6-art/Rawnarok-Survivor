@@ -78,7 +78,8 @@ const NPC = (() => {
     else n.rol = 'rumor', n.cat = 'Otros';
     return n;
   }
-  function construir() {
+  function construir(ciudad = 'prontera') {
+    if (ciudad !== 'prontera') return construirOtra(ciudad);
     const pts = MAPA.datos.puntos || {}, lista = [];
     for (const d of window.NPC_PRONTERA || []) {
       const p = pts[d.punto]; if (!p) continue;
@@ -90,6 +91,28 @@ const NPC = (() => {
     }
     G.npcs = lista;
     G.hablar = null;
+  }
+  // 0.22: las demás ciudades llevan los mismos servicios en una plaza (3 filas junto al punto 'plaza')
+  function construirOtra(ciudad) {
+    const pts = MAPA.datos.puntos || {}, c = pts.plaza || MAPA.datos.inicio, lista = [];
+    const k = pts.kafra, orden = EXTRA.map(e => e.rol === 'kafra' ? Object.assign({}, e, { nombre: 'Kafra de ' + CIUDADES[ciudad].nombre }) : e);
+    orden.forEach((e, i) => {
+      const f = Math.floor(i / 5), col = i % 5;
+      const [x, y] = MAPA.puntoLibre(c[0] + (col - 2) * 52, c[1] + (f - 1) * 56);
+      lista.push(Object.assign({}, e, { x, y, dir: clienteDir(e.dir) }));
+    });
+    G.npcs = lista; G.hablar = null;
+  }
+  // 0.22: teletransporte entre ciudades (Kafra): cuesta zeny y exige haber abierto su mundo
+  function viaje(n, base) {
+    const z = () => CUENTA.datos.zeny;
+    PANEL.abrir(Object.assign({}, base, { texto: `Te llevo a otra ciudad de Rune-Midgard. Tienes ${z().toLocaleString('es-MX')} zeny.`, opciones: Object.keys(CIUDADES).filter(id => id !== G.ciudad).map(id => {
+      const C = CIUDADES[id], ok = !C.abre || DESB.mundoAbierto(C.abre), cuesta = C.costo || 0;
+      return { txt: `${ok ? '' : '🔒 '}${C.nombre} · ${cuesta} z`, off: !ok || z() < cuesta, fn: () => {
+        CUENTA.datos.zeny -= cuesta; GUARDADO.guardar(); PANEL.cerrar();
+        UI.aCiudad(id, id === 'prontera' ? 'llegada_sur' : null, `Bienvenido a ${C.nombre} (−${cuesta} zeny)`);
+      } };
+    }) }));
   }
   // ¿A quién tengo al lado? (el más cercano a menos de ~80 px)
   function actualizar() {
@@ -109,7 +132,8 @@ const NPC = (() => {
         return PANEL.abrir(Object.assign(base, { texto: '¡Bienvenido a los Servicios Kafra! ¿En qué puedo ayudarte?', opciones: [
           { txt: 'Mejoras permanentes', fn: kafraDe(['mejoras', 'renacer'], 'mejoras', 'Servicios Kafra', true) },
           { txt: 'Renacer', fn: kafraDe(['mejoras', 'renacer'], 'renacer', 'Servicios Kafra', true) },
-          { txt: 'Teletransporte', fn: () => { PANEL.cerrar(); G.modal = 'mundos'; UI.mundos(); } },
+          { txt: 'Viajar a otra ciudad', fn: () => viaje(n, base) },
+          { txt: 'Teletransporte a un mundo', fn: () => { PANEL.cerrar(); G.modal = 'mundos'; UI.mundos(); } },
           { txt: 'Almacén', fn: () => { PANEL.cerrar(); SERV.almacen(n); } },
           { txt: 'Guardar posición', fn: () => { SERV.guardarPosicion(); } },
         ] }));
@@ -153,7 +177,7 @@ const NPC = (() => {
       case 'viajero':
         return PANEL.abrir(Object.assign(base, { texto: 'Te llevo a cualquier mundo que ya conozcas. Elige tu destino.', opciones: [{ txt: 'Elegir mundo', fn: () => { PANEL.cerrar(); G.modal = 'mundos'; UI.mundos(); } }] }));
       case 'letrero':
-        return PANEL.abrir(Object.assign(base, { texto: 'Prontera, capital del reino de Rune-Midgard. Las puertas llevan a los campos de batalla.', opciones: [{ txt: 'Abrir Navegación', fn: () => { PANEL.cerrar(); NAV.abrir(); } }] }));
+        return PANEL.abrir(Object.assign(base, { texto: CIUDADES[G.ciudad].nombre + ' en Rune-Midgard. Las puertas llevan a los campos de batalla.', opciones: [{ txt: 'Abrir Navegación', fn: () => { PANEL.cerrar(); NAV.abrir(); } }] }));
       default:
         return PANEL.abrir(Object.assign(base, { texto: PROXIMAMENTE[(n.nombre.length + Math.floor(n.x)) % PROXIMAMENTE.length] }));
     }

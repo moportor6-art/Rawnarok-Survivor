@@ -60,7 +60,7 @@ tres('gze_bg', 'barra_fondo'); tres('gzeblue', 'barra_azul'); tres('gzered', 'ba
 for n in ('shortcut_bg', 'statwin_bg', 'basewin_mini'): img(B + n + '.bmp').save(os.path.join(OUT, n + '.png'))
 # Minimapas oficiales de cada mundo (para elegir mapa)
 os.makedirs(os.path.join(OUT, 'minimapas'), exist_ok=True)
-for m in ('prt_fild08', 'prt_sewb4', 'pay_fild08', 'gef_fild10', 'moc_fild17', 'glast_01'):
+for m in ('prt_fild08', 'prt_sewb4', 'pay_fild08', 'gef_fild10', 'moc_fild17', 'glast_01', 'geffen', 'payon', 'morocc', 'alberta'):
     im = img(U + f'map/{m}.bmp').convert('RGB'); im.thumbnail((160, 160), Image.LANCZOS)
     im.save(os.path.join(OUT, 'minimapas', m + '.webp'), quality=82)
 # La Kafra (ilustración original) para la tienda

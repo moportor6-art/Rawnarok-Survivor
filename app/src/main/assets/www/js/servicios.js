@@ -215,7 +215,7 @@ const SERV = (() => {
     if (G && G.merc && CONTRATOS[G.merc]) sumar(CONTRATOS[G.merc].mods);
     return m;
   }
-  function guardarPosicion() { const p = pj(); p.location = 'prontera'; guardar(); aviso('Posición guardada: Prontera. Volverás aquí con la Ala de Mariposa.'); }
+  function guardarPosicion() { const p = pj(), c = G && CIUDADES[G.ciudad] ? G.ciudad : 'prontera'; p.location = c; guardar(); aviso('Posición guardada: ' + CIUDADES[c].nombre + '. Volverás aquí con la Ala de Mariposa.'); }
   function hablar(rol, n) {
     const base = { titulo: n.nombre, sprite: n.sprite };
     switch (rol) {

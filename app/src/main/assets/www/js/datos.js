@@ -313,7 +313,19 @@ const CIUDADES = {
       { punto: 'puerta_este', nombre: 'Puerta este: Desierto de Morroc', mundo: 'moc_fild17', llegada: null },
       { punto: 'castillo', nombre: 'Castillo de Prontera: Glast Heim', mundo: 'glast_01', llegada: null },
     ],
-    cerradas: [] },
+    cerradas: [], costo: 600, abre: null },
+  // 0.22: más ciudades (mapas, minimapas y música originales). Se viaja entre ellas con la Kafra (de pago)
+  geffen: { nombre: 'Geffen', bgm: '13', llegada: 'plaza', costo: 800, abre: 'gef_fild10',
+    puertas: [{ punto: 'puerta_norte', nombre: 'Puerta norte: Aldea Orca de Geffen', mundo: 'gef_fild10', llegada: null }],
+    cerradas: [{ punto: 'puerta_sur', nombre: 'Torre de Geffen' }] },
+  payon: { nombre: 'Payon', bgm: '14', llegada: 'plaza', costo: 800, abre: 'pay_fild08',
+    puertas: [{ punto: 'puerta_oeste', nombre: 'Puerta oeste: Bosque de Payon', mundo: 'pay_fild08', llegada: null }],
+    cerradas: [{ punto: 'puerta_norte', nombre: 'Cueva de Payon' }] },
+  morocc: { nombre: 'Morroc', bgm: '119', llegada: 'plaza', costo: 1000, abre: 'moc_fild17',
+    puertas: [{ punto: 'puerta_sur', nombre: 'Puerta sur: Desierto de Morroc', mundo: 'moc_fild17', llegada: null }],
+    cerradas: [{ punto: 'puerta_norte', nombre: 'Pirámides de Morroc' }] },
+  alberta: { nombre: 'Alberta', bgm: '15', llegada: 'plaza', costo: 1000, abre: 'pay_fild08',
+    puertas: [], cerradas: [{ punto: 'puerta_este', nombre: 'Puerto de Alberta' }] },
 };
 // En cada mundo, el portal que regresa a la ciudad (y por dónde vuelves a entrar a ella)
 const REGRESOS = { prt_fild08: { punto: 'portal_prontera', ciudad: 'prontera', llegada: 'llegada_sur', nombre: 'Norte: Prontera' } };

@@ -1001,6 +1001,57 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (dif !== 800) throw new Error('morir no quitó el 20%: ' + dif);
     await page.screenshot({ path: `${OUT}/6-fin.png` });
   });
+  await paso('0.20/0.21: clases 2-2 y extra (habilidades, íconos, efectos, sprites y bloqueos)', async () => {
+    const r = await page.evaluate(async () => {
+      const mal = [], nuevas = ['crusader', 'sage', 'bard', 'monk', 'rogue', 'alchemist', 'paladin', 'professor', 'clown', 'champion', 'stalker', 'creator', 'supernovice', 'taekwon', 'soullinker', 'ninja', 'gunslinger'];
+      for (const k of nuevas) {
+        const c = CLASES[k]; if (!c) { mal.push('falta clase ' + k); continue; }
+        for (const h of c.habs) { const H = HABILIDADES[h]; if (!H) { mal.push(k + ': falta habilidad ' + h); continue; }
+          for (const f of ['efecto', 'vuelo', 'impacto']) if (H[f] && !(window.EFECTOS && window.EFECTOS[H[f]])) mal.push(h + ': falta efecto ' + H[f]);
+          await new Promise(ok => { const i = new Image(); i.onload = i.onerror = ok; i.src = 'assets/ui/hab/' + h + '.png'; }); }
+      }
+      if (CLASES.swordman.segundas.length !== 2 || CLASES.mage.segundas.length !== 2) mal.push('segundas');
+      for (const k of ['supernovice', 'taekwon', 'soullinker', 'ninja', 'gunslinger']) if (DESB.claseAbierta(k) !== false) mal.push('extra sin bloquear ' + k);
+      return mal;
+    });
+    if (r.length) throw new Error('clases nuevas mal: ' + r.join(' | '));
+    // dibujar a cada clase nueva (cuerpo, cabeza y arma) sin errores
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    for (const k of ['crusader', 'paladin', 'sage', 'bard', 'clown', 'monk', 'rogue', 'alchemist', 'supernovice', 'taekwon', 'soullinker', 'ninja', 'gunslinger']) {
+      await page.evaluate(k => { G.P.clase = k; }, k); await page.waitForTimeout(120);
+    }
+    await page.screenshot({ path: `${OUT}/7-clase-nueva.png` });
+  });
+  await paso('0.22: ciudades (Geffen, Payon, Morroc, Alberta), Kafra, viaje de pago y Ala de Mariposa', async () => {
+    for (const id of ['geffen', 'payon', 'morocc', 'alberta']) {
+      await page.evaluate(id => UI.aCiudad(id), id);
+      await page.waitForFunction(id => G && G.ciudad === id && MAPA.listo && G.t > 0.3, id, { timeout: 60000 });
+      const c = await page.evaluate(() => ({ libre: MAPA.libre(G.P.x, G.P.y), npcs: G.npcs.length, kafra: G.npcs.some(n => n.rol === 'kafra'), enemigos: G.enemigos.length,
+        npcsLibres: G.npcs.every(n => MAPA.libre(n.x, n.y)), puertas: CIUDADES[G.ciudad].puertas.every(p => (MAPA.datos.puntos || {})[p.punto]) }));
+      if (!c.libre || c.npcs < 15 || !c.kafra || c.enemigos || !c.npcsLibres || !c.puertas) throw new Error('ciudad ' + id + ' mal: ' + JSON.stringify(c));
+      await page.keyboard.down('KeyD'); await page.waitForTimeout(500); await page.keyboard.up('KeyD');
+      await page.screenshot({ path: `${OUT}/8-ciudad-${id}.png` });
+    }
+    // Viaje de pago: de Alberta a Prontera cobra y guarda; guardar posición recuerda la ciudad y la Ala de Mariposa la usa
+    const v = await page.evaluate(async () => {
+      CUENTA.datos.zeny = 5000;
+      const k = G.npcs.find(n => n.rol === 'kafra'); NPC.hablar(k);
+      const bs = [...document.querySelectorAll('#pn-pie button')].map(b => b.textContent);
+      const b = [...document.querySelectorAll('#pn-pie button')].find(b => /Viajar a otra ciudad/.test(b.textContent)); b.click();
+      const op = [...document.querySelectorAll('#pn-pie button')].map(b => b.textContent);
+      const prt = [...document.querySelectorAll('#pn-pie button')].find(b => /^Prontera/.test(b.textContent)); prt.click();
+      return { bs, op, zeny: CUENTA.datos.zeny };
+    });
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo, null, { timeout: 60000 });
+    if (v.zeny !== 4400 || !v.op.some(t => /Geffen/.test(t))) throw new Error('viaje de pago mal: ' + JSON.stringify(v));
+    const g = await page.evaluate(() => { UI.aCiudad('geffen'); return 1; });
+    await page.waitForFunction(() => G && G.ciudad === 'geffen' && MAPA.listo, null, { timeout: 60000 });
+    const loc = await page.evaluate(() => { SERV.guardarPosicion(); return GUARDADO.pj.location; });
+    if (loc !== 'geffen') throw new Error('guardar posición no recordó Geffen: ' + loc);
+    await page.evaluate(() => { GUARDADO.pj.location = 'prontera'; UI.aCiudad('prontera'); });
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo, null, { timeout: 60000 });
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

@@ -17,7 +17,7 @@ const INV = (() => {
     flecha_viento: { nombre: 'Flecha de Viento', icono: 'flecha_viento.png', precio: 150, lote: 50, desc: 'Viento. Paquete de 50. «Usar» la elige.' },
     flecha_piedra: { nombre: 'Flecha de Piedra', icono: 'flecha_piedra.png', precio: 150, lote: 50, desc: 'Tierra. Paquete de 50. «Usar» la elige.' },
     flecha_veneno: { nombre: 'Flecha de Veneno', icono: 'flecha_veneno.png', precio: 150, lote: 50, desc: 'Veneno. Paquete de 50. «Usar» la elige.' },
-    ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F6' },
+    ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a la ciudad donde guardaste tu posición (Prontera por defecto) con el zeny que hayas ganado.', tecla: 'F6' },
   };
   const ORDEN = Object.keys(ITEMS);
   const ATAJOS = ORDEN.filter(id => ITEMS[id].tecla).sort((a, b) => +ITEMS[a].tecla.slice(1) - +ITEMS[b].tecla.slice(1));   // los que van en la barra F1–F8
@@ -69,7 +69,8 @@ const INV = (() => {
       if (G.ciudad) { aviso('Ya estás en ' + G.mundo.nombre); return false; }
       bolsa()[id]--; GUARDADO.guardar();
       CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0);
-      UI.aCiudad('prontera', 'llegada_sur', `Volviste a Prontera con ${fmt(G.zeny)} zeny`);
+      const loc = GUARDADO.pj.location, c = CIUDADES[loc] ? loc : 'prontera';   // 0.22: vuelves a la ciudad donde guardaste tu posición
+      UI.aCiudad(c, c === 'prontera' ? 'llegada_sur' : null, `Volviste a ${CIUDADES[c].nombre} con ${fmt(G.zeny)} zeny`);
       return true;
     }
     bolsa()[id]--; GUARDADO.guardar();

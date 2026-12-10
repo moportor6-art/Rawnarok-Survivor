@@ -49,7 +49,7 @@ function entrarCiudad(id = 'prontera', llegada = null) {
   const C = CIUDADES[id];
   nuevaPartida(id, llegada || C.llegada);
   G.ciudad = id;
-  if (id === 'prontera') NPC.construir();
+  NPC.construir(id);
   { const pts = MAPA.datos.puntos || (MAPA.datos.puntos = {});   // 0.16: puertas sin punto propio en el mapa → celda libre cercana
     for (const p of C.puertas) if (!pts[p.punto] && p.cerca) pts[p.punto] = MAPA.puntoLibre(p.cerca[0], p.cerca[1]); }
   EQUIPO.asegurar(); SERV.revisarCorreo();
