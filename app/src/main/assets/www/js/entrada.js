@@ -7,11 +7,11 @@ const ENTRADA = (() => {
   const RADIOS = { chico: 40, normal: 52, grande: 68 };
   let R = 52;
   function tamJoy() {   // tamaño del joystick (opción): el círculo y el pomo se ajustan
-    R = RADIOS[OPC.datos.joy] || 52;
+    R = (RADIOS[OPC.datos.joy] || 52) * (typeof HUDED !== 'undefined' ? HUDED.escalaJoy() : 1);
     base.style.width = base.style.height = 2 * R + 'px';
     const p = Math.round(R * 0.77); pomo.style.width = pomo.style.height = p + 'px'; pomo.style.left = pomo.style.top = (R - p / 2 - 2) + 'px';
   }
-  tamJoy(); OPC.alCambiar(k => { if (k === 'joy') tamJoy(); });
+  tamJoy(); OPC.alCambiar(k => { if (k === 'joy') tamJoy(); }); window.addEventListener('hud-cambio', tamJoy);
   const enJuego = () => G && !G.pausa && !G.fin && !G.modal;
   window.addEventListener('keydown', e => { teclas[e.code] = true; });   // Esc, P, Enter y 1-3 los maneja ui.js
   window.addEventListener('keyup', e => { teclas[e.code] = false; });

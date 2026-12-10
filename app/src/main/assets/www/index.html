@@ -76,6 +76,7 @@
     <label class="op-fila">Tamaño del joystick <select id="op-joy"><option value="chico">Chico</option><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
     <label class="op-fila">Tamaño de la interfaz <select id="op-ui"><option value="auto">Automático</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     <label class="op-fila">Ver teclas (PC) <input id="op-teclas" type="checkbox"></label>
+    <button id="op-hud">Editar HUD…</button>
     <p class="op-ayuda">Teclado: WASD o flechas para moverte · Esc/P pausa y atrás · Enter aceptar · 1-3 elegir mejora. Mando: stick y Start.</p>
   </div>
   <div class="op-pag" data-pag="guardado">
@@ -157,7 +158,7 @@
       <div id="estado"></div>
       <ul id="pausa-attr"></ul>
       <ul id="pausa-lista"></ul>
-      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-eq">Equipo</button><button id="p-status">Status</button><button id="p-skill">Skill</button><button id="p-logros">Logros</button><button id="p-mundos">Ir a un mundo</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
+      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-eq">Equipo</button><button id="p-status">Status</button><button id="p-skill">Skill</button><button id="p-logros">Logros</button><button id="p-mundos">Ir a un mundo</button><button id="p-hud">HUD</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
     </div>
   </div>
 </div>
@@ -202,6 +203,7 @@
 <script src="js/status.js"></script>
 <script src="js/skill.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/hud.js"></script>
 <script src="js/principal.js"></script>
 </body>
 </html>

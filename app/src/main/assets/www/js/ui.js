@@ -509,6 +509,8 @@ const UI = (() => {
   }
   $('op-volver').onclick = volverOpciones;
   $('p-opciones').onclick = () => opciones('pausa');
+  $('p-hud').onclick = () => HUDED.abrir();
+  $('op-hud').onclick = () => HUDED.abrir();
   $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
   $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);

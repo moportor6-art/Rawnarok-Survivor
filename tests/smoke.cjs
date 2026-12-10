@@ -684,6 +684,32 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (r.total < 35 || r.nuevos < 3 || !r.tiene || !r.aviso || r.noRepite || r.filas !== r.total || r.ok < 3) throw new Error('logros mal: ' + JSON.stringify(r));
     await page.screenshot({ path: `${OUT}/17-logros.png` });
   });
+  await paso('editor del HUD: mover, escalar, girar, ocultar, preajustes y guardado', async () => {
+    await page.evaluate(() => { OPC.poner('hud', {}); HUDED.aplicar(); G.pausa = true; HUDED.abrir(); });
+    await page.waitForTimeout(300);
+    const antes = await page.evaluate(() => { const r = document.getElementById('h-mini').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+    await page.mouse.move(antes.x, antes.y); await page.mouse.down(); await page.mouse.move(antes.x - 120, antes.y + 60, { steps: 6 }); await page.mouse.up();
+    const r = await page.evaluate(() => {
+      const o = {}; const m = HUDED.val('h-mini'); o.dx = m.x; o.dy = m.y; o.sel = document.getElementById('h-mini').classList.contains('hud-sel');
+      HUDED.cambiar('h-izq', { s: 1.5, r: 30, o: 0.5, sx: 1.2 });
+      const e = document.getElementById('h-izq'); o.estilo = [e.style.scale, e.style.rotate, e.style.filter];
+      HUDED.cambiar('h-tiempo', { v: 0 }); o.oculto = document.getElementById('h-tiempo').classList.contains('hud-off');
+      const x0 = HUDED.val('h-izq').x; HUDED.preajuste('zurdo'); o.zurdo = HUDED.val('h-izq').x - x0;
+      HUDED.preajuste('compacto'); o.compacto = HUDED.val('h-bt').s;
+      HUDED.cambiar('h-bt', { s: 1.4, r: -20 });
+      const z = HUDED.val('h-bt'); o.guardaBt = [z.s, z.r];
+      o.panel = getComputedStyle(document.getElementById('hud-panel')).display;
+      return o;
+    });
+    await page.screenshot({ path: `${OUT}/18-editor-hud.png` });
+    const r2 = await page.evaluate(() => { HUDED.cerrar(true); return JSON.parse(localStorage.getItem('ro-opciones')).hud; });
+    const perfil = r2[await page.evaluate(() => matchMedia('(pointer: coarse)').matches ? 'tactil' : 'pc')] || {};
+    if (!(r.dx < -1) || !(r.dy > 0.5) || !r.sel || r.estilo.some(x => !x) || !r.oculto || !(Math.abs(r.zurdo) > 1) || r.compacto !== 0.8 || r.guardaBt[0] !== 1.4 || r.panel !== 'block' || !perfil['h-bt'] || perfil['h-bt'].s !== 1.4)
+      throw new Error('editor del HUD mal: ' + JSON.stringify({ r, perfil }));
+    const fin = await page.evaluate(() => ({ off: document.body.classList.contains('hud-editando'), rot: document.getElementById('h-bt').style.rotate, pan: getComputedStyle(document.getElementById('hud-panel')).display }));
+    if (fin.off || fin.rot !== '-20deg' || fin.pan !== 'none') throw new Error('al cerrar el editor: ' + JSON.stringify(fin));
+    await page.evaluate(() => { OPC.poner('hud', {}); HUDED.aplicar(); G.pausa = false; });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });

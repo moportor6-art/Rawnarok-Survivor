@@ -420,14 +420,10 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - **Mapas:** sin IA (re-render a mayor resolución desde los archivos originales, ver arriba).
 - **Cuándo:** al final, **después de la 1.0** (decisión del dueño).
 
-### 0.15.3 · Editar el HUD a tu gusto
-Va al final de la fase E porque para entonces ya existen todas las piezas del HUD (minimapa y Navegación 0.10.4, atajos de ítems 0.10.5, barras de Job y SP 0.11, equipo 0.12).
-- **Modo edición:** Opciones → Controles → "Editar HUD" (o mantener presionado el botón de pausa). El juego se pausa y cada pieza se marca con un recuadro.
-- **Cada pieza se puede mover** (arrastrar), **cambiar de tamaño** (deslizador o pellizco) y **ocultar/mostrar**: ventana de HP/SP/Exp, barra de exp de arriba, reloj/nombre del mapa, zeny y conteo, botón de pausa, barra de atajos (y cuántas casillas), minimapa, botón de Navegación, barra del jefe, avisos, contador de FPS, botones táctiles.
-- **Opacidad** por pieza, y que no se encimen (se acomodan solas si chocan); todo se ajusta a los bordes y a la muesca de la pantalla.
-- **Presets:** Clásico RO, Compacto (teléfono), Pantalla grande (PC) y 2 ranuras propias; botón "Restablecer".
-- Se guarda en `ro-opciones` (`hud`), aparte para teléfono y para PC (según la forma de la pantalla), así cada dispositivo tiene el suyo.
-- ✔ mover, escalar y ocultar cada pieza, recargar y que se conserve; el preset Restablecer deja el HUD como el original.
+### 0.15.3 · Editor del HUD ✅
+- `js/hud.js` (HUDED), botón «HUD» en la pausa y «Editar HUD…» en Opciones → Controles. Edita **17 piezas** (estado, habilidades, ítems, tiempo, zeny/pausa, minimapa, botones, jefe, barra de exp, Hablar, Navegación, estados, avisos, banner, obtenidos, joystick y FPS): **posición** (arrastrar, flechas, sliders), **tamaño**, **ancho y alto por separado**, **giro** (slider, ±15°/±90°, dos dedos), **opacidad** y **visible/oculto**.
+- Un perfil por dispositivo (táctil / PC), preajustes (Predeterminado, Zurdo, Compacto, Botones grandes, Transparente), 3 diseños propios, imán a la cuadrícula, deshacer, reiniciar pieza/todo, cancelar. Se guarda en `ro-opciones` (`hud`); posiciones en % de pantalla.
+- El tamaño del joystick editado también cambia su radio real de control.
 
 ### 1.0 · Versión estable
 - **Balance final** por mapa y por clase con todo puesto (equipo, Job, SP).

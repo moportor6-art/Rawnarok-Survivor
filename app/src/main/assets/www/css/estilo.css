@@ -255,3 +255,49 @@ button:disabled { opacity: 0.45; cursor: default; }
 .lista-logros .logro.ok { opacity: 1; }
 .lista-logros .logro.ok b { color: #b8860b; }
 .lista-logros .logro em { font-style: normal; font-weight: 800; margin-left: auto; white-space: nowrap; }
+
+/* 0.15.3: editor del HUD */
+body.hud-editando .ventana { display: none !important; }
+body.hud-editando #hud { display: block !important; }
+body.hud-editando #hud * { pointer-events: none !important; }
+body.hud-editando #hud .hud-ed, body.hud-editando #fps.hud-ed, body.hud-editando #joy.hud-ed { pointer-events: auto !important; touch-action: none; cursor: move; }
+.hud-ed { outline: 1px dashed rgba(255,255,255,.65); outline-offset: 2px; }
+.hud-sel { outline: 2px solid #ffd24a !important; outline-offset: 2px; }
+.hud-off { visibility: hidden !important; }
+body.hud-editando .hud-off { visibility: visible !important; filter: opacity(.3) !important; }
+/* en la ciudad o sin partida hay piezas ocultas o vacías: se muestran con ejemplo para poder editarlas */
+body.hud-editando #hud #h-atajos, body.hud-editando #hud #h-exp-barra, body.hud-editando #hud #h-jefe, body.hud-editando #hud #h-est, body.hud-editando #hud #h-navinfo, body.hud-editando #hud #h-hablar { display: block !important; }
+body.hud-editando #hud #h-items { display: flex !important; min-height: 72px; }
+body.hud-editando #hud #h-navinfo { display: flex !important; }
+body.hud-editando #hud #h-der span:not(.zeny) { display: inline !important; }
+body.hud-editando #hud #h-banner { opacity: 1 !important; animation: none !important; }
+body.hud-editando #hud #h-est { min-height: 18px; min-width: 140px; }
+body.hud-editando #hud #h-est:empty::before { content: 'Veneno · Silencio'; color: #c9f; }
+body.hud-editando #hud #h-aviso:empty::before { content: 'Aviso de ejemplo'; }
+body.hud-editando #hud #h-banner:empty::before { content: 'Nombre de la zona'; font: 900 28px sans-serif; color: #fff; text-shadow: 0 2px 6px #000; }
+body.hud-editando #hud #h-obtenido:empty::before { content: 'Objeto obtenido'; background: rgba(250,250,252,.94); color: #223; border: 1px solid #8a93a8; border-radius: 4px; padding: 3px 10px; font: 700 12px sans-serif; }
+body.hud-editando #hud #h-jefe #h-jefe-nombre:empty::before { content: 'Jefe'; }
+body.hud-editando #hud #h-navtxt:empty::before { content: 'Destino'; }
+body.hud-editando #hud #h-atajos:empty, body.hud-editando #hud #h-exp-barra { min-height: 6px; }
+body.hud-editando #hud #h-atajos:empty { min-height: 44px; }
+body.hud-editando #fps { display: block !important; }
+body.hud-editando #fps:empty::before { content: '120 FPS'; }
+body.hud-editando #joy { display: block !important; left: 14vw !important; top: 52vh !important; z-index: 6; }
+#hud-panel { display: none; position: fixed; z-index: 40; left: 50%; bottom: 0; transform: translateX(-50%); width: min(620px, 100vw); max-height: 48vh; overflow-y: auto; box-sizing: border-box;
+  background: rgba(10,14,28,.94); border: 1px solid #8ea2cf; border-radius: 6px 6px 0 0; color: #fff; font: 12px sans-serif; text-align: left; padding: 4px 8px 6px; }
+body.hud-editando #hud-panel { display: block; }
+#hud-panel.arriba { bottom: auto; top: 0; border-radius: 0 0 6px 6px; }
+#hud-panel .hp-cab { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; background: rgba(10,14,28,.98); padding: 2px 0; z-index: 1; }
+#hud-panel .hp-cab b { font-size: 14px; color: #ffd24a; }
+#hud-panel #hp-msg { flex: 1; color: #9fe3a0; font-size: 11px; }
+#hud-panel.min .hp-cuerpo { display: none; }
+#hud-panel .hp-cuerpo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; }
+#hud-panel .hp-fila { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+#hud-panel .hp-fila input[type=range] { flex: 1; min-width: 0; }
+#hud-panel .hp-fila output { width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+#hud-panel .hp-fila select { flex: 1; min-width: 0; font-size: 12px; }
+#hud-panel .hp-el, #hud-panel .hp-btns, #hud-panel .hp-ayuda { grid-column: 1 / -1; }
+#hud-panel .hp-btns { flex-wrap: wrap; }
+#hud-panel .hp-ayuda { margin: 2px 0; color: #aab; font-size: 11px; }
+#hud-panel button { pointer-events: auto; min-width: 0; min-height: 28px; margin: 0; padding: 0 8px; font-size: 12px; }
+@media (max-width: 560px) { #hud-panel .hp-cuerpo { grid-template-columns: 1fr; } #hud-panel { max-height: 44vh; } }
