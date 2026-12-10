@@ -401,6 +401,45 @@ Va al final de la fase E porque para entonces ya existen todas las piezas del HU
 - **Nitidez de sprites:** opción de escalado nítido (píxel) o suave para personajes y monstruos.
 - ✔ comparar capturas a 1080p antes y después; la carga y los FPS siguen bien en el teléfono.
 
+## 🟣 Del Ragnarok original que falta (revisión dic 2026)
+Lo que tiene RO y **no estaba en este plan**. Cada punto sale al final de su fase o después de la 1.0; el dueño decide el orden. Los NPCs de Prontera que hoy dicen "Próximamente" ya existen en el mapa (Mercenary Manager, Chef Assistant, Mailbox, Auction Hall Guide, Pet Enthusiast, Bulletin Board…), así que varios de estos puntos solo les dan función.
+
+**Mundo y ciudades**
+- **Más ciudades** con su Kafra y música: Geffen, Payon, Morroc, Alberta, Aldebaran, Izlude, Comodo, Yuno; portales entre ellas y **Mapa Mundial** (`btn_worldmap` ya está en la Navegación original).
+- **Mazmorras** (Pirámides de Morroc, Mina de Orcos, Torre de Geffen, Culvert, Sphinx, Byalan): mapas con pisos, no solo campos.
+- **Clima y hora del día** (lluvia, nieve, niebla, noche con luz) y **efectos de mapa** (hojas, luciérnagas).
+- **Mapas con elemento** (fuego, agua, tierra, viento) que cambian qué monstruos y daños salen.
+
+**Combate**
+- **Elementos y tamaño/raza** de monstruos con la tabla de daño de RO (agua vs fuego, sagrado vs no-muerto, tamaño pequeño/mediano/grande); las armas y cartas por elemento y raza.
+- **Estados alterados** completos: veneno, congelado, petrificado, aturdido, silencio, ceguera, maldición, sueño; con sus íconos del cliente y cura (Panacea, Green Potion).
+- **Ataque a distancia con flechas** como consumible (munición) y **cartas de monstruo con prefijo/sufijo** al equiparse.
+- **Monstruos con comportamiento propio** (activos, pasivos, de grupo, que invocan, que roban), no solo "perseguir".
+
+**Personaje**
+- **Monturas y compañeros:** Peco Peco del Caballero, **Carro** del Mercader (vender/comprar con él), halcón del Cazador (ya anotado), Warg del Cazador trans.
+- **Habilidades de oficio:** **Forja** del Herrero (armas con forja), **Alquimia** (crear pociones y bombas), **Cocina** (comida con bonos), **Homúnculo** del Alquimista, **Mercenarios** de alquiler (Mercenary Manager).
+- **Clases extra:** Super Novice, Taekwon/Star Gladiator/Soul Linker, Ninja, Gunslinger; y las trans y 3ª clases (hoy solo hay las de la 2ª).
+- **Tintes** (ropa y pelo; hoy hay paletas de creación) y **peinados y sombreros de tienda** de cambio de aspecto.
+- **Emoticonos** (Alt+1…9 / menú) y **títulos** del logro.
+
+**Servicios de ciudad**
+- **Almacén de Kafra** (compartido entre tus 9 personajes), guardar posición, **teletransporte pagado** entre ciudades.
+- **Correo** (Mailbox), **Subasta** (Auction Hall) y **tablón de misiones** (Bulletin Board) como minijuegos locales: no hay otros jugadores, así que funcionan contra un mercado simulado.
+- **Misiones con recompensa** (cazar N monstruos, llevar un objeto, matar al MVP) con **guía de Navegación**; las de Prontera de rAthena (Veeyop, Sagle, etc.).
+- **Enciclopedia de monstruos** (Monster Book): vistos, derrotados y qué sueltan; completar da bonos como el álbum de cartas de RO.
+- **Casino/minijuegos** (apuestas de zeny en la Kafra) y **eventos de temporada** (Halloween, Navidad, Primavera) con sus sombreros y música.
+
+**Social (modo sin red)**
+- **Grupos de IA:** compañeros controlados por el juego (Sacerdote que cura, Caballero que protege) para jugar acompañado.
+- **Arena y Batalla** (PvP contra IA) y **Guerra del Emperium** simplificada en el castillo de Prontera.
+- **Ranking** local por personaje y mundo (tiempo, MVP, nivel).
+
+**Comodidad**
+- **Cámara** (zoom y rotación del suelo), **modo claro/oscuro** de interfaz y **tamaño de texto** para leer en el teléfono.
+- **Idiomas:** el juego está en español; opción de inglés/portugués con los nombres originales de ítems y monstruos.
+- **Ayuda y tutorial** al empezar (Navegación + misiones de novato).
+
 ## 🔵 Después de la 1.0
 - **Modo clásico** (clic para atacar, monstruos repartidos, sin oleadas) junto al Survivor.
 - **Quests con guías y flechas** (tutorial + indicadores en el mapa), muy fáciles de entender.
