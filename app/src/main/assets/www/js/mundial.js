@@ -6,8 +6,9 @@ const MUNDI = (() => {
   const PINES = {
     prt_fild08: [0.535, 0.56], prt_sewb4: [0.44, 0.60], pay_fild08: [0.69, 0.625],
     gef_fild10: [0.365, 0.355], moc_fild17: [0.47, 0.78], glast_01: [0.53, 0.12],
+    moc_pryd01: [0.41, 0.80], pay_dun00: [0.73, 0.68], gef_dun00: [0.32, 0.30], cmd_fild01: [0.60, 0.74],
   };
-  const CIUDAD = { nombre: 'Prontera', p: [0.465, 0.545] };
+  const CIUDADES_MAPA = [{ nombre: 'Prontera', p: [0.465, 0.545] }, { nombre: 'Geffen', p: [0.39, 0.40] }, { nombre: 'Payon', p: [0.665, 0.64] }, { nombre: 'Morroc', p: [0.44, 0.74] }, { nombre: 'Alberta', p: [0.56, 0.69] }];
   let sel = null;
   function abrir() {
     if (!G || G.modal) return;
@@ -18,7 +19,7 @@ const MUNDI = (() => {
     c.innerHTML = '';
     const caja = document.createElement('div'); caja.className = 'mm-caja';
     caja.innerHTML = '<img class="mm-img" src="assets/ui/mapamundi.webp" alt="">';
-    const ciu = document.createElement('div'); ciu.className = 'mm-ciudad'; ciu.textContent = '⌂ ' + CIUDAD.nombre; ciu.style.left = CIUDAD.p[0] * 100 + '%'; ciu.style.top = CIUDAD.p[1] * 100 + '%'; caja.appendChild(ciu);
+    for (const C of CIUDADES_MAPA) { const ciu = document.createElement('div'); ciu.className = 'mm-ciudad'; ciu.textContent = '⌂ ' + C.nombre; ciu.style.left = C.p[0] * 100 + '%'; ciu.style.top = C.p[1] * 100 + '%'; caja.appendChild(ciu); }
     const rec = (GUARDADO.pj && GUARDADO.pj.records) || {};
     for (const m of MUNDOS) {
       const p = PINES[m.id]; if (!p) continue;

@@ -6,7 +6,7 @@ const LOGROS = (() => {
   const cont = () => { const p = pj(); if (!p.contadores || typeof p.contadores !== 'object') p.contadores = {}; return p.contadores; };
   const hechos = () => { const p = pj(); if (!p.logros || typeof p.logros !== 'object') p.logros = {}; return p.logros; };
   const N = (v, m) => [Math.min(v, m), m];
-  const mvpNombres = { baphomet: 'Baphomet', golden_bug: 'Golden Thief Bug', moonlight: 'Moonlight Flower', eddga: 'Eddga', orc_lord: 'Orc Lord', ork_hero: 'Orc Hero', osiris: 'Osiris', phreeoni: 'Phreeoni', dark_lord: 'Dark Lord' };
+  const mvpNombres = { baphomet: 'Baphomet', golden_bug: 'Golden Thief Bug', moonlight: 'Moonlight Flower', eddga: 'Eddga', orc_lord: 'Orc Lord', ork_hero: 'Orc Hero', osiris: 'Osiris', phreeoni: 'Phreeoni', dark_lord: 'Dark Lord', pharaoh: 'Pharaoh', doppelganger: 'Doppelganger', dracula: 'Dracula', drake: 'Drake' };
   const refMax = () => Math.max(0, ...Object.values(pj().equipment || {}).filter(Boolean).map(i => i.r || 0));
   const gano = id => !!((pj().records || {})[id] || {}).gano;
   const L = [];

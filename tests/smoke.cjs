@@ -1052,6 +1052,27 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { GUARDADO.pj.location = 'prontera'; UI.aCiudad('prontera'); });
     await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo, null, { timeout: 60000 });
   });
+  await paso('0.23: mazmorras con pisos, Playa de Comodo y MVP nuevos', async () => {
+    for (const id of ['moc_pryd01', 'pay_dun00', 'gef_dun00', 'cmd_fild01']) {
+      await page.evaluate(id => UI.irAMundo(id), id);
+      await page.waitForFunction(id => G && G.mapa === id && MAPA.listo && G.t > 0.3, id, { timeout: 90000 });
+      const w = await page.evaluate(() => {
+        const r = { libre: MAPA.libre(G.P.x, G.P.y), pisos: (G.mundo.pisos || []).length, mapa0: MAPA.datos.ancho, abierto: DESB.mundoAbierto(G.mapa) };
+        for (const o of G.mundo.oleadas) for (const m of o.ids) if (!MONSTRUOS[m] || !window.SPRITES[MONSTRUOS[m].spr || m]) r.falta = (r.falta || '') + m + ' ';
+        for (const j of G.mundo.jefes) if (!MONSTRUOS[j.id] || !window.SPRITES[MONSTRUOS[j.id].spr || j.id]) r.falta = (r.falta || '') + j.id + ' ';
+        return r;
+      });
+      if (!w.libre || w.falta) throw new Error('mundo ' + id + ' mal: ' + JSON.stringify(w));
+      if (w.pisos) {   // bajar de piso: otro mapa, el jugador queda en lugar pisable
+        const a = await page.evaluate(() => { const A = MAPA.datos.ancho; G.t = 200; return A; });
+        await page.waitForFunction(() => G.piso === 1 && MAPA.listo, null, { timeout: 90000 });
+        const b = await page.evaluate(() => ({ libre: MAPA.libre(G.P.x, G.P.y), aviso: G.aviso && G.aviso.txt }));
+        if (!b.libre) throw new Error('piso 2 de ' + id + ': jugador en lugar no pisable');
+      }
+      await page.screenshot({ path: `${OUT}/9-${id}.png` });
+    }
+    for (const k of ['pharaoh', 'doppelganger', 'dracula', 'drake']) if (!(typeof COMBATE !== 'undefined' && COMBATE.ATQ[k] && COMBATE.ATQ[k].length >= 3)) throw new Error('MVP sin ataques: ' + k);
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

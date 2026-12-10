@@ -4,7 +4,7 @@
 //  · Ranuras de personaje 4-6 y 7-9: se abren con los logros acumulados de tu cuenta (una ranura con personaje siempre está abierta).
 //  · Arcanas: una por salida, se abren con un logro y dan una ventaja con su precio.
 const DESB = (() => {
-  const REQ_MUNDO = { pay_fild08: 'prt_fild08', gef_fild10: 'pay_fild08', moc_fild17: 'gef_fild10', glast_01: 'moc_fild17' };
+  const REQ_MUNDO = { pay_fild08: 'prt_fild08', gef_fild10: 'pay_fild08', moc_fild17: 'gef_fild10', glast_01: 'moc_fild17', moc_pryd01: 'moc_fild17', pay_dun00: 'pay_fild08', gef_dun00: 'gef_fild10', cmd_fild01: 'pay_fild08' };
   const RANURAS = [[3, 5], [6, 15]];   // [primera ranura que cierra, logros de la cuenta que la abren]: 4-6 con 5, 7-9 con 15
   const ARCANAS = {
     sol:        { nombre: 'I · El Sol',        logro: 'muertes1000', mods: { dano: 0.2, vidaPct: -0.1 },        desc: '+20% daño, −10% vida' },

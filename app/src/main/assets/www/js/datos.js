@@ -161,7 +161,7 @@ const expBase = n => Math.round(20 + 11 * Math.pow(n, 1.38));
 const puntosPorNivel = n => Math.floor(n / 5) + 3;          // puntos de estadística al llegar al nivel n
 const costoStat = v => Math.floor((v - 1) / 10) + 2;        // subir un atributo de v a v+1 (fórmula de RO)
 const STAT_MAX = 99;
-const NIVELES_MUNDO = { prt_fild08: [1, 15], prt_sewb4: [10, 25], pay_fild08: [20, 35], gef_fild10: [30, 50], moc_fild17: [35, 55], glast_01: [50, 70] };
+const NIVELES_MUNDO = { prt_fild08: [1, 15], prt_sewb4: [10, 25], pay_fild08: [20, 35], gef_fild10: [30, 50], moc_fild17: [35, 55], glast_01: [50, 70], moc_pryd01: [55, 75], pay_dun00: [35, 55], gef_dun00: [50, 70], cmd_fild01: [35, 55] };
 // Si tu nivel base pasa el máximo del mapa por más de 10, la exp baja 25% por cada 5 niveles de más (mínimo 10%)
 function factorExpMapa(mapa, nivel) {
   const r = NIVELES_MUNDO[mapa]; if (!r) return 1;
@@ -269,6 +269,39 @@ const MONSTRUOS = {
   raydric_j:        { spr: 'raydric', nombre: 'Raydric gigante', vida: 8000, vel: 62, dano: 40, exp: 240, tam: 34, escala: 1.8, color: '#3a3a4a', forma: 'demonio', jefe: true },
   segador:          { nombre: 'El Segador', vida: 150000, vel: 100, dano: 60, exp: 0, tam: 34, escala: 1.7, color: '#101018', forma: 'demonio', jefe: true, oculto: true, fantasma: true },   // 0.19: no sale en oleadas; llega si te quedas demasiado
   dark_lord:        { nombre: 'Dark Lord',     vida: 24000, vel: 66, dano: 58, exp: 700, tam: 46, color: '#2a1a2a', forma: 'demonio', jefe: true, mvp: true },
+  // 0.23: mazmorras (Pirámides, Cueva de Payon, Dungeon de Geffen) y Playa de Comodo
+  matyr:            { nombre: 'Marduk', vida: 158, vel: 63, dano: 14, exp: 6, tam: 16, color: '#c9a24a', forma: 'demonio' },
+  drainliar:        { nombre: 'Drainliar', vida: 143, vel: 56, dano: 13, exp: 5, tam: 14, color: '#5a3a6a', forma: 'bestia' },
+  requiem:          { nombre: 'Requiem', vida: 167, vel: 45, dano: 15, exp: 6, tam: 16, color: '#6a3a8a', forma: 'demonio' },
+  isis:             { nombre: 'Isis', vida: 193, vel: 59, dano: 17, exp: 8, tam: 19, color: '#7a4a9a', forma: 'demonio' },
+  anubis:           { nombre: 'Anubis', vida: 255, vel: 63, dano: 23, exp: 10, tam: 19, color: '#3a3a5a', forma: 'demonio' },
+  skeleton:         { nombre: 'Skeleton', vida: 112, vel: 59, dano: 10, exp: 4, tam: 16, color: '#d8d4c0', forma: 'demonio' },
+  zombie:           { nombre: 'Zombie', vida: 123, vel: 45, dano: 11, exp: 4, tam: 16, color: '#6a8a5a', forma: 'demonio' },
+  munak:            { nombre: 'Munak', vida: 156, vel: 59, dano: 14, exp: 6, tam: 16, color: '#8a6a8a', forma: 'demonio' },
+  zombie_prisoner:  { nombre: 'Zombie Prisoner', vida: 207, vel: 49, dano: 19, exp: 8, tam: 16, color: '#5a7a5a', forma: 'demonio' },
+  skel_prisoner:    { nombre: 'Skeleton Prisoner', vida: 204, vel: 49, dano: 18, exp: 8, tam: 16, color: '#c8c4b0', forma: 'demonio' },
+  nine_tail:        { nombre: 'Nine Tail', vida: 202, vel: 63, dano: 18, exp: 8, tam: 16, color: '#e8a04a', forma: 'bestia' },
+  golem:            { nombre: 'Golem', vida: 145, vel: 52, dano: 13, exp: 6, tam: 19, color: '#8a7a6a', forma: 'demonio' },
+  whisper:          { nombre: 'Whisper', vida: 165, vel: 63, dano: 15, exp: 6, tam: 14, color: '#9ab0d0', forma: 'demonio' },
+  giearth:          { nombre: 'Giearth', vida: 154, vel: 59, dano: 14, exp: 6, tam: 14, color: '#8a6a3a', forma: 'demonio' },
+  geographer:       { nombre: 'Geographer', vida: 213, vel: 45, dano: 19, exp: 9, tam: 16, color: '#4a8a3a', forma: 'bestia' },
+  stem_worm:        { nombre: 'Stem Worm', vida: 178, vel: 59, dano: 16, exp: 7, tam: 16, color: '#5a9a4a', forma: 'insecto' },
+  marc:             { nombre: 'Marc', vida: 169, vel: 63, dano: 15, exp: 7, tam: 16, color: '#4a7ab0', forma: 'bestia' },
+  kukre:            { nombre: 'Kukre', vida: 114, vel: 63, dano: 10, exp: 4, tam: 14, color: '#d87a5a', forma: 'insecto' },
+  cornutus:         { nombre: 'Cornutus', vida: 141, vel: 59, dano: 13, exp: 5, tam: 14, color: '#4a90c0', forma: 'insecto' },
+  strouf:           { nombre: 'Strouf', vida: 196, vel: 63, dano: 18, exp: 8, tam: 19, color: '#3a7ab0', forma: 'bestia' },
+  merman:           { nombre: 'Merman', vida: 207, vel: 58, dano: 19, exp: 8, tam: 16, color: '#3a9ab0', forma: 'demonio' },
+  pasana:           { nombre: 'Pasana', vida: 224, vel: 62, dano: 20, exp: 9, tam: 16, color: '#d86a3a', forma: 'demonio' },
+  isis_j:           { spr: 'isis', nombre: 'Isis gigante', vida: 3088, vel: 51, dano: 29, exp: 112, tam: 32, escala: 1.8, color: '#7a4a9a', forma: 'demonio', jefe: true },
+  munak_j:          { spr: 'munak', nombre: 'Munak gigante', vida: 2496, vel: 51, dano: 24, exp: 84, tam: 29, escala: 1.8, color: '#8a6a8a', forma: 'demonio', jefe: true },
+  nine_tail_j:      { spr: 'nine_tail', nombre: 'Nine Tail gigante', vida: 3232, vel: 55, dano: 31, exp: 112, tam: 29, escala: 1.8, color: '#e8a04a', forma: 'bestia', jefe: true },
+  golem_j:          { spr: 'golem', nombre: 'Golem gigante', vida: 2320, vel: 48, dano: 22, exp: 84, tam: 32, escala: 1.8, color: '#8a7a6a', forma: 'demonio', jefe: true },
+  strouf_j:         { spr: 'strouf', nombre: 'Strouf gigante', vida: 3136, vel: 55, dano: 31, exp: 112, tam: 32, escala: 1.8, color: '#3a7ab0', forma: 'bestia', jefe: true },
+  merman_j:         { spr: 'merman', nombre: 'Merman gigante', vida: 3312, vel: 50, dano: 32, exp: 112, tam: 29, escala: 1.8, color: '#3a9ab0', forma: 'demonio', jefe: true },
+  pharaoh:          { nombre: 'Pharaoh',       vida: 26000, vel: 64, dano: 62, exp: 800, tam: 46, color: '#e0c060', forma: 'demonio', jefe: true, mvp: true },
+  doppelganger:     { nombre: 'Doppelganger',  vida: 22000, vel: 70, dano: 56, exp: 650, tam: 40, color: '#3a2a4a', forma: 'demonio', jefe: true, mvp: true },
+  dracula:          { nombre: 'Dracula',       vida: 28000, vel: 66, dano: 64, exp: 850, tam: 44, color: '#3a1a2a', forma: 'demonio', jefe: true, mvp: true },
+  drake:            { nombre: 'Drake',         vida: 17000, vel: 74, dano: 46, exp: 480, tam: 40, color: '#8aa0a0', forma: 'demonio', jefe: true, mvp: true },
 };
 
 // Mundos de Rune-Midgard: cada mapa es un nivel de dificultad con sus monstruos, jefes y música (BGM del mapa en RO).
@@ -300,6 +333,42 @@ const MUNDOS = [
     oleadas: [ { desde: 0, ids: ['ghoul', 'mummy'] }, { desde: 60, ids: ['ghoul', 'mummy', 'wraith'] }, { desde: 180, ids: ['wraith', 'evil_druid', 'mummy'] },
                { desde: 330, ids: ['evil_druid', 'raydric', 'wraith'] }, { desde: 480, ids: ['raydric', 'khalitzburg', 'evil_druid'] }, { desde: 640, ids: ['khalitzburg', 'raydric', 'wraith'] } ],
     jefes: [ { t: 240, id: 'bloody_knight' }, { t: 480, id: 'raydric_j' }, { t: 720, id: 'dark_lord' } ] },
+  // 0.23: mundos nuevos (las mazmorras cambian de mapa con el tiempo: 'pisos')
+  { id: 'moc_pryd01', nombre: 'Pirámides de Morroc', dif: 4, bgm: '22', mult: { vida: 2.7, dano: 2.1, exp: 2.6 },
+    oleadas: [ { desde: 0, ids: ['drainliar', 'matyr'] },
+               { desde: 60, ids: ['drainliar', 'matyr', 'requiem'] },
+               { desde: 180, ids: ['matyr', 'requiem', 'mummy'] },
+               { desde: 330, ids: ['requiem', 'isis', 'mummy'] },
+               { desde: 480, ids: ['isis', 'mummy', 'anubis'] },
+               { desde: 640, ids: ['anubis', 'isis', 'requiem'] } ],
+    jefes: [ { t: 240, id: 'isis_j' }, { t: 480, id: 'osiris' }, { t: 720, id: 'pharaoh' } ],
+    pisos: [ { mapa: 'moc_pryd01', desde: 0, nombre: 'Pirámide, piso 1' }, { mapa: 'moc_pryd02', desde: 180, nombre: 'Pirámide, piso 2' }, { mapa: 'moc_pryd04', desde: 360, nombre: 'Pirámide, piso 4' }, { mapa: 'moc_pryd06', desde: 540, nombre: 'Cámara del faraón' } ] },
+  { id: 'pay_dun00', nombre: 'Cueva de Payon', dif: 3, bgm: '20', mult: { vida: 2.3, dano: 1.8, exp: 2.0 },
+    oleadas: [ { desde: 0, ids: ['skeleton', 'zombie'] },
+               { desde: 60, ids: ['skeleton', 'zombie', 'munak'] },
+               { desde: 180, ids: ['munak', 'zombie', 'skeleton'] },
+               { desde: 330, ids: ['zombie_prisoner', 'skel_prisoner', 'munak'] },
+               { desde: 480, ids: ['nine_tail', 'zombie_prisoner', 'skel_prisoner'] },
+               { desde: 640, ids: ['nine_tail', 'skel_prisoner', 'zombie_prisoner'] } ],
+    jefes: [ { t: 240, id: 'munak_j' }, { t: 480, id: 'nine_tail_j' }, { t: 720, id: 'moonlight' } ],
+    pisos: [ { mapa: 'pay_dun00', desde: 0, nombre: 'Cueva de Payon, piso 1' }, { mapa: 'pay_dun01', desde: 180, nombre: 'Cueva de Payon, piso 2' }, { mapa: 'pay_dun02', desde: 360, nombre: 'Cueva de Payon, piso 3' }, { mapa: 'pay_dun04', desde: 540, nombre: 'Cueva de Payon, piso 5' } ] },
+  { id: 'gef_dun00', nombre: 'Dungeon de Geffen', dif: 4, bgm: '21', mult: { vida: 2.7, dano: 2.1, exp: 2.6 },
+    oleadas: [ { desde: 0, ids: ['golem', 'giearth'] },
+               { desde: 60, ids: ['golem', 'giearth', 'whisper'] },
+               { desde: 180, ids: ['whisper', 'marc', 'stem_worm'] },
+               { desde: 330, ids: ['marc', 'stem_worm', 'geographer'] },
+               { desde: 480, ids: ['geographer', 'stem_worm', 'ghoul'] },
+               { desde: 640, ids: ['geographer', 'ghoul', 'whisper'] } ],
+    jefes: [ { t: 240, id: 'golem_j' }, { t: 480, id: 'doppelganger' }, { t: 720, id: 'dracula' } ],
+    pisos: [ { mapa: 'gef_dun00', desde: 0, nombre: 'Dungeon de Geffen, piso 1' }, { mapa: 'gef_dun01', desde: 180, nombre: 'Dungeon de Geffen, piso 2' }, { mapa: 'gef_dun02', desde: 360, nombre: 'Dungeon de Geffen, piso 3' }, { mapa: 'gef_dun03', desde: 540, nombre: 'Dungeon de Geffen, piso 4' } ] },
+  { id: 'cmd_fild01', nombre: 'Playa de Comodo', dif: 3, bgm: '63', mult: { vida: 2.3, dano: 1.8, exp: 2.0 },
+    oleadas: [ { desde: 0, ids: ['kukre', 'cornutus'] },
+               { desde: 60, ids: ['kukre', 'cornutus', 'marc'] },
+               { desde: 180, ids: ['marc', 'strouf', 'cornutus'] },
+               { desde: 330, ids: ['strouf', 'merman', 'marc'] },
+               { desde: 480, ids: ['merman', 'pasana', 'strouf'] },
+               { desde: 640, ids: ['pasana', 'merman', 'strouf'] } ],
+    jefes: [ { t: 240, id: 'strouf_j' }, { t: 480, id: 'merman_j' }, { t: 720, id: 'drake' } ] },
 ];
 // Ciudades (0.10.2): zona segura. 'puertas': punto del mapa (datos.puntos) → mundo y punto de llegada allá.
 const CIUDADES = {
@@ -316,16 +385,16 @@ const CIUDADES = {
     cerradas: [], costo: 600, abre: null },
   // 0.22: más ciudades (mapas, minimapas y música originales). Se viaja entre ellas con la Kafra (de pago)
   geffen: { nombre: 'Geffen', bgm: '13', llegada: 'plaza', costo: 800, abre: 'gef_fild10',
-    puertas: [{ punto: 'puerta_norte', nombre: 'Puerta norte: Aldea Orca de Geffen', mundo: 'gef_fild10', llegada: null }],
-    cerradas: [{ punto: 'puerta_sur', nombre: 'Torre de Geffen' }] },
+    puertas: [{ punto: 'puerta_norte', nombre: 'Puerta norte: Aldea Orca de Geffen', mundo: 'gef_fild10', llegada: null }, { punto: 'puerta_sur', nombre: 'Puerta sur: Dungeon de Geffen', mundo: 'gef_dun00', llegada: null }],
+    cerradas: [] },
   payon: { nombre: 'Payon', bgm: '14', llegada: 'plaza', costo: 800, abre: 'pay_fild08',
-    puertas: [{ punto: 'puerta_oeste', nombre: 'Puerta oeste: Bosque de Payon', mundo: 'pay_fild08', llegada: null }],
-    cerradas: [{ punto: 'puerta_norte', nombre: 'Cueva de Payon' }] },
+    puertas: [{ punto: 'puerta_oeste', nombre: 'Puerta oeste: Bosque de Payon', mundo: 'pay_fild08', llegada: null }, { punto: 'puerta_norte', nombre: 'Puerta norte: Cueva de Payon', mundo: 'pay_dun00', llegada: null }],
+    cerradas: [] },
   morocc: { nombre: 'Morroc', bgm: '119', llegada: 'plaza', costo: 1000, abre: 'moc_fild17',
-    puertas: [{ punto: 'puerta_sur', nombre: 'Puerta sur: Desierto de Morroc', mundo: 'moc_fild17', llegada: null }],
-    cerradas: [{ punto: 'puerta_norte', nombre: 'Pirámides de Morroc' }] },
+    puertas: [{ punto: 'puerta_sur', nombre: 'Puerta sur: Desierto de Morroc', mundo: 'moc_fild17', llegada: null }, { punto: 'puerta_norte', nombre: 'Puerta norte: Pirámides de Morroc', mundo: 'moc_pryd01', llegada: null }],
+    cerradas: [] },
   alberta: { nombre: 'Alberta', bgm: '15', llegada: 'plaza', costo: 1000, abre: 'pay_fild08',
-    puertas: [], cerradas: [{ punto: 'puerta_este', nombre: 'Puerto de Alberta' }] },
+    puertas: [{ punto: 'puerta_este', nombre: 'Puerta este: Playa de Comodo', mundo: 'cmd_fild01', llegada: null }], cerradas: [] },
 };
 // En cada mundo, el portal que regresa a la ciudad (y por dónde vuelves a entrar a ella)
 const REGRESOS = { prt_fild08: { punto: 'portal_prontera', ciudad: 'prontera', llegada: 'llegada_sur', nombre: 'Norte: Prontera' } };

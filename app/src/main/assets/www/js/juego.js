@@ -556,8 +556,25 @@ function actualizar(dt) {
 
   if ((G.svT = (G.svT || 0) + dt) > 10) { G.svT = 0; guardarBase(); }
   if (revisarRegreso()) return;
+  revisarPiso();
   if (G.t >= DURACION * (G.ciclo + 1) && !G.fin) nuevoCiclo();
   if (!G.modal && !G.fin) revisarSubida();
+}
+// 0.23: mazmorras con pisos: cada piso es otro mapa original; bajas solo (el jefe, el botín y tu mascota te siguen)
+function revisarPiso() {
+  const ps = G.mundo && G.mundo.pisos; if (!ps || G.ciudad) return;
+  const tc = G.t - G.ciclo * DURACION; let i = 0;
+  ps.forEach((p, k) => { if (tc >= p.desde) i = k; });
+  if (i === (G.piso || 0)) return;
+  G.piso = i; MAPA.cargar(ps[i].mapa);
+  const [x, y] = MAPA.datos.inicio, P = G.P, cerca = (o, d) => { o.x = x + d; o.y = y + 20; if (!MAPA.libre(o.x, o.y)) { o.x = x; o.y = y; } };
+  P.x = x; P.y = y;
+  G.enemigos = G.enemigos.filter(e => e.m.jefe); G.enemigos.forEach((e, k) => cerca(e, 90 + k * 30));
+  G.proyectiles = []; G.proyMon = []; G.zonas = []; G.avisos = []; G.cadaveres = []; G.nav = null;
+  (G.botin || []).forEach(b => cerca(b, Math.random() * 60 - 30)); (G.cofres || []).forEach(c => cerca(c, Math.random() * 80 - 40));
+  if (G.mascota) { G.mascota.x = x - 20; G.mascota.y = y + 10; } if (G.mercE) { G.mercE.x = x + 30; G.mercE.y = y + 14; }
+  G.aviso = { txt: ps[i].nombre, t: 3, chico: false };
+  AUDIO.sfx('ef_coin.wav', 0.5);
 }
 // Sin reloj de 15 min (0.10.6): al cumplir cada ciclo el mundo queda superado, los jefes y el MVP vuelven a salir y todo es más fuerte
 function nuevoCiclo() {
