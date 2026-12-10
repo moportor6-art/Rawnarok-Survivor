@@ -122,6 +122,15 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0) throw new Error('animación mal: ' + JSON.stringify(r));
   });
   await paso('pausa', async () => { for (let i = 0; i < 30 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops .tarjeta, #subir-ops button, #subir-ops > *').catch(() => {}); await page.waitForTimeout(150); } while (await page.isVisible('#subir')) { await page.click('#subir-ops > *').catch(() => {}); await page.waitForTimeout(150); }
+    for (let i = 0; i < 30; i++) {   // cierra lo que haya abierto (subidas de nivel y el cofre del MVP) antes de pausar
+      const hay = await page.evaluate(() => { if (G.modal === 'panel') PANEL.cerrar(); return G.modal; });
+      if (!hay) break;
+      if (hay === 'subir') await page.click('#subir-ops > *').catch(() => {});
+      await page.waitForTimeout(150);
+    }
+    await page.evaluate(() => { revisarSubida(); });
+    for (let i = 0; i < 30 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops > *').catch(() => {}); await page.waitForTimeout(100); }
+    await page.evaluate(() => { if (G.modal === 'panel') PANEL.cerrar(); });
     await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
   await paso('opciones: gráficos, FPS y sonido', async () => {
     // desde la pausa, con pestañas, y al volver regresa a la pausa
