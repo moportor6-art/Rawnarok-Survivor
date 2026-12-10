@@ -416,6 +416,9 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - Mapas: en vez de IA, volver a renderizar el suelo y los objetos a mayor resolución desde el .rsw/.gnd/.rsm (la cámara RO a 45° ya existe), que da más nitidez real.
 - Ojo: duplica o cuadruplica el tamaño de los recursos y la memoria en el teléfono; hay que medir rendimiento (el dueño ya dijo que el tamaño de la APK no es prioridad).
 - *Límite que fijó el dueño:* solo **mejorar** texturas reales de RO (ampliar/restaurar); nunca generar con IA proyectiles, hechizos, barreras ni arte nuevo.
+- **Método (el mismo del D2 del dueño):** **Real-ESRGAN** (`RealESRGAN_x2plus`, PyTorch en CPU, sin GPU) con un script `tools/upscale.py`. La IA solo escala el **color** sobre fondo neutro; la **transparencia** se escala aparte (bicúbica + umbral suave) para que los bordes no salgan sucios. El resultado se **mezcla ~25 % con un escalado Lanczos** (variable `RO_BLEND`) para no parecer pintura y conservar la textura original. Si se usan modelos x4, se reducen a x2 con Lanczos (queda más nítido).
+- **Mapas:** sin IA (re-render a mayor resolución desde los archivos originales, ver arriba).
+- **Cuándo:** al final, **después de la 1.0** (decisión del dueño).
 
 ### 0.15.3 · Editar el HUD a tu gusto
 Va al final de la fase E porque para entonces ya existen todas las piezas del HUD (minimapa y Navegación 0.10.4, atajos de ítems 0.10.5, barras de Job y SP 0.11, equipo 0.12).
