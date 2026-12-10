@@ -16,6 +16,8 @@ const DESB = (() => {
     emperatriz: { nombre: 'VII · La Emperatriz', logro: 'nivel99',   mods: { area: 0.25, spPct: 0.2 },          desc: '+25% área, +20% SP' },
     muerte:     { nombre: 'XIII · La Muerte',  logro: 'ciclo2',      mods: { dano: 0.35, aspd: 0.15 },          desc: '+35% daño, +15% velocidad de ataque… y el Segador llega 4 min antes', segador: -240 },
   };
+  // 0.21: clases extra (salen del Novato como una 1ª clase): se abren con un logro de cualquiera de tus personajes
+  const CLASE_REQ = { supernovice: 'nivel30', taekwon: 'muertes1000', soullinker: 'mvp10', ninja: 'mundos_todos', gunslinger: 'ciclo2' };
   const pj = () => GUARDADO.pj;
   const logrado = id => !!(pj() && pj().logros && pj().logros[id]);
   const nombreLogro = id => { const l = LOGROS.L.find(x => x.id === id); return l ? l.nombre : id; };
@@ -43,10 +45,13 @@ const DESB = (() => {
     return '';
   }
 
+  const logroCuenta = id => GUARDADO.datos.characters.some(p => p && p.logros && p.logros[id]);
+  const claseAbierta = k => !CLASE_REQ[k] || logroCuenta(CLASE_REQ[k]);
+  const requisitoClase = k => CLASE_REQ[k] ? `Logro «${nombreLogro(CLASE_REQ[k])}» en cualquiera de tus personajes` : '';
   const disponibles = () => Object.keys(ARCANAS).filter(k => logrado(ARCANAS[k].logro));
   function activa() { const k = OPC.datos.arcana; return k && ARCANAS[k] && logrado(ARCANAS[k].logro) ? k : ''; }
   const mods = () => { const k = G && G.arc; return k && ARCANAS[k] ? ARCANAS[k].mods : {}; };
   const segadorAdelanto = () => (G && G.arc && ARCANAS[G.arc] && ARCANAS[G.arc].segador) || 0;
 
-  return { REQ_MUNDO, ARCANAS, mundoAbierto, requisitoMundo, ranuraAbierta, requisitoRanura, logrosCuenta, disponibles, activa, mods, segadorAdelanto, nombreLogro, logrado };
+  return { CLASE_REQ, claseAbierta, requisitoClase, REQ_MUNDO, ARCANAS, mundoAbierto, requisitoMundo, ranuraAbierta, requisitoRanura, logrosCuenta, disponibles, activa, mods, segadorAdelanto, nombreLogro, logrado };
 })();

@@ -200,13 +200,13 @@ const NPC = (() => {
   }
   // Maestros de clase: el cambio también se puede hacer aquí (nivel 10 → 1ª clase, nivel 40 → 2ª)
   function maestro(n, base) {
-    const pj = GUARDADO.pj, k1 = n.k1, c1 = CLASES[k1], c2k = c1.segunda, actual = pj.class || 'novice';
+    const pj = GUARDADO.pj, k1 = n.k1, c1 = CLASES[k1], segs = c1.segundas || [c1.segunda], actual = pj.class || 'novice';
     let texto, lista = null, segunda = false;
     if (actual === 'novice') {
       if (pj.jobLevel >= NIVEL_CAMBIO_CLASE) { texto = `Tienes nivel de Job ${pj.jobLevel}: ya puedes ser ${c1.nombre}.`; lista = [k1]; }
       else texto = `Vuelve con nivel de Job ${NIVEL_CAMBIO_CLASE} y te enseñaré el camino del ${c1.nombre}. Ahora tienes ${pj.jobLevel}.`;
     } else if (actual === k1) {
-      if (pj.jobLevel >= NIVEL_SEGUNDA_CLASE) { texto = `Tienes nivel de Job ${pj.jobLevel}: puedes avanzar a ${CLASES[c2k].nombre}.`; lista = [CUENTA.datos.renacer ? CLASES[c2k].trans : c2k]; segunda = true; }
+      if (pj.jobLevel >= NIVEL_SEGUNDA_CLASE) { texto = `Tienes nivel de Job ${pj.jobLevel}: puedes avanzar a ${segs.map(s => CLASES[s].nombre).join(' o ')}.`; lista = segs.map(s => CUENTA.datos.renacer ? CLASES[s].trans : s); segunda = true; }
       else texto = `Ya eres ${c1.nombre}. Vuelve con nivel de Job ${NIVEL_SEGUNDA_CLASE} para la segunda clase (tienes ${pj.jobLevel}).`;
     } else texto = `Tu clase es ${CLASES[actual].nombre}. Yo solo enseño el camino del ${c1.nombre}.`;
     PANEL.abrir(Object.assign(base, { texto, opciones: lista ? [{ txt: 'Cambiar de clase', fn: () => { PANEL.cerrar(); UI.cambioClase(lista, segunda); } }] : [] }));

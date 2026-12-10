@@ -674,6 +674,7 @@ function crearMonstruo(id) {
 function metaActual() {
   const elegida = OPC.datos.meta && METAS[OPC.datos.meta];
   if (elegida) return OPC.datos.meta;
+  if (METAS[G.P.clase]) return G.P.clase;   // 0.20: una 2-2 es su propia meta
   const cl = CLASES[G.P.clase], base = cl.base || G.P.clase;
   return Object.keys(METAS).find(k => METAS[k].base === base) || '';
 }
@@ -682,7 +683,7 @@ function cartaRecomendada(id) {
   const c = CARTAS[id], m = metaActual();
   return !c.clases || (!!m && c.clases.includes(METAS[m].base));
 }
-const nombresClases = l => l ? l.map(k => CLASES[k].nombre + '/' + CLASES[CLASES[k].segunda].nombre).join(', ') : 'todas las clases';
+const nombresClases = l => l ? l.map(k => CLASES[k].nombre + '/' + (CLASES[k].segundas || [CLASES[k].segunda]).map(s => CLASES[s].nombre).join('/')).join(', ') : 'todas las clases';
 // Elige la mejor opción para la build: habilidad nueva de tu clase → tu habilidad principal → atributo de la build → carta recomendada → lo demás
 function puntajeOpcion(o) {
   const P = G.P, cl = CLASES[P.clase], m = metaActual(), pesos = m ? METAS[m].pesos : {};
@@ -702,15 +703,15 @@ function elegirAuto(ops) { return ops.slice().sort((a, b) => puntajeOpcion(b) - 
 function claseRecomendada(lista) {
   const m = OPC.datos.meta && METAS[OPC.datos.meta] ? OPC.datos.meta : '';
   if (!m) return null;
-  return lista.find(k => k === METAS[m].base || k === m || CLASES[k].base === METAS[m].base) || null;
+  return lista.find(k => k === m || (CLASES[m] && CLASES[m].trans === k)) || lista.find(k => k === METAS[m].base || CLASES[k].base === METAS[m].base) || null;
 }
 
 // ---- Subir de nivel ----
 function revisarSubida() {
   const P = G.P;
   if (P.clase === 'novice' && nivelJob() >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
-  const seg = CLASES[P.clase].segunda;
-  if (seg && nivelJob() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
+  const segs = CLASES[P.clase].segundas || (CLASES[P.clase].segunda ? [CLASES[P.clase].segunda] : null);   // 0.20: dos caminos (Caballero/Cruzado, Wizard/Sabio…)
+  if (segs && nivelJob() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase(segs.map(s => CUENTA.datos.renacer ? CLASES[s].trans : s), true); return; }
   if (G.pendientes > 0) {
     G.pendientes--;
     const ops = opcionesSubida();

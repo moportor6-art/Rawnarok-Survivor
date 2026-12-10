@@ -237,11 +237,13 @@ const UI = (() => {
     for (const id of lista) {
       const c = CLASES[id];
       const cv = document.createElement('canvas'); cv.width = 60; cv.height = 90; cv.dataset.clase = id;
-      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre + (id === rec ? ' · Recomendada' : ''), c.desc, () => {
+      const bloq = !DESB.claseAbierta(id);   // 0.21: las clases extra se abren con logros
+      const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre + (id === rec ? ' · Recomendada' : ''), bloq ? '🔒 ' + DESB.requisitoClase(id) : c.desc, () => {
+        if (bloq) { $('clase-sub').textContent = '🔒 ' + DESB.requisitoClase(id); return; }
         $('clase-tarde').style.display = 'none';
         cambiarClase(id);
         // eligió otra clase distinta de su meta: ¿cambia también la build?
-        const nueva = Object.keys(METAS).find(k => METAS[k].base === (c.base || id));
+        const nueva = METAS[id] ? id : (c.base && METAS[c.base + '']) ? null : Object.keys(METAS).find(k => METAS[k].base === (c.base || id));
         if (rec && id !== rec && nueva && nueva !== OPC.datos.meta) {
           l.style.display = 'none';
           const b = $('clase-build'); b.style.display = ''; b.innerHTML = '';
@@ -256,6 +258,7 @@ const UI = (() => {
         terminar();
       }, cv);
       if (id === rec) t.classList.add('recom');
+      if (bloq) t.classList.add('bloqueada');
       l.appendChild(t);
     }
     ver('clase');

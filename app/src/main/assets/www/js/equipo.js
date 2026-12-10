@@ -8,7 +8,11 @@ const EQUIPO = (() => {
   const TIPO = { arma: 'Arma', escudo: 'Escudo', armadura: 'Armadura', capa: 'Capa', zapatos: 'Zapatos', acc: 'Accesorio', sombrero: 'Sombrero' };
   const SUB = { Dagger: 'Daga', '1hSword': 'Espada', '2hSword': 'Espada a dos manos', Bow: 'Arco', Staff: 'Báculo', '2hStaff': 'Báculo a dos manos', Mace: 'Maza', '1hSpear': 'Lanza', '2hSpear': 'Lanza a dos manos',
                 '1hAxe': 'Hacha', '2hAxe': 'Hacha a dos manos', Katar: 'Katar', Knuckle: 'Puño', Book: 'Libro', Whip: 'Látigo', Musical: 'Instrumento' };
-  const TRANS = { lordknight: 'knight', highwizard: 'wizard', sniper: 'hunter', highpriest: 'priest', assassincross: 'assassin', whitesmith: 'blacksmith' };
+  const TRANS = { lordknight: 'knight', highwizard: 'wizard', sniper: 'hunter', highpriest: 'priest', assassincross: 'assassin', whitesmith: 'blacksmith',
+                 // 0.20/0.21: las clases nuevas usan el equipo de su rama (el item_db de rAthena que traemos solo distingue las 13 clásicas)
+                 crusader: 'knight', sage: 'wizard', bard: 'hunter', monk: 'priest', rogue: 'assassin', alchemist: 'blacksmith',
+                 paladin: 'knight', professor: 'wizard', clown: 'hunter', champion: 'priest', stalker: 'assassin', creator: 'blacksmith',
+                 supernovice: 'swordman', taekwon: 'thief', soullinker: 'mage', ninja: 'assassin', gunslinger: 'hunter' };
   const REFINO_ATK = [0, 2, 3, 5, 7];   // ATK por refinamiento según el nivel del arma (RO pre-renewal)
   const MAX_REF = 10, MAX_MOCHILA = 120;
   const INICIAL = { novice: [1201], swordman: [1101, 1201], mage: [1601, 1201], archer: [1701, 1201], acolyte: [1501, 1201], thief: [1201], merchant: [1301, 1201] };
