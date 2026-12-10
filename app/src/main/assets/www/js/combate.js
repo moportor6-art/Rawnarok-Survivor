@@ -70,9 +70,9 @@ const COMBATE = (() => {
     raydric: [['silencio', 0.1]], khalitzburg: [['silencio', 0.1]], bloody_knight: [['congelar', 0.1]], moonlight: [['congelar', 0.08]], baphomet: [['aturdir', 0.12]],
   };
   const est = () => (G.P.est || (G.P.est = {}));
-  function infligir(tipo, prob, dur) {
+  function infligir(tipo, prob, dur, mvp) {
     const E = ESTADOS[tipo], a = G.D.a; if (!E || G.fin) return false;
-    const res = Math.min(0.8, (a[E.res] || 0) / 100 + a.luk / 200);
+    const res = Math.min(mvp ? 0.5 : 0.8, (a[E.res] || 0) / 100 + a.luk / 200);
     if (Math.random() >= prob * (1 - res)) return false;
     const s = est(); s[tipo] = Math.max(s[tipo] || 0, dur || E.dur);
     G.textos.push({ x: G.P.x, y: G.P.y - 56, v: '¡' + E.nombre + '!', t: 1.1, hab: true, estado: E.color });
@@ -143,15 +143,107 @@ const COMBATE = (() => {
     AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.4, 'monstruo');
   }
   function proyectiles(dt) {
+    avisosAct(dt);
     const l = G.proyMon; if (!l || !l.length) return;
     const P = G.P;
     for (const p of l) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt;
-      if (p.t > 0 && Math.hypot(P.x - p.x, P.y - 12 - p.y) < 18 + p.r) { herirJugador(p.dano, p.e, p.mag ? 'mag' : 'fis'); p.t = 0; if (p.mag) efecto('coldbolt', P.x, P.y, 0.5); }
+      if (p.t > 0 && Math.hypot(P.x - p.x, P.y - 12 - p.y) < 18 + p.r) { herirJugador(p.dano, p.e, p.mag ? 'mag' : 'fis'); if (p.est) infligir(p.est[0], p.est[1], undefined, true); p.t = 0; if (p.mag) efecto('coldbolt', P.x, P.y, 0.5); }
     }
     G.proyMon = l.filter(p => p.t > 0);
   }
 
-  return { golpe, elementoHab, info, ro, infligir, alGolpear, curar, actualizar, inmovil, silenciado, factorVel, hudTxt, ESTADOS, FLECHAS, esFlecha, flechaActiva, gastarFlecha,
+  // ---- Ataques de MVP (0.14.2): cada uno avisa con un círculo o una línea roja en el suelo y pega después; se puede esquivar caminando ----
+  const A = (tipo, o) => Object.assign({ tipo, cd: 8, k: 1.3, dem: 1.1 }, o);
+  const ATQ = {
+    baphomet: [A('meteoros', { nom: 'Meteor Storm', n: 4, r: 70, k: 1.6, mag: true, fx: 'meteor1', esc: 0.7, son: 'wizard_meteor.wav', cd: 9, dem: 1.3 }),
+               A('orbes', { nom: 'Dark Strike', n: 10, k: 0.9, mag: true, color: '#6a2fb0', est: ['maldicion', 0.4], cd: 7 }),
+               A('invocar', { nom: 'Invocación', n: 3, cd: 14 })],
+    golden_bug: [A('anillo', { nom: 'Magnetic Earth', r: 150, k: 1.3, fx: 'earthhit', esc: 1.3, son: 'ef_thunderstorm.wav', est: ['aturdir', 0.5] }),
+                 A('orbes', { nom: 'Spark Shower', n: 8, k: 0.7, color: '#e8c23a', est: ['ceguera', 0.3], cd: 7 }),
+                 A('invocar', { nom: 'Invocación', n: 3, cd: 14 })],
+    moonlight: [A('carga', { nom: 'Lunar Dash', k: 1.3, cd: 7 }),
+                A('anillo', { nom: 'Frost Moon', r: 140, k: 1.2, mag: true, fx: 'icecrash', esc: 1, son: 'ef_icearrow.wav', est: ['maldicion', 0.6] }),
+                A('invocar', { nom: 'Invocación', n: 3, cd: 14 })],
+    eddga: [A('carga', { nom: 'Tiger Charge', k: 1.6, est: ['aturdir', 0.3], cd: 7 }),
+            A('anillo', { nom: 'Roar', r: 180, k: 1.0, fx: 'earthhit', esc: 1.4, son: 'ef_bash.wav', est: ['aturdir', 0.7] }),
+            A('meteoros', { nom: 'Fire Pillar', n: 3, r: 60, k: 1.4, mag: true, fx: 'firehit2', esc: 1.2, son: 'ef_firewall.wav' })],
+    orc_lord: [A('anillo', { nom: 'Earthquake', r: 200, k: 1.5, fx: 'earthhit', esc: 1.7, son: 'ef_bash.wav', est: ['aturdir', 0.5], dem: 1.3 }),
+               A('carga', { nom: 'Orc Rush', k: 1.5, cd: 7 }),
+               A('invocar', { nom: 'Orc Warriors', n: 4, cd: 14 })],
+    ork_hero: [A('anillo', { nom: 'Magnum Break', r: 160, k: 1.7, fx: 'firehit1', esc: 1.4, son: 'ef_magnumbreak.wav' }),
+               A('carga', { nom: 'Bash Charge', k: 1.8, cd: 7 }),
+               A('anillo', { nom: 'Roar', r: 220, k: 0.8, fx: 'earthhit', esc: 1.8, son: 'ef_bash.wav', est: ['aturdir', 0.6], cd: 10, dem: 1.4 })],
+    osiris: [A('orbes', { nom: 'Curse Bolt', n: 6, k: 1.0, mag: true, color: '#8a4fd0', est: ['maldicion', 0.6], cd: 7 }),
+             A('meteoros', { nom: 'Sand Storm', n: 3, r: 90, k: 1.1, fx: 'windhit', esc: 1.4, son: 'ef_thunderstorm.wav', est: ['ceguera', 0.6] }),
+             A('invocar', { nom: 'Mummies', n: 3, cd: 14 })],
+    phreeoni: [A('carga', { nom: 'Blind Dash', k: 1.5, est: ['ceguera', 0.5], cd: 7 }),
+               A('meteoros', { nom: 'Poison Cloud', n: 3, r: 100, k: 0.8, fx: 'venomdust', esc: 1.1, son: 'assasin_venomdust.wav', est: ['veneno', 0.8] }),
+               A('anillo', { nom: 'Wind Burst', r: 170, k: 1.2, fx: 'windhit', esc: 1.6, son: 'ef_thunderstorm.wav' })],
+    dark_lord: [A('meteoros', { nom: 'Meteor Storm', n: 5, r: 70, k: 1.7, mag: true, fx: 'meteor1', esc: 0.7, son: 'wizard_meteor.wav', cd: 9, dem: 1.3 }),
+                A('anillo', { nom: 'Hell Judgment', r: 230, k: 2.0, mag: true, fx: 'lord', esc: 0.55, son: 'ef_thunderstorm.wav', est: ['silencio', 0.5], dem: 1.5, cd: 11 }),
+                A('orbes', { nom: 'Curse', n: 12, k: 0.9, mag: true, color: '#6a2fb0', est: ['maldicion', 0.5], cd: 7 }),
+                A('invocar', { nom: 'Dark Illusion', n: 4, cd: 15 })],
+  };
+  const avisos = () => G.avisos || (G.avisos = []);
+  function pega(x, y, r, dano, a) {   // el golpe cae: pega si sigues dentro del círculo
+    const P = G.P; if (G.fin || Math.hypot(P.x - x, P.y - y) > r + 8) return;
+    herirJugador(dano, null, a.mag ? 'mag' : 'fis');
+    if (a.est) infligir(a.est[0], a.est[1], undefined, true);
+  }
+  function lanzar(e, a) {
+    const P = G.P, dano = e.dano * a.k;
+    G.textos.push({ x: e.x, y: e.y - e.m.tam - 34, v: a.nom + '!!', t: 1.5, hab: true });
+    if (a.tipo === 'meteoros' || a.tipo === 'anillo') {
+      const puntos = a.tipo === 'anillo' ? [[e.x, e.y]] : Array.from({ length: a.n }, (_, i) => i ? [P.x + azarMvp(-150, 150), P.y + azarMvp(-110, 110)] : [P.x, P.y]);
+      puntos.forEach(([x, y], i) => avisos().push({ x, y, r: a.r, t: a.dem + i * 0.15, d: a.dem + i * 0.15, fn: () => {
+        if (a.fx) efecto(a.fx, x, y, a.esc || 1); if (a.son && i === 0) AUDIO.sfx(a.son, 0.7);
+        pega(x, y, a.r, dano, a);
+      } }));
+    } else if (a.tipo === 'orbes') {
+      const base = Math.random() * 6.28, mag = !!a.mag;
+      for (let i = 0; i < a.n; i++) {
+        const an = base + i * 6.2832 / a.n, v = mag ? 200 : 230;
+        (G.proyMon || (G.proyMon = [])).push({ x: e.x, y: e.y - 14, vx: Math.cos(an) * v, vy: Math.sin(an) * v, t: 2.4, dano, mag, flecha: false, color: a.color, r: 7, e: null, est: a.est });
+      }
+      AUDIO.sfx('wizard_stormgust.wav', 0.5);
+    } else if (a.tipo === 'carga') {
+      const an = Math.atan2(P.y - e.y, P.x - e.x), L = 420;
+      avisos().push({ linea: true, x: e.x, y: e.y, x2: e.x + Math.cos(an) * L, y2: e.y + Math.sin(an) * L, w: e.m.tam * 1.6, t: 0.9, d: 0.9, fn: () => {
+        e.cvx = Math.cos(an) * 480; e.cvy = Math.sin(an) * 480; e.cargaT = 0.6; e.cargaA = a; AUDIO.sfx('charge.wav', 0.6);
+      } });
+    } else if (a.tipo === 'invocar') {
+      const ids = [...new Set(G.mundo.oleadas.flatMap(o => o.ids))].filter(id => MONSTRUOS[id] && !MONSTRUOS[id].jefe);
+      for (let i = 0; i < a.n && ids.length; i++) {
+        const m = crearMonstruo(ids[Math.floor(Math.random() * ids.length)]);
+        if (m) { const an = Math.random() * 6.28; m.x = e.x + Math.cos(an) * 60; m.y = e.y + Math.sin(an) * 60; if (!MAPA.libre(m.x, m.y)) { m.x = e.x; m.y = e.y; } efecto('recovery', m.x, m.y, 0.4); }
+      }
+    }
+  }
+  const azarMvp = (a, b) => a + Math.random() * (b - a);
+  function mvp(e, dt) {   // devuelve true mientras el MVP embiste (el bucle principal no lo mueve)
+    const L = ATQ[e.spr]; if (!L || G.fin) return false;
+    const P = G.P;
+    if (e.cargaT > 0) {
+      e.cargaT -= dt; MAPA.mover(e, e.cvx * dt, e.cvy * dt);
+      if (Math.hypot(P.x - e.x, P.y - e.y) < e.m.tam + 16 && !e.cargaGolpe) { e.cargaGolpe = true; pega(P.x, P.y, 4, e.dano * e.cargaA.k, e.cargaA); }
+      if (e.cargaT <= 0) e.cargaGolpe = false;
+      return true;
+    }
+    if (Math.hypot(P.x - e.x, P.y - e.y) > 650) return false;
+    e.cdA = (e.cdA === undefined ? 3 + Math.random() * 3 : e.cdA) - dt;
+    if (e.cdA > 0) return false;
+    const a = L[Math.floor(Math.random() * L.length)];
+    e.cdA = a.cd * (0.85 + Math.random() * 0.3) / (1 + 0.1 * (G.ciclo || 0));
+    lanzar(e, a);
+    return false;
+  }
+  function avisosAct(dt) {
+    const l = G.avisos; if (!l || !l.length) return;
+    for (const a of l) { a.t -= dt; if (a.t <= 0) a.fn(); }
+    G.avisos = l.filter(a => a.t > 0);
+  }
+
+  return { mvp, lanzar, ATQ, avisosAct, golpe, elementoHab, info, ro, infligir, alGolpear, curar, actualizar, inmovil, silenciado, factorVel, hudTxt, ESTADOS, FLECHAS, esFlecha, flechaActiva, gastarFlecha,
            rango, disparar, proyectiles, municion, alUsar, asegurar, usaArco, NOM_EL, NOM_RAZA, NOM_TAM, porElemento, TAM_ARMA, MOB_EST, RANGO };
 })();

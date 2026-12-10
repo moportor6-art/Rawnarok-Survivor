@@ -399,6 +399,7 @@ function actualizar(dt) {
     if (e.veneno) { e.veneno.t -= dt; e.vida -= e.veneno.dps * dt; if (e.vida <= 0) { morir(e); continue; } if (e.veneno.t <= 0) e.veneno = null; }
     e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
+    if (e.m.mvp && COMBATE.mvp(e, dt)) continue;           // ataques de MVP (0.14.2)
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
     const rg = COMBATE.rango(e);
     let v = e.m.vel * (e.lento > 0 ? 0.5 : 1);

@@ -637,6 +637,31 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/15-combate.png` });
     await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 1; pj.jobLevel = 1; pj.skills = {}; pj.skillPoints = 0; pj.equipment = {}; pj.inventory = []; pj.armaDada = false; CUENTA.datos.inventario = {}; GUARDADO.guardar(); });
   });
+  await paso('ataques de MVP: los 9 avisan, pegan, invocan y no rompen nada', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = { mvps: Object.keys(COMBATE.ATQ).length, ataques: 0, avisos: 0, danio: 0, invocados: 0, proy: 0 };
+      G.D.esquiva = 0; G.P.inv = 0; G.revivir = 9; G.P.vida = G.D.vidaMax = 1e6;
+      for (const id of Object.keys(COMBATE.ATQ)) {
+        const e = crearMonstruo(id); if (!e) continue; e.x = G.P.x + 80; e.y = G.P.y;
+        for (const a of COMBATE.ATQ[id]) {
+          const n0 = G.enemigos.length, v0 = G.P.vida;
+          COMBATE.lanzar(e, a); o.ataques++; o.avisos += (G.avisos || []).length;
+          G.P.x += 0; for (let i = 0; i < 12; i++) COMBATE.avisosAct(0.2);
+          if (a.tipo === 'carga') { COMBATE.mvp(e, 0.016); }
+          if (a.tipo === 'invocar') o.invocados += G.enemigos.length - n0;
+          if (a.tipo === 'orbes') o.proy += (G.proyMon || []).length;
+          o.danio += v0 - G.P.vida; G.P.vida = G.D.vidaMax; G.proyMon = [];
+        }
+        e.vida = 0;
+      }
+      G.P.est = {}; G.enemigos = G.enemigos.filter(e => e.vida > 0);
+      return o;
+    });
+    if (r.mvps !== 9 || r.ataques < 26 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
+    await page.screenshot({ path: `${OUT}/16-mvp-ataques.png` });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });

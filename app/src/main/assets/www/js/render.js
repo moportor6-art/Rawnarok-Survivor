@@ -282,6 +282,18 @@ const RENDER = (() => {
     ctx.setTransform(dpr * esc, 0, 0, dpr * esc, -cx * esc * dpr, -cy * esc * dpr);
     MAPA.dibujarSuelo(ctx, cx, cy, vw, vh);
 
+    for (const a of (G.avisos || [])) {   // avisos de los ataques de MVP: círculo o línea roja que se llena antes del golpe
+      const k = 1 - a.t / a.d, pul = 0.5 + Math.sin(G.t * 14) * 0.15;
+      ctx.save(); ctx.strokeStyle = `rgba(255,70,50,${0.55 + pul * 0.4})`; ctx.fillStyle = `rgba(255,50,40,${0.12 + pul * 0.1})`; ctx.lineWidth = 3;
+      if (a.linea) {
+        const dx = a.x2 - a.x, dy = a.y2 - a.y, l = Math.hypot(dx, dy) || 1;
+        ctx.lineCap = 'round'; ctx.globalAlpha = 0.25 + k * 0.4; ctx.strokeStyle = '#ff4a3a'; ctx.lineWidth = a.w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + dx * k, a.y + dy * k); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = `rgba(255,90,60,${0.18 + k * 0.3})`; ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * k, a.r * 0.55 * k, 0, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+    }
     for (const z of G.zonas) {   // muros de fuego, trampas y zonas
       if (z.trampa) {   // trampa armada: placa metálica que parpadea
         const on = z.edad >= z.arma && Math.floor(z.edad * 3) % 2;
