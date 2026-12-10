@@ -414,7 +414,7 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - Sprites (monstruos, personaje por capas, NPC, efectos, interfaz): ampliarlos con un modelo para pixel art, sin tocar los originales; los de la opción Mejorada viven en carpetas aparte (`assets/hd/…`) y se cargan solo si se elige.
 - Mapas: en vez de IA, volver a renderizar el suelo y los objetos a mayor resolución desde el .rsw/.gnd/.rsm (la cámara RO a 45° ya existe), que da más nitidez real.
 - Ojo: duplica o cuadruplica el tamaño de los recursos y la memoria en el teléfono; hay que medir rendimiento (el dueño ya dijo que el tamaño de la APK no es prioridad).
-- *Excepción a la regla de "solo recursos originales":* es una versión ampliada del propio arte de RO, opcional, y pedida por el dueño.
+- *Límite que fijó el dueño:* solo **mejorar** texturas reales de RO (ampliar/restaurar); nunca generar con IA proyectiles, hechizos, barreras ni arte nuevo.
 
 ### 0.15.3 · Editar el HUD a tu gusto
 Va al final de la fase E porque para entonces ya existen todas las piezas del HUD (minimapa y Navegación 0.10.4, atajos de ítems 0.10.5, barras de Job y SP 0.11, equipo 0.12).
