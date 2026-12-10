@@ -236,7 +236,7 @@ const UI = (() => {
   function cambiarOpciones() { if (G && G.rerolls > 0) { G.rerolls--; G.modoDestierro = false; subida(opcionesSubida()); } }
   function cambioClase(lista, segunda = false) {
     G.modal = 'clase'; ENTRADA.soltar(); $('clase-tarde').style.display = '';
-    $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
+    $('clase-titulo').textContent = segunda === 'tercera' ? '¡Tercera clase!' : segunda ? '¡Segunda clase!' : 'Cambio de clase';
     $('clase-sub').textContent = segunda ? 'Tu clase avanza: conservas todas tus habilidades' : 'Elige tu primera clase';
     const l = $('clase-ops'); l.innerHTML = ''; $('clase-build').style.display = 'none'; l.style.display = '';
     const rec = claseRecomendada(lista);

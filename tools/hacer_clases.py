@@ -34,7 +34,13 @@ C = {
  'soullinker': ('소울링커', '소울링커', '소울링커', '소울링커', ['Staff', 'Dagger']),
  'ninja':     ('닌자', '닌자', '닌자', '닌자', ['Shuriken', 'Dagger']),
  'gunslinger': ('건너', '건너', '건너', '건너', ['Gun']),
+ # 0.36: terceras clases (solo cuerpo; las armas usan las de su clase anterior)
+ 'runeknight': ('룬나이트', '룬나이트', None, None, []), 'royalguard': ('가드', '가드', None, None, []), 'ranger': ('레인져', '레인져', None, None, []),
+ 'warlock': ('워록', '워록', None, None, []), 'sorcerer': ('소서러', '소서러', None, None, []), 'archbishop': ('아크비숍', '아크비숍', None, None, []),
+ 'mechanic': ('미케닉', '미케닉', None, None, []), 'guillotine': ('길로틴크로스', '길로틴크로스', None, None, []), 'shadowchaser': ('쉐도우체이서', '쉐도우체이서', None, None, []),
+ 'minstrel': ('민스트럴', '원더러', None, None, []), 'sura': ('슈라', '슈라', None, None, []), 'genetic': ('제네릭', '제네릭', None, None, []),
 }
+if len(sys.argv) > 3 and sys.argv[3] != '-': C = {k: v for k, v in C.items() if k in sys.argv[3].split(',')}   # 0.36: solo estas clases
 TIPOS_KR = {'단검': 'Dagger', '검': '1hSword', '양손검': '2hSword', '창': '1hSpear', '양손창': '2hSpear', '도끼': '1hAxe', '양손도끼': '2hAxe', '클럽': 'Mace',
             '롯드': 'Staff', '활': 'Bow', '책': 'Book', '악기': 'Musical', '채찍': 'Whip', '카타르_카타르': 'Katar', '수리검': 'Shuriken'}
 GUN_ID = '13150'   # la pistola del Pistolero (único tipo)

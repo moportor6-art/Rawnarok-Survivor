@@ -113,6 +113,7 @@ const CLASES = {
   whitesmith:    { nombre: 'Whitesmith',     base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Herrero trascendente.', mods: { vidaMax: 150, dano: 0.1 } },
 };
 const NIVEL_SEGUNDA_CLASE = 40;
+const NIVEL_TERCERA_CLASE = 40;   // 0.36: de la clase trascendente a la tercera clase
 // Combos de cartas: tener todas las cartas del combo da un bono extra
 const COMBOS = [
   { nombre: 'Praderas de Prontera', cartas: ['poring', 'drops', 'lunatic'], mods: { expPct: 0.1, luk: 5 }, desc: '+10% experiencia, +5 Suerte' },

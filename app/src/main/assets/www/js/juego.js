@@ -780,7 +780,7 @@ function elegirAuto(ops) { return ops.slice().sort((a, b) => puntajeOpcion(b) - 
 function claseRecomendada(lista) {
   const m = OPC.datos.meta && METAS[OPC.datos.meta] ? OPC.datos.meta : '';
   if (!m) return null;
-  return lista.find(k => k === m || (CLASES[m] && CLASES[m].trans === k)) || lista.find(k => k === METAS[m].base || CLASES[k].base === METAS[m].base) || null;
+  return lista.find(k => k === m || (CLASES[m] && CLASES[m].trans === k) || (CLASES[m] && CLASES[CLASES[m].trans] && CLASES[CLASES[m].trans].tercera === k)) || lista.find(k => k === METAS[m].base || CLASES[k].base === METAS[m].base) || null;
 }
 
 // ---- Subir de nivel ----
@@ -789,6 +789,7 @@ function revisarSubida() {
   if (P.clase === 'novice' && nivelJob() >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
   const segs = CLASES[P.clase].segundas || (CLASES[P.clase].segunda ? [CLASES[P.clase].segunda] : null);   // 0.20: dos caminos (Caballero/Cruzado, Wizard/Sabio…)
   if (segs && nivelJob() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase(segs.map(s => CUENTA.datos.renacer ? CLASES[s].trans : s), true); return; }
+  if (CLASES[P.clase].tercera && nivelJob() >= NIVEL_TERCERA_CLASE && !G.cambio3) { G.cambio3 = true; UI.cambioClase([CLASES[P.clase].tercera], 'tercera'); return; }   // 0.36
   if (G.pendientes > 0) {
     G.pendientes--;
     const ops = opcionesSubida();

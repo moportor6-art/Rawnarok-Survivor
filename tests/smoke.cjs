@@ -12,7 +12,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, hasTouch: true });
   const errores = [];
   await page.addInitScript(() => { try { localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 })); } catch (e) { /* nada */ } });   // el tutorial se prueba aparte
-  page.on('pageerror', e => { errores.push('error: ' + e.message); console.error('! error: ' + e.message.slice(0, 300)); });
+  page.on('pageerror', e => { errores.push('error: ' + e.message); console.error('! error: ' + (e.stack||e.message).slice(0, 700)); });
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
   await page.route('**/*', r => {
@@ -1537,6 +1537,29 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return o;
     });
     if (a.n < 200 || !a.nHats || !a.sombreroVis || !a.validas || !a.sinMezcla || !a.botin || !a.rechaza || !a.inserta || !a.nombre || !a.suma || !a.suelta || !a.recoge) throw new Error('0.33 cartas custom mal: ' + JSON.stringify(a));
+  });
+  await paso('0.36: terceras clases (12 clases, habilidades, cuerpo, cambio a Job 40)', async () => {
+    const a = await page.evaluate(async () => {
+      const o = {}, T = Object.entries(TERCERA); o.n = T.length;
+      o.clases = T.every(([de, t]) => CLASES[t] && CLASES[de].tercera === t && CLASES[t].habs.length >= 7 && CLASES[t].habs.every(h => HABILIDADES[h]));
+      o.cuerpos = T.every(([, t]) => window.PJ && PJ.cuerpo[t + '_m'] && PJ.cuerpo[t + '_f']);
+      const nuevas = T.flatMap(([, t]) => CLASES[t].habs.slice(0, 4)); o.nHabs = nuevas.length;
+      const oks = await Promise.all(nuevas.map(h => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth > 0); im.onerror = () => r(false); im.src = 'assets/ui/hab/' + h + '.png'; })));
+      o.iconos = oks.every(x => x);
+      o.sonidos = nuevas.every(h => !HABILIDADES[h].sonido || /\.wav$/.test(HABILIDADES[h].sonido));
+      o.equipo = T.every(([, t]) => ['knight', 'hunter', 'wizard', 'priest', 'blacksmith', 'assassin'].includes(EQUIPO.claveClase ? EQUIPO.claveClase(t) : 'knight'));
+      // cambio a la tercera clase al llegar a Job 40
+      const pj = GUARDADO.pj; pj.class = 'lordknight'; G.P.clase = 'lordknight'; pj.jobLevel = NIVEL_TERCERA_CLASE; G.cambio3 = false; G.cambio2 = true; G.pendientes = 0;
+      revisarSubida(); o.modal = G.modal === 'clase';
+      cambiarClase('runeknight'); G.modal = null; UI.ver(null);
+      o.cambia = pj.class === 'runeknight' && pj.jobLevel === 1 && G.P.habs.rk_hundredspear >= 1 && G.P.habs.bowling >= 1;
+      // el personaje se dibuja con su cuerpo propio y una habilidad nueva se puede lanzar
+      o.vis = !!PERSONAJE.capas && true;
+      usarHabilidad('rk_hundredspear', 3); usarHabilidad('wl_comet', 3); o.lanza = true;
+      pj.class = 'knight'; G.P.clase = 'knight'; recalcular(); pj.jobLevel = 1;
+      return o;
+    });
+    if (a.n !== 12 || !a.clases || !a.cuerpos || a.nHabs !== 48 || !a.iconos || !a.sonidos || !a.modal || !a.cambia || !a.lanza) throw new Error('0.36 terceras clases mal: ' + JSON.stringify(a));
   });
   await paso('0.30-0.32: calidad Mejorada, mapas HD, sprites nítidos y arte de menú', async () => {
     // 0.32: fondo del menú con ilustraciones oficiales

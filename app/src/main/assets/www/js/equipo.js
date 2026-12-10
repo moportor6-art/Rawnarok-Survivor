@@ -12,6 +12,7 @@ const EQUIPO = (() => {
                  // 0.20/0.21: las clases nuevas usan el equipo de su rama (el item_db de rAthena que traemos solo distingue las 13 clásicas)
                  crusader: 'knight', sage: 'wizard', bard: 'hunter', monk: 'priest', rogue: 'assassin', alchemist: 'blacksmith',
                  paladin: 'knight', professor: 'wizard', clown: 'hunter', champion: 'priest', stalker: 'assassin', creator: 'blacksmith',
+                 runeknight: 'knight', royalguard: 'knight', ranger: 'hunter', warlock: 'wizard', sorcerer: 'wizard', archbishop: 'priest', mechanic: 'blacksmith', guillotine: 'assassin', shadowchaser: 'assassin', minstrel: 'hunter', sura: 'priest', genetic: 'blacksmith',
                  supernovice: 'swordman', taekwon: 'thief', soullinker: 'mage', ninja: 'assassin', gunslinger: 'hunter' };
   const REFINO_ATK = [0, 2, 3, 5, 7];   // ATK por refinamiento según el nivel del arma (RO pre-renewal)
   const MAX_REF = 10, MAX_MOCHILA = 120;

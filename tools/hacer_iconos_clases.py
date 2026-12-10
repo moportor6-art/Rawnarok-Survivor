@@ -18,6 +18,9 @@ ICONOS = dict(shieldcharge='cr_shieldcharge', holycross='cr_holycross', grandcro
   estin='sl_stin', eswoo='sl_swoo', esma='sl_sma', kaina='sl_kaina',
   syuriken='nj_syuriken', kouenka='nj_kouenka', hyousensou='nj_hyousensou', ninpou='nj_ninpou',
   tripleaction='gs_tripleaction', rapidshower='gs_rapidshower', desperado='gs_desperado', snakeeye='gs_snakeeye')
+
+# 0.36: terceras clases (el id de la habilidad es el nombre del ícono)
+for _n in ['rk_hundredspear', 'rk_ignitionbreak', 'rk_dragonbreath', 'rk_dragontraining', 'lg_cannonspear', 'lg_overbrand', 'lg_moonslasher', 'lg_prestige', 'ra_aimedbolt', 'ra_arrowstorm', 'ra_clusterbomb', 'ra_wugmastery', 'wl_chainlightning', 'wl_comet', 'wl_crimsonrock', 'wl_soulexpansion', 'so_varetyr_spear', 'so_diamonddust', 'so_earthgrave', 'so_el_control', 'ab_adoramus', 'ab_judex', 'ab_renovatio', 'ab_oratio', 'nc_pilebunker', 'nc_armscannon', 'nc_flamelauncher', 'nc_trainingaxe', 'gc_crossripperslasher', 'gc_counterslash', 'gc_venompressure', 'gc_poisoningweapon', 'sc_triangleshot', 'sc_feintbomb', 'sc_maelstrom', 'sc_autoshadowspell', 'wm_severe_rainstorm', 'wm_metalicsound', 'wm_frigg_song', 'wm_lesson', 'sr_skynetblow', 'sr_tigercannon', 'sr_earthshaker', 'sr_powervelocity', 'gn_cart_tornado', 'gn_cartcannon', 'gn_demonic_fire', 'gn_s_pharmacy']: ICONOS[_n] = _n
 OUT = os.path.join(WWW, 'assets/ui/hab'); os.makedirs(OUT, exist_ok=True)
 for k, v in ICONOS.items():
     e = ents.get((U + v + '.bmp').lower())

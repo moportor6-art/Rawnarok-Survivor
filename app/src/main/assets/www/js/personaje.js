@@ -5,7 +5,9 @@ const PERSONAJE = (() => {
   const OFF = window.PJ_EQ ? (D.paletas.push(...window.PJ_EQ.paletas), D.paletas.length - window.PJ_EQ.paletas.length) : 0;   // las paletas de sombreros y escudos se suman a las del personaje
   const OFA = window.PJ_ARM ? (D.paletas.push(...window.PJ_ARM.paletas), D.paletas.length - window.PJ_ARM.paletas.length) : 0;   // 0.15.2: paletas de las armas visibles
   const TRANS = { lordknight: 'knight', highwizard: 'wizard', sniper: 'hunter', highpriest: 'priest', assassincross: 'assassin', whitesmith: 'blacksmith',
-                   paladin: 'crusader', professor: 'sage', clown: 'bard', champion: 'monk', stalker: 'rogue', creator: 'alchemist' };   // 0.20: trascendentes de las 2-2
+                   paladin: 'crusader', professor: 'sage', clown: 'bard', champion: 'monk', stalker: 'rogue', creator: 'alchemist',
+                   // 0.36: terceras clases (usan las armas de su clase anterior)
+                   runeknight: 'knight', royalguard: 'crusader', ranger: 'hunter', warlock: 'wizard', sorcerer: 'sage', archbishop: 'priest', mechanic: 'blacksmith', guillotine: 'assassin', shadowchaser: 'rogue', minstrel: 'bard', sura: 'monk', genetic: 'alchemist' };   // 0.20: trascendentes de las 2-2
   const BASE = { nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 };   // -1: ropa con su color original
   // La apariencia es del personaje activo (ro-guardado, 0.10.1); sin personaje elegido, la de por defecto
   const confPj = () => (GUARDADO.pj ? GUARDADO.pj.apariencia : null);
