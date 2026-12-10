@@ -13,7 +13,7 @@ const GUARDADO = (() => {
       id: nuevoId(), created: Date.now(),
       apariencia: Object.assign({ nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 }, apariencia),
       cuenta: { zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0, inventario: {} },
-      records: {}, meta: '', auto: false,
+      records: {}, meta: '', auto: false, repartir: 'auto',
       // para las versiones que siguen (nivel permanente, Status, Skill, equipo)
       class: 'novice', baseLevel: 1, jobLevel: 1, exp: 0, jobExp: 0,
       stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, statPoints: 0, skills: {}, skillPoints: 0,
@@ -22,6 +22,7 @@ const GUARDADO = (() => {
     }, extra);
   }
   // Completa lo que falte (guardados de versiones anteriores o importados a medias)
+  const CLASES_VALIDAS = c => typeof c === 'string' && (typeof CLASES === 'undefined' || !!CLASES[c]);   // CLASES (datos.js) se carga después de este archivo
   function normalizar(d) {
     const o = Object.assign(vacio(), d || {});
     const lista = Array.isArray(o.characters) ? o.characters.slice(0, RANURAS) : [];
@@ -33,6 +34,9 @@ const GUARDADO = (() => {
       r.apariencia = Object.assign(base.apariencia, p.apariencia || {});
       r.cuenta = Object.assign({ zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0, inventario: {} }, p.cuenta || {});
       r.records = p.records || {};
+      r.stats = Object.assign({ str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, p.stats || {});
+      r.baseLevel = Math.max(1, Math.min(99, +r.baseLevel || 1)); r.exp = Math.max(0, +r.exp || 0); r.statPoints = Math.max(0, +r.statPoints || 0);
+      if (!CLASES_VALIDAS(r.class)) r.class = 'novice';
       return r;
     });
     if (!(o.activo >= 0 && o.characters[o.activo])) o.activo = -1;

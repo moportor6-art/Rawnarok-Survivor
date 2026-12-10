@@ -217,3 +217,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 .slot-item em { position: absolute; right: 2px; bottom: 0; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
 .slot-item small { position: absolute; left: 2px; top: 0; font-size: 8px; color: #cdd8f5; text-shadow: 0 0 2px #000; }
 .slot-item.vacio { opacity: 0.4; }
+
+#h-bt button { width: 38px; font-size: 11px; }
+#h-status.puntos { animation: pt 1s infinite alternate; }
+@keyframes pt { from { filter: none; } to { filter: brightness(1.6) drop-shadow(0 0 4px #ffe14a); } }
+#clase-tarde { margin-top: 6px; min-width: 160px; }

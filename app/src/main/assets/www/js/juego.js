@@ -23,6 +23,11 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
     enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [], nombres: {},
     aparecer: 0, jefesHechos: 0, ciclo: 0, mvps: 0, jefe: null, aviso: null, D: null,
   };
+  const pj = GUARDADO.pj;
+  if (pj) {   // 0.10.6: atributos y clase permanentes del personaje; los puntos de la salida se suman encima
+    Object.assign(G.P.attr, pj.stats);
+    if (pj.class && CLASES[pj.class]) { G.P.clase = pj.class; darHabilidadesClase(G.P, pj.class); }
+  }
   recalcular();
   G.P.vida = G.D.vidaMax;
   G.mapa = mapa;
@@ -449,6 +454,7 @@ function actualizar(dt) {
   for (const x of G.textos) { x.t -= dt; x.y -= 30 * dt; }
   G.textos = G.textos.filter(x => x.t > 0);
 
+  if ((G.svT = (G.svT || 0) + dt) > 10) { G.svT = 0; guardarBase(); }
   if (revisarRegreso()) return;
   if (G.t >= DURACION * (G.ciclo + 1) && !G.fin) nuevoCiclo();
   if (!G.modal && !G.fin) revisarSubida();
@@ -477,6 +483,7 @@ function recoger(b) {
   const P = G.P;
   if (b.tipo === 'exp') {
     P.exp += b.v;
+    if (!G.ciudad) ganarBase(b.v);
     const antes = P.nivel;
     while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.2 + P.nivel * P.nivel * 0.07); G.pendientes++; }
     if (P.nivel > antes) { efecto('h_levelup', P.x, P.y, 0.6); AUDIO.sfx('levelup.wav', 0.8); }
@@ -579,9 +586,9 @@ function claseRecomendada(lista) {
 // ---- Subir de nivel ----
 function revisarSubida() {
   const P = G.P;
-  if (P.clase === 'novice' && P.nivel >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
+  if (P.clase === 'novice' && nivelBase() >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
   const seg = CLASES[P.clase].segunda;
-  if (seg && P.nivel >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
+  if (seg && nivelBase() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
   if (G.pendientes > 0) {
     G.pendientes--;
     const ops = opcionesSubida();
@@ -622,12 +629,72 @@ function aplicarOpcion(o) {
   else if (o.tipo === 'attr') P.attr[o.id] += PUNTOS_ATRIBUTO;
   recalcular();
 }
+// Las habilidades de tu clase quedan aprendidas en nivel 1 para siempre (hasta la ventana Skill, 0.11.4)
+function darHabilidadesClase(P, id) {
+  const cl = CLASES[id];
+  for (const k of [...(cl.base ? CLASES[cl.base].habs : []), ...(id === 'novice' ? [] : cl.habs)]) if (!P.habs[k]) P.habs[k] = 1;
+}
 function cambiarClase(id) {
   G.P.clase = id;
-  G.P.habs[CLASES[id].habs[0]] = 1;   // la habilidad principal de la clase llega de regalo
+  darHabilidadesClase(G.P, id);
+  if (GUARDADO.pj) { GUARDADO.pj.class = id; GUARDADO.guardar(); }   // la clase es del personaje, no de la salida
   recalcular();
   G.aviso = { txt: '¡Ahora eres ' + CLASES[id].nombre + '!', t: 3 };
   efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.8);
+}
+
+// ---- Nivel base permanente, puntos de estadística y Status (0.10.6) ----
+const nivelBase = () => (GUARDADO.pj ? GUARDADO.pj.baseLevel : 1);
+function pesosAuto() {   // a dónde van los puntos con el reparto Auto: la build de tu clase meta
+  const m = OPC.datos.meta && METAS[OPC.datos.meta] ? OPC.datos.meta : '';
+  let k = m;
+  if (!k) { const cl = CLASES[(GUARDADO.pj && GUARDADO.pj.class) || 'novice'], base = cl.base || (GUARDADO.pj && GUARDADO.pj.class); k = Object.keys(METAS).find(x => METAS[x].base === base) || ''; }
+  return k ? METAS[k].pesos : { str: 1, agi: 1, vit: 2, int: 1, dex: 1, luk: 0.5 };
+}
+function gastarPunto(k) {   // sube un atributo permanente con puntos libres, al costo de RO
+  const pj = GUARDADO.pj; if (!pj) return false;
+  const v = pj.stats[k], c = costoStat(v);
+  if (v >= STAT_MAX || pj.statPoints < c) return false;
+  pj.stats[k]++; pj.statPoints -= c;
+  if (G && G.P) { G.P.attr[k]++; recalcular(); }
+  G && (G.baseSucia = true);
+  return true;
+}
+function repartirAuto() {   // gasta todos los puntos libres según la build (el atributo más atrasado respecto a su peso)
+  const pj = GUARDADO.pj; if (!pj) return 0;
+  const pesos = pesosAuto(); let gastados = 0;
+  for (let i = 0; i < 2000; i++) {
+    let mejor = null, ms = Infinity;
+    for (const k in pesos) { if (pj.stats[k] >= STAT_MAX || costoStat(pj.stats[k]) > pj.statPoints) continue; const sc = pj.stats[k] / pesos[k]; if (sc < ms) { ms = sc; mejor = k; } }
+    if (!mejor) break;
+    gastarPunto(mejor); gastados++;
+  }
+  return gastados;
+}
+function ganarBase(v) {
+  const pj = GUARDADO.pj; if (!pj || pj.baseLevel >= NIVEL_MAX) return;
+  pj.exp += v * factorExpMapa(G.mapa, pj.baseLevel); G.baseSucia = true;
+  let subio = 0;
+  while (pj.baseLevel < NIVEL_MAX && pj.exp >= expBase(pj.baseLevel)) {
+    pj.exp -= expBase(pj.baseLevel); pj.baseLevel++; pj.statPoints += puntosPorNivel(pj.baseLevel); subio++;
+  }
+  if (!subio) return;
+  const gastados = pj.repartir === 'auto' ? repartirAuto() : 0;
+  G.aviso = { txt: `Nivel base ${pj.baseLevel}` + (pj.repartir === 'auto' ? (gastados ? ` · puntos repartidos (Auto)` : '') : ` · ${pj.statPoints} puntos libres`), t: 3, chico: true };
+  efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.7);
+  GUARDADO.guardar(); G.baseSucia = false;
+}
+function guardarBase() { if (G && G.baseSucia) { G.baseSucia = false; GUARDADO.guardar(); } }
+function morirBase() {   // morir: −1% de la exp del nivel base (sin bajar de nivel)
+  const pj = GUARDADO.pj; if (pj) { pj.exp = Math.max(0, pj.exp - Math.round(expBase(pj.baseLevel) * 0.01)); GUARDADO.guardar(); }
+}
+function reiniciarStats() {   // el Instructor: devuelve todos los puntos gastados
+  const pj = GUARDADO.pj; if (!pj) return;
+  let total = 0; for (let n = 2; n <= pj.baseLevel; n++) total += puntosPorNivel(n);
+  pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; pj.statPoints = total;
+  if (G && G.P) { Object.assign(G.P.attr, pj.stats); recalcular(); }
+  if (pj.repartir === 'auto') repartirAuto();
+  GUARDADO.guardar();
 }
 
 // Récord del mapa: mejor tiempo, si lo superaste (sobreviviste un ciclo) y MVP derrotados en total
@@ -642,7 +709,7 @@ function registrarRecord(supero) {
 }
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
-  if (!victoria) G.zeny = Math.floor(G.zeny * 0.8);   // morir: pierdes el 20% del zeny ganado en la salida (los ahorros no se tocan)
+  if (!victoria) { G.zeny = Math.floor(G.zeny * 0.8); morirBase(); }   // morir: pierdes el 20% del zeny ganado en la salida (los ahorros no se tocan)
   CUENTA.ganar(G.zeny);
   const nuevo = registrarRecord(victoria || G.ciclo > 0);
   UI.fin(victoria, nuevo);

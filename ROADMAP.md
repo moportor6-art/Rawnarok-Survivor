@@ -277,9 +277,9 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - Poción Roja en partida: cura al instante (las pociones que caen siguen igual).
 - ✔ comprar, usar en partida, quedan guardadas.
 
-### 🟡 0.10.6 · Salidas de caza sin límite (parte 1 hecha)
+### ✅ 0.10.6 · Salidas de caza sin límite
 **Hecho (parte 1):** sin reloj: cada 15 min empieza un **ciclo** (mundo superado la primera vez, jefes y MVP vuelven a salir, +35% de vida y daño por ciclo, "Ciclo N" en el HUD); morir = −20% del zeny de la salida; zeny por monstruo `exp × 0.5` (MVP +400, jefe +80) y sin el ×1.5; salir por el portal o por Ala de Mariposa guarda récord; récords con MVP derrotados; nivel recomendado por mundo en el teletransporte; Poción Naranja (ícono `주홍포션`) y teclas F1–F6.
-**Pendiente (parte 2):** nivel base/Job permanentes con la barra doble y el −1% de exp al morir, penalización de exp por nivel muy alto para el mapa, cambio de clase con los maestros en Prontera y en la salida con "Más tarde" (necesita la clase persistente), ajustar el zeny jugando.
+**Hecho (parte 2, dic 2026):** nivel base permanente por personaje (1-99, `expBase(n)` calibrado para nivel 10 en 1-2 salidas y 40 en ~12), barra doble (Base permanente + Salida temporal), puntos de estadística `nivel÷5+3` al subir, morir −1% de la exp base (sin bajar de nivel), exp reducida (−25% por cada 5 niveles sobre el rango del mapa + 10, mínimo 10%), la clase pasa a ser del personaje (cambio por nivel base 10/40 en la salida con "Más tarde" o con los **maestros de clase** de Prontera) y las habilidades de tu clase quedan aprendidas en nivel 1. Código en `juego.js` (`ganarBase`, `repartirAuto`, `gastarPunto`), `datos.js` (`expBase`, `costoStat`, `NIVELES_MUNDO`).
 
 **Plan original:**
 - **Sin reloj de 15 min.** La dificultad pasa a **ciclos**: sube ~15 min, sale el MVP y, al matarlo, vuelve a empezar algo más fuerte que el ciclo anterior.
@@ -311,7 +311,10 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - Nivel base y **nivel de Job** separados, con sus barras como en RO. El cambio de clase pide Job 10 (1ª) y Job 40 (2ª).
 - ✔ subir de Job y cambiar de clase con el maestro.
 
-### 0.11.2 · Ventana Status y Auto
+### ✅ 0.11.2 · Ventana Status y Auto
+**Hecho (junto con 0.10.6):** `status.js`. Botón **Stat** del HUD (brilla con puntos libres), tecla T y botón en la pausa; reparto Auto/Manual por personaje, costo de RO por punto (`floor((v-1)/10)+2`, tope 99), "Repartir Auto", atributos de la build con ★, el Instructor reinicia los puntos por zeny (nivel base × 100).
+
+**Plan original:**
 - **Puntos de estadística por nivel base** como RO pre-renewal (`nivel ÷ 5 + 3` por nivel); subir un atributo cuesta más mientras más alto está (fórmula de RO), tope 99.
 - **Ventana Status original:**
 ```

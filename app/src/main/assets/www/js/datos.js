@@ -114,6 +114,20 @@ const METAS = {
   blacksmith: { base: 'merchant', build: 'FUE-DES', pesos: { str: 4, dex: 3, vit: 2 },           desc: 'Golpes pesados y más botín' },
 };
 const PUNTOS_ATRIBUTO = 3;
+// ---- Nivel base permanente (0.10.6) y puntos de estadística como en RO pre-renewal ----
+const NIVEL_MAX = 99;
+// Exp que pide el nivel base n para pasar al n+1. Calibrado: nivel 10 en 1-2 salidas, 40 en ~12, 99 a largo plazo.
+const expBase = n => Math.round(20 + 11 * Math.pow(n, 1.38));
+const puntosPorNivel = n => Math.floor(n / 5) + 3;          // puntos de estadística al llegar al nivel n
+const costoStat = v => Math.floor((v - 1) / 10) + 2;        // subir un atributo de v a v+1 (fórmula de RO)
+const STAT_MAX = 99;
+const NIVELES_MUNDO = { prt_fild08: [1, 15], prt_sewb4: [10, 25], pay_fild08: [20, 35], gef_fild10: [30, 50], moc_fild17: [35, 55], glast_01: [50, 70] };
+// Si tu nivel base pasa el máximo del mapa por más de 10, la exp baja 25% por cada 5 niveles de más (mínimo 10%)
+function factorExpMapa(mapa, nivel) {
+  const r = NIVELES_MUNDO[mapa]; if (!r) return 1;
+  const sobra = nivel - (r[1] + 10);
+  return sobra > 0 ? Math.max(0.1, 1 - 0.25 * Math.ceil(sobra / 5)) : 1;
+}
 
 // Cartas: mejoras pasivas (hasta 3 de cada una).
 const CARTAS = {

@@ -72,13 +72,14 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     return { t: G.t, nivel: G.P.nivel, clase: G.P.clase, enemigos: G.enemigos.length, habs: Object.keys(G.P.habs).length };
   }, segs);
   await paso('subir de nivel y cambiar de clase', async () => {
+    await page.evaluate(() => { GUARDADO.pj.baseLevel = 10; });   // 0.10.6: la clase se cambia por nivel BASE (permanente)
     const r = await simular(200);
     console.log('   ', JSON.stringify(r));
     if (r.nivel < 10 || r.clase === 'novice') throw new Error('no llegó al cambio de clase');
     await page.screenshot({ path: `${OUT}/3-clase.png` });
   });
   await paso('segunda clase a nivel 40', async () => {
-    await page.evaluate(() => { const P = G.P; P.exp = 0; while (P.nivel < 40) { P.nivel++; } G.pendientes = 0; });
+    await page.evaluate(() => { GUARDADO.pj.baseLevel = 40; G.cambio2 = false; });
     const r = await simular(2);
     if (!CLASES_SEGUNDA(r.clase)) throw new Error('no cambió a 2ª clase: ' + r.clase);
     await page.screenshot({ path: `${OUT}/3b-segunda.png` });
@@ -220,6 +221,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('clase meta y Auto: sube solo hasta 2ª clase', async () => {
     // ventana de subir de nivel: barra de clase meta y cartas con su recomendación
     const v = await page.evaluate(async () => {
+      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 10; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
       UI.jugarEn('prt_fild08');
       while (!MAPA.listo) await new Promise(ok => setTimeout(ok, 50));
       OPC.poner('meta', 'wizard'); OPC.poner('auto', false);
@@ -241,10 +243,11 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
         G.P.vida = G.D.vidaMax; actualizar(1 / 30);
       }
       const primera = G.P.clase;
-      G.P.nivel = 40; G.pendientes = 0;
+      GUARDADO.pj.baseLevel = 40; G.cambio2 = false; G.pendientes = 0;
       for (let i = 0; i < 10; i++) { if (G.modal === 'clase') { const t = document.querySelector('#clase-ops .tarjeta.recom'); recomendadas.push(t ? t.querySelector('.ro-titulo').textContent : null); (t || document.querySelector('#clase-ops button')).click(); } actualizar(1 / 30); }
       const res = { primera, segunda: G.P.clase, ventanasMejora, auto: G.autoElegidas || 0, recomendadas, int: G.P.attr.int, str: G.P.attr.str };
       OPC.poner('auto', false); OPC.poner('meta', '');
+      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
       return res;
     });
     console.log('   ', JSON.stringify(r));
@@ -386,6 +389,82 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.click('#c-listo');
     if (await page.evaluate(() => G.modal || document.getElementById('crear').style.display === 'flex')) throw new Error('el estilista no volvió a la ciudad');
     await page.evaluate(() => UI.irAMundo('prt_fild08'));
+  });
+  await paso('nivel base permanente, puntos de estadística y Status', async () => {
+    const r = await page.evaluate(() => {
+      const pj = GUARDADO.pj, out = {};
+      out.clasePersistida = pj.class;
+      // una partida nueva conserva clase y atributos del personaje
+      pj.baseLevel = 5; pj.exp = 0; pj.statPoints = 0; pj.repartir = 'manual'; pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
+      UI.irAMundo('prt_fild08');
+      return out;
+    });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const a = await page.evaluate(() => {
+      const pj = GUARDADO.pj, out = {};
+      out.clase = G.P.clase === pj.class;
+      const need = expBase(5); ganarBase(need * 1.5);   // sube 1 nivel y sobra exp
+      out.nivel = pj.baseLevel; out.puntos = pj.statPoints; out.esperaPuntos = puntosPorNivel(6);
+      out.rango = factorExpMapa('prt_fild08', 26) === 0.75 && factorExpMapa('prt_fild08', 25) === 1 && factorExpMapa('prt_fild08', 90) === 0.1;
+      out.costos = [costoStat(1), costoStat(10), costoStat(11), costoStat(98)];
+      out.exp = expBase(5) < expBase(10);
+      return out;
+    });
+    if (a.nivel !== 6 || a.puntos !== a.esperaPuntos || !a.rango || a.costos.join() !== '2,2,3,11') throw new Error('nivel base mal: ' + JSON.stringify(a));
+    // Status manual: gastar un punto sube el atributo permanente y el de la partida
+    await page.evaluate(() => STATUS.abrir());
+    await page.waitForSelector('#panel', { state: 'visible' });
+    await page.screenshot({ path: `${OUT}/13-status.png` });
+    const b = await page.evaluate(() => {
+      const pj = GUARDADO.pj, antes = pj.statPoints, a0 = G.P.attr.vit;
+      const ok = gastarPunto('vit');
+      return { ok, gastado: antes - pj.statPoints, vit: pj.stats.vit, enPartida: G.P.attr.vit - a0 };
+    });
+    if (!b.ok || b.gastado !== 2 || b.vit !== 2 || b.enPartida !== 1) throw new Error('gastar punto mal: ' + JSON.stringify(b));
+    await page.evaluate(() => PANEL.cerrar());
+    // Auto: reparte según la build, sin dejar puntos
+    const c = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.repartir = 'auto'; pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; pj.statPoints = 40; OPC.poner('meta', 'wizard');
+      const n = repartirAuto(); const s = pj.stats;
+      return { n, int: s.int, dex: s.dex, luk: s.luk, libres: pj.statPoints };
+    });
+    if (c.n < 10 || c.int <= c.dex || c.dex <= c.luk || c.libres > 3) throw new Error('Auto mal: ' + JSON.stringify(c));
+    // morir: −1% de la exp base, sin bajar de nivel
+    const d = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.baseLevel = 30; pj.exp = 1000; const antes = pj.exp, nv = pj.baseLevel;
+      morirBase(); return { quita: antes - pj.exp, esperado: Math.round(expBase(30) * 0.01), nv: pj.baseLevel };
+    });
+    if (d.quita !== d.esperado || d.nv !== 30) throw new Error('morir mal: ' + JSON.stringify(d));
+    // persiste en el guardado
+    const e = await page.evaluate(() => { GUARDADO.guardar(); const g = JSON.parse(localStorage.getItem('ro-guardado')); const p = g.characters[g.activo]; return { nv: p.baseLevel, vit: p.stats.int }; });
+    if (e.nv !== 30) throw new Error('no se guardó el nivel base: ' + JSON.stringify(e));
+    await page.evaluate(() => { GUARDADO.pj.baseLevel = 1; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; GUARDADO.guardar(); });
+  });
+  await paso('maestros de clase e Instructor en Prontera', async () => {
+    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 12; GUARDADO.pj.statPoints = 0; UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const t = await page.evaluate(() => { NPC.hablar(G.npcs.find(n => n.nombre === 'Maestra Maga')); return [...document.querySelectorAll('#pn-pie button')].map(b => b.textContent); });
+    if (!t.includes('Cambiar de clase')) throw new Error('el maestro no ofrece el cambio: ' + t);
+    await page.click('#pn-pie button:first-child'); await page.waitForSelector('#clase', { state: 'visible' });
+    await page.screenshot({ path: `${OUT}/13b-maestro.png` });
+    await page.click('#clase-ops button');   // elige Mago
+    await page.waitForFunction(() => G.modal === null || G.modal === undefined || G.modal === 'clase', null, { timeout: 5000 });
+    await page.evaluate(() => { const b = document.getElementById('clase-build'); if (b.style.display !== 'none') b.querySelector('button').click(); });
+    const k = await page.evaluate(() => ({ pj: GUARDADO.pj.class, habs: Object.keys(G.P.habs).length, modal: G.modal }));
+    if (k.pj !== 'mage' || k.habs < 4) throw new Error('el cambio con el maestro no quedó: ' + JSON.stringify(k));
+    // un maestro de otra clase no la cambia; "Más tarde" cierra sin cambiar
+    const o = await page.evaluate(() => { NPC.hablar(G.npcs.find(n => n.nombre === 'Maestro Caballero')); return document.getElementById('pn-texto').textContent; });
+    if (!/Mago/.test(o)) throw new Error('maestro equivocado: ' + o);
+    await page.evaluate(() => PANEL.cerrar());
+    // Instructor: reiniciar atributos devuelve los puntos
+    const r = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.baseLevel = 10; pj.repartir = 'manual'; pj.stats = { str: 1, agi: 1, vit: 1, int: 5, dex: 1, luk: 1 }; pj.statPoints = 0;
+      CUENTA.datos.zeny = 5000; reiniciarStats();
+      let total = 0; for (let n = 2; n <= 10; n++) total += puntosPorNivel(n);
+      return { int: pj.stats.int, puntos: pj.statPoints, total };
+    });
+    if (r.int !== 1 || r.puntos !== r.total) throw new Error('reiniciar mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.statPoints = 0; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
   });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });

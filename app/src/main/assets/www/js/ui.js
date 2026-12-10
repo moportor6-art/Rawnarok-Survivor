@@ -89,12 +89,11 @@ const UI = (() => {
   $('s-volver').onclick = () => menu();
   // ---- Elegir mundo: minimapa oficial, dificultad, MVP final y tu récord ----
   let ultimoMapa = 'prt_fild08';
-  const NIVEL_REC = { prt_fild08: '1-15', prt_sewb4: '10-25', pay_fild08: '20-35', gef_fild10: '30-50', moc_fild17: '35-55', glast_01: '50-70' };   // como los mapas de RO (se ajusta jugando)
   function mundos() {
     const recs = leerRecords(), l = $('mundos-ops'); l.innerHTML = '';
     for (const m of MUNDOS) {
       const r = recs[m.id], mvp = MONSTRUOS[m.jefes[m.jefes.length - 1].id].nombre;
-      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `Nivel recomendado ${NIVEL_REC[m.id] || '—'} · MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
+      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `Nivel recomendado ${NIVELES_MUNDO[m.id] ? NIVELES_MUNDO[m.id].join('-') : '—'}${factorExpMapa(m.id, nivelBase()) < 1 ? ' (exp reducida)' : ''} · MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
       t.querySelector('small').className = 'estrellas';
       if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}${r.mvps ? ' · MVP: ' + r.mvps : ''}</span>`);
       l.appendChild(t);
@@ -213,7 +212,7 @@ const UI = (() => {
   }
   function cambiarOpciones() { if (G && G.rerolls > 0) { G.rerolls--; subida(opcionesSubida()); } }
   function cambioClase(lista, segunda = false) {
-    G.modal = 'clase'; ENTRADA.soltar();
+    G.modal = 'clase'; ENTRADA.soltar(); $('clase-tarde').style.display = '';
     $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
     $('clase-sub').textContent = segunda ? 'Tu clase avanza: conservas todas tus habilidades' : 'Elige tu primera clase';
     const l = $('clase-ops'); l.innerHTML = ''; $('clase-build').style.display = 'none'; l.style.display = '';
@@ -223,6 +222,7 @@ const UI = (() => {
       const c = CLASES[id];
       const cv = document.createElement('canvas'); cv.width = 60; cv.height = 90; cv.dataset.clase = id;
       const t = tarjeta(c.nombre, HABILIDADES[c.habs[0]].nombre + (id === rec ? ' · Recomendada' : ''), c.desc, () => {
+        $('clase-tarde').style.display = 'none';
         cambiarClase(id);
         // eligió otra clase distinta de su meta: ¿cambia también la build?
         const nueva = Object.keys(METAS).find(k => METAS[k].base === (c.base || id));
@@ -409,15 +409,18 @@ const UI = (() => {
     $('h-vida').style.width = (pv * 100) + '%';
     $('h-vida').classList.toggle('roja', pv < 0.25);   // como en RO: la barra se pone roja con poca vida
     $('h-vida-txt').textContent = `${Math.ceil(P.vida)} / ${G.D.vidaMax}`;
-    $('h-exp').style.width = (P.exp / P.expSig * 100) + '%';
+    const pj = GUARDADO.pj, bp = pj ? pj.exp / expBase(pj.baseLevel) * 100 : 0;
+    $('h-exp').style.width = bp + '%';
     $('h-exp2').style.width = (P.exp / P.expSig * 100) + '%';
-    $('h-exp-txt').textContent = (P.exp / P.expSig * 100).toFixed(1) + ' %';
+    $('h-exp-txt').textContent = `Nv.${P.nivel} · ` + (P.exp / P.expSig * 100).toFixed(0) + '%';
+    $('h-base').style.width = bp + '%'; $('h-base-txt').textContent = bp.toFixed(1) + ' %';
+    $('h-status').classList.toggle('puntos', !!(pj && pj.statPoints > 0));
     atajos(P);
     if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud();
     const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
     hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.nombre} (E)`;
     $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
-    $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
+    $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. base ${pj ? pj.baseLevel : 1} · ${CLASES[P.clase].nombre}`;
     $('hud').classList.toggle('ciudad', !!G.ciudad);
     $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t) + (G.ciclo ? ` · Ciclo ${G.ciclo + 1}` : '');   // en la ciudad: su nombre
     $('h-muertes').textContent = G.muertes;
@@ -436,6 +439,8 @@ const UI = (() => {
   $('m-kafra').onclick = conPersonaje(() => { kafraTabs = null; kafraTitulo = 'Servicios Kafra'; kafraImg = true; kafra('mejoras'); });
   $('k-volver').onclick = cerrarKafra;
   $('h-nav').onclick = () => NAV.abrir(); $('h-mini').onclick = () => NAV.abrir(); $('h-inv').onclick = () => { if (G && !G.modal) INV.abrir(); };
+  $('h-status').onclick = () => { if (G && !G.modal) STATUS.abrir(); }; $('p-status').onclick = () => STATUS.abrir();
+  $('clase-tarde').onclick = () => { G.modal = null; ver(null); };
   $('h-navx').onclick = () => NAV.cancelar(); $('h-hablar').onclick = () => { if (G && G.hablar) NPC.hablar(G.hablar); };
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
   $('subir-cambiar').onclick = cambiarOpciones;
@@ -524,6 +529,7 @@ const UI = (() => {
       if (e.code === 'KeyE' && G.hablar) { NPC.hablar(G.hablar); e.preventDefault(); return; }
       if (e.code === 'KeyN' && (G.ciudad || REGRESOS[G.mapa])) { NAV.abrir(); return; }
       if (e.code === 'KeyI') { INV.abrir(); return; }
+      if (e.code === 'KeyT') { STATUS.abrir(); return; }
       if (INV.tecla(e.code)) { e.preventDefault(); return; }
     }
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {

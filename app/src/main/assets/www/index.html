@@ -20,7 +20,8 @@
     <div class="ro-titulo" id="h-nivel"></div>
     <div class="ro-cuerpo">
       <div class="ro-fila"><b>HP</b><div class="ro-gauge"><div id="h-vida" class="ro-lleno"></div></div><span id="h-vida-txt"></span></div>
-      <div class="ro-fila"><b>Exp</b><div class="ro-gauge"><div id="h-exp2" class="ro-lleno exp"></div></div><span id="h-exp-txt"></span></div>
+      <div class="ro-fila"><b>Base</b><div class="ro-gauge"><div id="h-base" class="ro-lleno exp"></div></div><span id="h-base-txt"></span></div>
+      <div class="ro-fila"><b>Salida</b><div class="ro-gauge"><div id="h-exp2" class="ro-lleno exp"></div></div><span id="h-exp-txt"></span></div>
     </div>
   </div>
   <div id="h-atajos"></div>
@@ -29,7 +30,7 @@
   <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="ro-gauge"><div id="h-jefe-vida" class="ro-lleno roja"></div></div></div>
   <div id="h-aviso"></div>
   <canvas id="h-mini" width="120" height="120"></canvas>
-  <div id="h-bt"><button id="h-nav" aria-label="Navegación">Nav</button><button id="h-inv" aria-label="Inventario">Inv</button></div>
+  <div id="h-bt"><button id="h-nav" aria-label="Navegación">Nav</button><button id="h-inv" aria-label="Inventario">Inv</button><button id="h-status" aria-label="Status">Stat</button></div>
   <div id="h-navinfo"><span id="h-navtxt"></span><button id="h-navx" aria-label="Quitar guía">✕</button></div>
   <button id="h-hablar">Hablar</button>
   <div id="h-items"></div>
@@ -141,7 +142,7 @@
 </div>
 
 <div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div class="auto-barra" data-barra></div><div id="subir-ops" class="tarjetas"></div><button id="subir-cambiar">Cambiar opciones</button></div>
-<div id="clase" class="ventana"><h2 id="clase-titulo">Cambio de clase</h2><p id="clase-sub">Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div><div id="clase-build" class="fila-botones" style="display:none"></div></div>
+<div id="clase" class="ventana"><h2 id="clase-titulo">Cambio de clase</h2><p id="clase-sub">Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div><div id="clase-build" class="fila-botones" style="display:none"></div><button id="clase-tarde">Más tarde</button></div>
 
 <div id="pausa" class="ventana">
   <div class="ro-ventana"><div class="ro-titulo" id="pausa-info">Pausa</div>
@@ -150,7 +151,7 @@
       <div id="estado"></div>
       <ul id="pausa-attr"></ul>
       <ul id="pausa-lista"></ul>
-      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-mundos">Ir a un mundo</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
+      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-status">Status</button><button id="p-mundos">Ir a un mundo</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
     </div>
   </div>
 </div>
@@ -183,6 +184,7 @@
 <script src="js/npc.js"></script>
 <script src="js/inventario.js"></script>
 <script src="js/navegacion.js"></script>
+<script src="js/status.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/principal.js"></script>
 </body>

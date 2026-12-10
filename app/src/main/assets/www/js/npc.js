@@ -38,12 +38,12 @@ const NPC = (() => {
     { nombre: 'Kafra de la plaza', sprite: 'npc_4_f_kafra1', c: [170, 194], rol: 'kafra', cat: 'Servicios', dir: 4 },
     { nombre: 'Criador de mascotas', sprite: 'npc_4_m_teleporter', c: [134, 194], rol: 'mascotas', cat: 'Servicios', dir: 4 },
     { nombre: 'Mercader de la plaza', sprite: 'npc_1_m_merchant', c: [176, 194], rol: 'vendedor', cat: 'Comerciantes', dir: 4 },
-    { nombre: 'Maestro Caballero', sprite: 'npc_1_m_knightmaster', c: [142, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Caballero' },
-    { nombre: 'Maestra Maga', sprite: 'npc_2_f_magicmaster', c: [149, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Mago' },
-    { nombre: 'Maestra Cazadora', sprite: 'npc_4_f_job_hunter', c: [156, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Arquero' },
-    { nombre: 'Maestro Sacerdote', sprite: 'npc_1_m_pastor', c: [163, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Acólito' },
-    { nombre: 'Maestro Ladrón', sprite: 'npc_2_m_thiefmaster', c: [170, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Ladrón' },
-    { nombre: 'Maestro Mercader', sprite: 'npc_1_m_merchant', c: [177, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Mercader' },
+    { nombre: 'Maestro Caballero', sprite: 'npc_1_m_knightmaster', c: [142, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Caballero', k1: 'swordman' },
+    { nombre: 'Maestra Maga', sprite: 'npc_2_f_magicmaster', c: [149, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Mago', k1: 'mage' },
+    { nombre: 'Maestra Cazadora', sprite: 'npc_4_f_job_hunter', c: [156, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Arquero', k1: 'archer' },
+    { nombre: 'Maestro Sacerdote', sprite: 'npc_1_m_pastor', c: [163, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Acólito', k1: 'acolyte' },
+    { nombre: 'Maestro Ladrón', sprite: 'npc_2_m_thiefmaster', c: [170, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Ladrón', k1: 'thief' },
+    { nombre: 'Maestro Mercader', sprite: 'npc_1_m_merchant', c: [177, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Mercader', k1: 'merchant' },
   ];
   const PROXIMAMENTE = [
     'Todavía no tengo nada que ofrecerte. ¡Vuelve en una próxima versión!',
@@ -106,18 +106,37 @@ const NPC = (() => {
       case 'instructor':
         return PANEL.abrir(Object.assign(base, { texto: 'Te ayudo a elegir tu camino. ¿Qué clase meta quieres seguir? El Auto y las recomendaciones la usarán.', opciones: [
           { txt: 'Elegir clase meta', fn: () => { PANEL.cerrar(); instructor(n); } },
-          { txt: 'Reiniciar atributos', fn: () => PANEL.abrir(Object.assign({}, base, { texto: 'Reiniciar los puntos de atributo estará disponible con la fase de Status (versión 0.11.2). Próximamente.' })) },
+          { txt: 'Reiniciar atributos', fn: () => reinicio(n, base) },
         ] }));
       case 'vendedor':
         return PANEL.abrir(Object.assign(base, { texto: '¡Bienvenido! Tengo pociones y alas para tus aventuras.', opciones: [
           { txt: 'Comprar', fn: () => { PANEL.cerrar(); INV.tienda(n); } },
           { txt: 'Mi inventario', fn: () => { PANEL.cerrar(); INV.abrir(); } },
         ] }));
-      case 'maestro':
-        return PANEL.abrir(Object.assign(base, { texto: `Soy el maestro de la clase ${n.clase}. El cambio de clase en la ciudad llegará pronto. Próximamente.` }));
+      case 'maestro': return maestro(n, base);
       default:
         return PANEL.abrir(Object.assign(base, { texto: PROXIMAMENTE[(n.nombre.length + Math.floor(n.x)) % PROXIMAMENTE.length] }));
     }
+  }
+  // El Instructor devuelve tus puntos de estadística por zeny (nivel base × 100)
+  function reinicio(n, base) {
+    const pj = GUARDADO.pj, costo = pj.baseLevel * 100, ok = CUENTA.datos.zeny >= costo;
+    PANEL.cerrar();
+    PANEL.abrir(Object.assign({}, base, { texto: `Puedo devolverte todos tus puntos de atributo para que los repartas de nuevo. Cuesta ${costo.toLocaleString('es-MX')} zeny (tienes ${Math.floor(CUENTA.datos.zeny).toLocaleString('es-MX')}).`,
+      opciones: [{ txt: `Reiniciar (${costo} z)`, off: !ok, fn: () => { CUENTA.datos.zeny -= costo; reiniciarStats(); PANEL.cerrar(); PANEL.abrir(Object.assign({}, base, { texto: 'Hecho: tus atributos volvieron a 1 y tienes los puntos libres. Ábrelos en Status (tecla T).' })); } }] }));
+  }
+  // Maestros de clase: el cambio también se puede hacer aquí (nivel 10 → 1ª clase, nivel 40 → 2ª)
+  function maestro(n, base) {
+    const pj = GUARDADO.pj, k1 = n.k1, c1 = CLASES[k1], c2k = c1.segunda, actual = pj.class || 'novice';
+    let texto, lista = null, segunda = false;
+    if (actual === 'novice') {
+      if (pj.baseLevel >= NIVEL_CAMBIO_CLASE) { texto = `Tienes nivel base ${pj.baseLevel}: ya puedes ser ${c1.nombre}.`; lista = [k1]; }
+      else texto = `Vuelve con nivel base ${NIVEL_CAMBIO_CLASE} y te enseñaré el camino del ${c1.nombre}. Ahora tienes ${pj.baseLevel}.`;
+    } else if (actual === k1) {
+      if (pj.baseLevel >= NIVEL_SEGUNDA_CLASE) { texto = `Tienes nivel base ${pj.baseLevel}: puedes avanzar a ${CLASES[c2k].nombre}.`; lista = [CUENTA.datos.renacer ? CLASES[c2k].trans : c2k]; segunda = true; }
+      else texto = `Ya eres ${c1.nombre}. Vuelve con nivel base ${NIVEL_SEGUNDA_CLASE} para la segunda clase (tienes ${pj.baseLevel}).`;
+    } else texto = `Tu clase es ${CLASES[actual].nombre}. Yo solo enseño el camino del ${c1.nombre}.`;
+    PANEL.abrir(Object.assign(base, { texto, opciones: lista ? [{ txt: 'Cambiar de clase', fn: () => { PANEL.cerrar(); UI.cambioClase(lista, segunda); } }] : [] }));
   }
   function instructor(n) {
     const act = typeof metaActual === 'function' ? metaActual() : '';
