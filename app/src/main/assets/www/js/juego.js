@@ -750,6 +750,7 @@ function opcionesSubida() {
   for (const id in ATRIBUTOS) { const A = ATRIBUTOS[id]; pool.push({ tipo: 'attr', id, peso: 0.8, titulo: `${A.nombre} +${PUNTOS_ATRIBUTO}`, sub: `Atributo (${A.ro})`, desc: `${A.desc}. Mejor para: ${A.mejor}.` }); }
   const sale = [], vet = G.desterradas || (G.desterradas = new Set());
   for (let i = pool.length - 1; i >= 0; i--) if (vet.has(clavePool(pool[i]))) pool.splice(i, 1);
+  { const i = pool.findIndex(o => o.tipo === 'evo'); if (i >= 0) sale.push(pool.splice(i, 1)[0]); }   // una evolución disponible siempre se ofrece
   while (sale.length < 3 && pool.length) {
     let r = Math.random() * pool.reduce((s, o) => s + o.peso, 0), i = 0;
     while ((r -= pool[i].peso) > 0) i++;
