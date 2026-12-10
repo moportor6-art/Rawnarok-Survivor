@@ -1,6 +1,6 @@
 'use strict';
 // Minimapa y Navegación (0.10.4): minimapa en el HUD con puntos, y una lista de destinos con flecha guía por el camino real.
-// Versión provisional: usa las ventanas de RO ya incluidas; las piezas originales (navigation_interface3, navi_map) llegan con el .grf.
+// Flechas, anillos e íconos originales de navigation_interface3 y minimap/ (tools/hacer_navegacion.py); la lista usa las ventanas de RO ya incluidas.
 const NAV = (() => {
   const CAT = ['Servicios', 'Comerciantes', 'Cambio de clase', 'Salidas', 'Otros'];
   const imgs = {};
@@ -73,22 +73,34 @@ const NAV = (() => {
     }
   }
 
-  // Flecha guía sobre el jugador y marcador en el destino (en coordenadas del mundo)
+  // Piezas originales de la Navegación de RO (navigation_interface3): flechas de 8 direcciones, anillos del destino y su ícono
+  const PIEZAS = {};
+  for (const n of ['flecha0', 'flecha1', 'flecha2', 'flecha3', 'flecha4', 'flecha5', 'flecha6', 'flecha7', 'anillo1', 'anillo2', 'anillo3', 'anillo4', 'ico_destination', 'mini_player_1', 'mini_boss_1']) {
+    const i = new Image(); i.src = `assets/ui/navegacion/${n}.png`; PIEZAS[n] = i;
+  }
+  const lista = n => PIEZAS[n] && PIEZAS[n].complete && PIEZAS[n].naturalWidth ? PIEZAS[n] : null;
+  const dirDe = (dx, dy) => { const a = Math.atan2(dy, dx); return (((Math.round((a - Math.PI / 2) / (Math.PI / 4)) * -1) % 8) + 8) % 8; };   // 0 S, 1 SO, 2 O, 3 NO, 4 N, 5 NE, 6 E, 7 SE
+  // Camino de flechas originales sobre el suelo, desde el jugador hasta el destino (los primeros pasos), y los anillos en el destino
   function dibujar(ctx, P, t) {
     const N = G.nav; if (!N || !MAPA.hayNav()) return;
-    const q = MAPA.rumboNav(P.x, P.y);
-    if (q) {
-      const a = Math.atan2(q[1] - P.y, q[0] - P.x), r = 52;
-      ctx.save(); ctx.translate(P.x + Math.cos(a) * r, P.y - 26 + Math.sin(a) * r * 0.6); ctx.rotate(a);
-      ctx.globalAlpha = 0.95; ctx.fillStyle = '#ffd84a'; ctx.strokeStyle = '#3a2800'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-6, -11); ctx.lineTo(-1, 0); ctx.lineTo(-6, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.restore();
+    let x = P.x, y = P.y;
+    const pts = [];
+    for (let i = 0; i < 9; i++) {
+      const q = MAPA.rumboNav(x, y); if (!q) break;
+      const dx = q[0] - x, dy = q[1] - y; if (Math.hypot(dx, dy) < 4) break;
+      const L = Math.hypot(dx, dy), paso = 34;   // una flecha cada ~34 px
+      pts.push({ x: x + dx / L * paso, y: y + dy / L * paso, dx, dy }); x += dx / L * paso; y += dy / L * paso;
+      if (Math.hypot(N.x - x, N.y - y) < 50) break;
     }
-    const b = Math.sin(t * 6) * 5;   // marcador que salta sobre el destino
-    ctx.save(); ctx.translate(N.x, N.y - 74 + b);
-    ctx.fillStyle = '#ff5a3c'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(-11, -4); ctx.lineTo(11, -4); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.restore();
+    pts.forEach((p, i) => {
+      const im = lista('flecha' + dirDe(p.dx, p.dy)); if (!im) return;
+      ctx.globalAlpha = 0.55 + 0.45 * Math.max(0, Math.sin(t * 7 - i * 0.7));   // la luz corre hacia el destino
+      ctx.drawImage(im, p.x - 16, p.y - 16 + 6);
+    });
+    ctx.globalAlpha = 1;
+    const k = 1 + Math.floor(t * 6) % 4, an = lista('anillo' + k), ic = lista('ico_destination');   // anillo que late y el ícono de destino
+    if (an) { ctx.globalAlpha = 0.9; ctx.drawImage(an, N.x - 54, N.y - 54 + 4); ctx.globalAlpha = 1; }
+    if (ic) ctx.drawImage(ic, N.x - 7, N.y - 66 + Math.sin(t * 6) * 4, ic.naturalWidth, ic.naturalHeight);
   }
 
   // ---- Minimapa del HUD ----
@@ -106,10 +118,11 @@ const NAV = (() => {
       for (const p of CIUDADES[G.ciudad].puertas) if (pts[p.punto]) punto(pts[p.punto][0], pts[p.punto][1], '#ff4a4a', 3.5);
     } else {
       const R = REGRESOS[G.mapa]; if (R && pts[R.punto]) punto(pts[R.punto][0], pts[R.punto][1], '#ff4a4a', 3.5);
-      if (G.jefe && G.jefe.vida > 0) punto(G.jefe.x, G.jefe.y, '#ff8a2a', 3.5);
+      if (G.jefe && G.jefe.vida > 0) { const bi = lista('mini_boss_1'); if (bi) c.drawImage(bi, px(G.jefe.x) - 8, py(G.jefe.y) - 8, 16, 16); else punto(G.jefe.x, G.jefe.y, '#ff8a2a', 3.5); }
     }
     if (G.nav) { c.strokeStyle = '#ffd84a'; c.lineWidth = 2; c.beginPath(); c.arc(px(G.nav.x), py(G.nav.y), 5 + (Math.sin(G.t * 6) + 1), 0, 7); c.stroke(); }
-    const P = G.P; punto(P.x, P.y, (Math.floor(performance.now() / 300) % 2) ? '#fff' : '#ffe14a', 3.5);
+    const P = G.P, pi = lista('mini_player_1');
+    if (pi) c.drawImage(pi, px(P.x) - 7, py(P.y) - 7, 14, 14); else punto(P.x, P.y, (Math.floor(performance.now() / 300) % 2) ? '#fff' : '#ffe14a', 3.5);
   }
   function hud() {
     minimapa();

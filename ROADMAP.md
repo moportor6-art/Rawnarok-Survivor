@@ -241,7 +241,7 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 
 ### ✅ 0.10.4 · Minimapa y Navegación (el asistente con flecha)
 **Hecho (versión provisional):** minimapa arriba a la derecha con la imagen original del mapa (fondo magenta pasado a transparente) y puntos (tú, NPCs por tipo, salidas en rojo, MVP en los mundos); botón **Nav** / tecla N con destinos por categoría (Servicios, Comerciantes, Cambio de clase, Salidas, Otros), flecha guía sobre el personaje que sigue el camino real (campo de distancias de todo el mapa en `mapa.js`), marcador saltando sobre el destino, distancia en metros y se quita al llegar. En los mundos guía al portal de regreso. Código en `navegacion.js`.
-**Provisional hasta tener el .grf otra vez:** ventanas con el estilo general en vez de `navigation_interface3`/`minimap/` originales y sin los datos de `navi_map_us.lub`; falta la sugerencia para novatos. Cambiar las piezas no toca la lógica.
+**Piezas originales ya puestas (dic 2026, con el .grf):** flechas de 8 direcciones sobre el camino (`navi_grid1_*`), anillos y ícono del destino (`location1-4`, `ico_destination`), marcadores del minimapa (`player_1`, `boss_1`), generadas con `tools/hacer_navegacion.py` → `assets/ui/navegacion/`. **Falta:** la ventana de lista con las piezas de `navigation_interface3` (fondos, botones) y los datos de `navi_map_us.lub`; la sugerencia para novatos.
 
 **Plan original:**
 Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigation_interface3`, 202 piezas; datos en `lua files/navigation/navi_map_us.lub`) y las piezas del minimapa (`유저인터페이스/minimap/`).

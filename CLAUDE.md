@@ -62,7 +62,7 @@ node tests/smoke.cjs app/src/main/assets/www capturas
 
 ## Recursos originales y herramientas (tools/)
 
-El `data.grf` (4.5 GB) **no está en el repo**. Si hace falta sacar más recursos, hay que pedírselo al dueño. Lo sube en un RAR por partes con `data.grf` y la carpeta `BGM`.
+El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo en dic 2026; Claude lo extrae en `/home/claude/ro_raw`, fuera del repo). Si hace falta sacar más recursos, hay que pedírselo al dueño. Lo sube en un RAR por partes con `data.grf` y la carpeta `BGM`.
 
 | Herramienta | Qué hace |
 |---|---|
@@ -76,6 +76,7 @@ El `data.grf` (4.5 GB) **no está en el repo**. Si hace falta sacar más recurso
 | `hacer_inicio.py` | fondo de título (`rag_title.bmp`) → `assets/ui/inicio.webp`, ilustraciones de carga (`basepic/loading00-03`) → `assets/ui/carga/`, e ícono del dueño (arte de fan, no del .grf) → mipmaps de la APK + `icono.png` |
 | `sacar_recursos.py` | fase R: materia prima de las fases B y C → `recursos/` (Prontera, NPCs con posiciones de rAthena, ventanas, íconos, Lua del cliente, BGM, base pre-renewal) |
 | `hacer_npc.py` | sprites de NPC (`recursos/npc`) → `assets/sprites/npc_*.webp` + `js/npc-datos.js` (posiciones de rAthena) e íconos de ítems |
+| `hacer_navegacion.py` | flechas, anillos e íconos de Navegación y minimapa (`navigation_interface3`, `minimap/`) → `assets/ui/navegacion` |
 | `vista.py` | vista previa de una hoja de sprites |
 
 Notas técnicas que costó descubrir:
