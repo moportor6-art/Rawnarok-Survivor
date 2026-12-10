@@ -1,46 +1,45 @@
 # Ruta de desarrollo · Ragnarok Survivor
 
-## 📌 PLAN PRIORIZADO (dic 2026) · manda sobre el resto de este archivo
+## 📌 PLAN POR VERSIONES (dic 2026) · manda sobre el resto de este archivo
 
-✅ = hecho y subido · 🟡 = hecho, falta probar en tu celular · ⬜ = pendiente
+✅ hecho y subido · 🟡 hecho, falta probar en tu celular · ⬜ pendiente
 
-### ✅ Completado (0.9 → 0.15.6)
-- ✅ Fase A: animación, monstruos atascados, opciones de gráficos/FPS/sonido, mapas, atributos y cartas claros, menú estilo RO
-- ✅ Fase B: 9 personajes, Prontera, NPCs, minimapa y Navegación, inventario y vendedor, salidas sin límite, maestros de clase
-- ✅ Fase C: Job, Status + Auto, SP, ventana Skill y pasivas
-- ✅ Fase D: equipo de rAthena, DEF real, tiendas y botín, sombreros y escudos visibles, cartas en ranuras, refinar, servicios de ciudad (almacén, misiones, correo, subasta, chef, mercenario)
-- ✅ 0.14.0 Combate de RO (elementos, tamaño, estados, flechas) · 0.14.1 pulido visual · 0.14.2 ataques de los 9 MVP
-- ✅ 0.15.1 Logros (39)
+### YA HECHO (0.9 → 0.15.6)
+- ✅ 0.9.x Arreglos y comodidad · 0.10.x Personajes, Prontera, NPCs, minimapa, inventario · 0.11.x Job, Status, SP, Skill
+- ✅ 0.12.x–0.13.x Equipo de rAthena, tiendas, botín, cartas, refinar, sombreros y escudos visibles, servicios de ciudad
+- ✅ 0.14.0 Combate de RO · 0.14.1 Pulido visual · 0.14.2 Ataques de los 9 MVP · 0.15.1 Logros
 - 🟡 0.15.2 Armas visibles y vibración
 - 🟡 0.15.3 Editor del HUD completo
 - 🟡 0.15.5 Equipar lo mejor y vender sobrantes
-- 🟡 0.15.6 Balance, primera pasada (simulador con bot)
+- 🟡 0.15.6 Balance primera pasada + flechas que atraviesan + MVP más duros
 
-### 🔴 Prioridad ALTA (en este orden, rumbo a la 1.0)
-1. ⬜ **Ronda de pruebas del dueño** en celular y PC → lista de fallos → arreglos en tandas
-2. ⬜ **0.16 · Estilo Vampire Survivors (actualización grande):** evoluciones de habilidades (habilidad + pasiva = versión mejorada) · descartar opciones al subir de nivel · objetos del suelo (pollo que cura, imán de botín, bomba que limpia) · cofres con premios múltiples
-3. ⬜ **Balance final por clase y mapa** con tus partidas (Mago/Sacerdote muy rápidos, Herrero débil en el mundo 4, Cazador/Asesino flojos, dureza de MVP)
-4. ⬜ **Pendientes menores de pulido:** habilidades nuevas del cliente (Cross Impact, Rolling Cutter) si existen · círculos mágicos y banners originales · piezas de la ventana de Navegación · sprite de sentado · dibujar y hacer pelear al mercenario · NPCs que aún dicen "Próximamente"
-5. ⬜ **1.0 · Versión estable**
+### 🔴 URGENTE / ALTA (para llegar a la 1.0)
+- ⬜ **0.16.0 · Evoluciones de habilidades** (habilidad al máximo + pasiva = versión evolucionada, estilo Vampire Survivors)
+- ⬜ **0.16.1 · Objetos del suelo y descartar:** pollo que cura, imán de botín, bomba que limpia la pantalla · descartar opciones al subir de nivel
+- ⬜ **0.16.2 · Cofres con premios múltiples y Maldición** (más dificultad = más recompensa)
+- ⬜ **0.17.0 · Pulido de RO pendiente:** habilidades nuevas del cliente (Cross Impact, Rolling Cutter) · círculos mágicos y banners originales · piezas originales de la ventana de Navegación
+- ⬜ **0.17.1 · Mercenario y NPCs:** dibujar el mercenario y que pelee · sprite de sentado · NPCs que dicen "Próximamente" con función real
+- ⬜ **0.18.0 · Colección:** Enciclopedia de monstruos con bonos · misiones con guía de Navegación · títulos de logros
+- ⬜ **0.19.0 · Desbloqueos y el Segador:** personajes y mundos que se abren con logros · arcanas · el Segador (enemigo imparable si te quedas demasiado)
+- ⬜ **0.99 · Pruebas finales del dueño: balance y FPS** (celular 120 Hz y PC) → arreglos de lo que salga
+- ⬜ **1.0 · Versión estable**
 
-### 🟠 Prioridad MEDIA (justo después de la 1.0)
-6. ⬜ **Arte de menú y pantallas de carga en alta calidad** (19 ilustraciones ya guardadas en `arte-menu-hd/`)
-7. ⬜ **0.15.4 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
-8. ⬜ **Mapas en alta definición** (re-render a 2×-3×) y opción de nitidez de sprites
-9. ⬜ **Más Vampire Survivors:** maldición (más dificultad = más premio) · arcanas · desbloqueo de personajes y mundos con logros · el Segador (enemigo imparable si te quedas mucho) · rondas con ruleta
-10. ⬜ **Más ciudades y mundos:** Geffen, Payon, Morroc, Alberta… con Kafra, música, Mapa Mundial y teletransporte pagado · más monstruos y MVP
-11. ⬜ **Clases 2-2:** Cruzado, Sabio, Bardo/Bailarina, Monje, Pícaro, Alquimista, y completar trans y 3ª clases
+### 🟠 MEDIA (después de la 1.0)
+- ⬜ **1.1 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)
+- ⬜ **1.2 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
+- ⬜ **1.3 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
+- ⬜ **1.4 · Más ciudades:** Geffen, Payon, Morroc, Alberta… con Kafra, música, Mapa Mundial y teletransporte pagado
+- ⬜ **1.5 · Más mundos, monstruos y MVP** + mazmorras con pisos
+- ⬜ **1.6 · Clases 2-2:** Cruzado, Sabio, Bardo/Bailarina, Monje, Pícaro, Alquimista · completar trans y 3ª clases
 
-### 🟡 Prioridad BAJA (al final)
-12. ⬜ Monturas y compañeros: Peco Peco, Carro, Warg, Homúnculo
-13. ⬜ Oficios: Forja, Alquimia, Cocina con bonos
-14. ⬜ Mazmorras con pisos · clima y hora del día · mapas con elemento · monstruos con comportamiento propio
-15. ⬜ Enciclopedia de monstruos (Monster Book) con bonos · misiones con guía de Navegación · títulos de logros
-16. ⬜ Clases extra: Super Novice, Taekwon, Soul Linker, Ninja, Gunslinger
-17. ⬜ Comodidad: cámara con zoom, tamaño de texto, tutorial inicial, emoticonos, tintes y peinados de tienda, idiomas
-18. ⬜ Sin red: grupos de IA, arena PvP contra IA, Guerra del Emperium simplificada, ranking local
-19. ⬜ Casino, eventos de temporada (Halloween, Navidad, Primavera)
-20. ⬜ Modo clásico (clic para atacar, sin oleadas)
+### 🟡 BAJA / NO ESENCIAL (al final)
+- ⬜ **1.7 · Monturas, compañeros y oficios:** Peco Peco, Carro, Warg, Homúnculo · Forja, Alquimia, Cocina
+- ⬜ **1.8 · Mundo vivo:** clima y hora del día · mapas con elemento · monstruos con comportamiento propio
+- ⬜ **1.9 · Comodidad:** cámara con zoom · tamaño de texto · tutorial inicial · idiomas · emoticonos · tintes y peinados de tienda
+- ⬜ **2.0 · Modo sin red:** grupos de IA · arena PvP contra IA · Guerra del Emperium simplificada · ranking local
+- ⬜ **2.1 · Clases extra:** Super Novice, Taekwon, Soul Linker, Ninja, Gunslinger
+- ⬜ **2.2 · Casino y eventos de temporada** (Halloween, Navidad, Primavera)
+- ⬜ **2.3 · Modo clásico** (clic para atacar, sin oleadas)
 
 ---
 
