@@ -598,6 +598,45 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (k.comida !== 'pan_fuerza' || k.merc !== 'espadachin' || k.str < 4 || k.quedan !== 2 || k.gastada) throw new Error('chef/mercenario mal: ' + JSON.stringify(k));
     await page.evaluate(() => { GUARDADO.pj.mercenario = null; GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.jobLevel = 1; });
   });
+  await paso('combate de RO: elementos, tamaño, estados, flechas y monstruos a distancia', async () => {
+    await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'archer'; pj.baseLevel = 30; pj.jobLevel = 5; pj.equipment = {}; pj.inventory = []; pj.armaDada = false; CUENTA.datos.inventario = {}; CUENTA.datos.flechasDadas = false; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = {}, mk = spr => ({ spr, m: MONSTRUOS[spr] || { tam: 10 }, x: G.P.x + 40, y: G.P.y, vida: 1e9 });
+      // elementos: fuego contra un no-muerto pega más; agua contra agua casi nada
+      o.fuegoUndead = COMBATE.porElemento('Fire', 'Undead', 1); o.aguaAgua = COMBATE.porElemento('Water', 'Water', 1); o.neutro = COMBATE.porElemento('Neutral', 'Earth', 1);
+      o.info = COMBATE.info({ spr: 'ghoul' });
+      // flechas: arco equipado, carcaj de regalo, una habilidad gasta 1 de cada 4
+      EQUIPO.asegurar(); COMBATE.asegurar();
+      o.arco = COMBATE.usaArco(); o.flechas0 = INV.cant('flecha');
+      for (let i = 0; i < 8; i++) COMBATE.alUsar('doble');
+      o.flechas1 = INV.cant('flecha');
+      INV.comprar('flecha_fuego'); INV.usar('flecha_fuego'); o.mun = COMBATE.municion('doble');
+      CUENTA.datos.inventario = {}; o.sinMun = COMBATE.municion('doble');
+      // estados: veneno no mata, panacea lo cura, congelado inmoviliza
+      G.D.a.vit = 0; G.D.a.int = 0; G.D.a.luk = 0;
+      for (let i = 0; i < 50 && !(G.P.est && G.P.est.veneno); i++) COMBATE.infligir('veneno', 1);
+      o.veneno = !!(G.P.est && G.P.est.veneno);
+      G.P.vida = 5; COMBATE.actualizar(3); o.vidaVeneno = G.P.vida;
+      CUENTA.datos.inventario = { panacea: 1 }; INV.usar('panacea'); o.curado = !(G.P.est && G.P.est.veneno);
+      G.P.est = { congelar: 2 }; o.inmovil = COMBATE.inmovil(); G.P.est = {};
+      // monstruo a distancia: el arquero orco dispara
+      G.P.vida = G.D.vidaMax; G.P.inv = 0;
+      const a = G.enemigos.find(e => e.spr === 'orc_archer') || null;
+      o.rangoOrco = !!COMBATE.rango({ spr: 'orc_archer' });
+      const e = { spr: 'orc_archer', m: MONSTRUOS.orc_archer, x: G.P.x + 200, y: G.P.y, dano: 10, vida: 100 };
+      COMBATE.disparar(e, COMBATE.rango(e)); o.proy = (G.proyMon || []).length;
+      return o;
+    });
+    if (!(r.fuegoUndead > 1.2) || !(r.aguaAgua < 0.5) || r.neutro !== 1) throw new Error('elementos mal: ' + JSON.stringify(r));
+    if (!r.arco || r.flechas0 < 250 || r.flechas1 !== r.flechas0 - 2) throw new Error('flechas mal: ' + JSON.stringify(r));
+    if (!r.mun || r.mun.el !== 'Fire' || !r.sinMun || r.sinMun.mult !== 0.5) throw new Error('munición mal: ' + JSON.stringify(r));
+    if (!r.veneno || r.vidaVeneno < 1 || !r.curado || !r.inmovil) throw new Error('estados mal: ' + JSON.stringify(r));
+    if (!r.rangoOrco || r.proy !== 1) throw new Error('monstruo a distancia mal: ' + JSON.stringify(r));
+    await simular(4);
+    await page.screenshot({ path: `${OUT}/15-combate.png` });
+    await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 1; pj.jobLevel = 1; pj.skills = {}; pj.skillPoints = 0; pj.equipment = {}; pj.inventory = []; pj.armaDada = false; CUENTA.datos.inventario = {}; GUARDADO.guardar(); });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
@@ -612,11 +651,9 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!c2.mvp || c2.vida < c2.base * 1.3) throw new Error('el MVP no reapareció más fuerte: ' + JSON.stringify(c2));
     await page.screenshot({ path: `${OUT}/6-ciclo2.png` });
     // morir: −20% del zeny y se guardan los MVP
-    const m = await page.evaluate(() => { G.zeny = 1000; const z0 = CUENTA.datos.zeny; G.P.vida = 0.001; G.P.inv = 0; G.revivir = 0; G.D.esquiva = 0; return z0; });
-    await page.evaluate(() => { terminar(false); });
+    const dif = await page.evaluate(() => { G.zeny = 1000; const z0 = CUENTA.datos.zeny; G.P.vida = 0.001; G.P.inv = 0; G.revivir = 0; G.D.esquiva = 0; terminar(false); return CUENTA.datos.zeny - z0; });   // todo seguido: sin que el bucle sume zeny entre medias
     await page.waitForSelector('#fin', { state: 'visible' });
-    const d = await page.evaluate(() => CUENTA.datos.zeny);
-    if (d - m !== 800) throw new Error('morir no quitó el 20%: ' + (d - m));
+    if (dif !== 800) throw new Error('morir no quitó el 20%: ' + dif);
     await page.screenshot({ path: `${OUT}/6-fin.png` });
   });
   await browser.close();

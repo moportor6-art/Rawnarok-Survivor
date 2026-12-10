@@ -282,6 +282,16 @@ const RENDER = (() => {
       ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.02, p.y - p.vy * 0.02, p.r * 1.6, 0, 7); ctx.fill();
       ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
     }
+    for (const p of (G.proyMon || [])) {   // flechas y magia de los monstruos a distancia
+      if (p.flecha) {
+        const l = Math.hypot(p.vx, p.vy) || 1, ux = p.vx / l, uy = p.vy / l;
+        ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x - ux * 14, p.y - uy * 14); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.fillStyle = '#e8d9a0'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
+      } else {
+        ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.r * 1.7, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+    }
     for (const f of G.fx) efecto(f);
 
     // Números de daño estilo RO
@@ -290,8 +300,8 @@ const RENDER = (() => {
     for (const x of G.textos) {
       if (!numeros && typeof x.v === 'number' && !x.propio && !x.cura) continue;   // opción: sin números de daño a monstruos
       ctx.globalAlpha = Math.min(1, x.t * 2);
-      ctx.font = `bold ${x.hab ? 13 : x.crit ? 15 : 11}px sans-serif`;
-      ctx.fillStyle = x.hab ? '#fff3a0' : x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
+      ctx.font = `bold ${x.hab ? 13 : x.crit ? 15 : x.deb ? 13 : 11}px sans-serif`;
+      ctx.fillStyle = x.estado ? x.estado : x.deb ? '#ff9a3c' : x.res ? '#9ab8d8' : x.hab ? '#fff3a0' : x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
       ctx.strokeText(x.v, x.x, x.y); ctx.fillText(x.v, x.x, x.y);
     }
     ctx.globalAlpha = 1;

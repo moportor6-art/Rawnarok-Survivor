@@ -73,6 +73,10 @@ def mods(sc):
         elif k == 'bMdef': m['mdef'] = m.get('mdef', 0) + v
         elif k == 'bSPrecovRate': m['spRegen'] = round(m.get('spRegen', 0) + v / 100, 3)
         elif k == 'bHPrecovRate': m['hpRegen'] = round(m.get('hpRegen', 0) + v / 100 * 0.5, 3)
+    for k, x, v in re.findall(r'bonus2 (bAddRace|bAddSize),(?:RC_|Size_)(\w+),(-?\d+);', sc):
+        if x == 'All': continue
+        key = ('raza_' if k == 'bAddRace' else 'tam_') + {'DemiHuman': 'Demihuman', 'NonDemiHuman': 'NonDemi'}.get(x, x)
+        m[key] = round(m.get(key, 0) + int(v) / 100, 3)
     return {k: v for k, v in m.items() if v}
 def tipo(i):
     if i['Type'] == 'Weapon': return 'arma'

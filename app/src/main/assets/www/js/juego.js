@@ -29,7 +29,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
     if (pj.class && CLASES[pj.class]) { G.P.clase = pj.class; darHabilidadesClase(G.P, pj.class); }
     for (const id in pj.skills || {}) if (HABILIDADES[id]) G.P.habs[id] = Math.max(G.P.habs[id] || 0, Math.min(HABILIDADES[id].max, pj.skills[id]));   // habilidades aprendidas con puntos de Job
   }
-  EQUIPO.asegurar(); SERV.alEmpezarSalida(mapa);
+  EQUIPO.asegurar(); COMBATE.asegurar(); SERV.alEmpezarSalida(mapa);
   recalcular();
   G.P.vida = G.D.vidaMax;
   G.mapa = mapa;
@@ -162,7 +162,9 @@ function masCercanos(x, y, n, maxD = 420) {
 function golpear(e, base, fis, ef = {}) {
   if (e.vida <= 0) return;
   const D = G.D;
-  let d = base * (fis ? D.fis : D.mag) * azar(0.9, 1.1);
+  const cb = COMBATE.golpe(e, fis, ef);
+  if (cb.fallo) { G.textos.push({ x: G.P.x, y: G.P.y - 26, v: 'Miss', t: 0.6, miss: true }); return; }   // Ceguera
+  let d = base * cb.mult * (fis ? D.fis : D.mag) * azar(0.9, 1.1);
   const crit = Math.random() < D.crit;
   if (crit) d *= 2;
   if (fis && Math.random() < D.doble) d *= 2;
@@ -178,7 +180,8 @@ function golpear(e, base, fis, ef = {}) {
     const dx = e.x - G.P.x, dy = e.y - G.P.y, l = Math.hypot(dx, dy) || 1;
     e.kx = dx / l * ef.empuje * 4; e.ky = dy / l * ef.empuje * 4;
   }
-  G.textos.push({ x: e.x + azar(-6, 6), y: e.y - e.m.tam, v: d, crit, t: 0.8 });
+  G.textos.push({ x: e.x + azar(-6, 6), y: e.y - e.m.tam, v: d, crit, t: 0.8, deb: cb.rel > 1.2, res: cb.rel < 0.8 });
+  if (ef.congelar && !e.m.jefe && Math.random() < ef.congelar) e.aturdido = 2;
   if (e.vida <= 0) morir(e);
 }
 function morir(e) {
@@ -202,14 +205,16 @@ function morir(e) {
   EQUIPO.soltar(e);   // 0.12: equipo de rAthena
   SERV.alMatar(e);    // misiones del tablón
 }
-function herirJugador(d) {
+function herirJugador(d, mon, tipo) {
   const P = G.P;
-  if (G.D.reduc) d = Math.max(1, Math.round(d * (1 - G.D.reduc)));
+  const red = tipo === 'mag' ? Math.min(0.7, (G.D.mdef || 0) / ((G.D.mdef || 0) + 120)) : G.D.reduc;
+  if (red) d = Math.max(1, Math.round(d * (1 - red)));
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
   P.vida -= d; P.inv = 0.45; P.golpe = 0.15; P.herido = 0.25;
   G.textos.push({ x: P.x, y: P.y - 26, v: d, t: 0.8, propio: true });
+  if (mon) COMBATE.alGolpear(mon);
   if (P.vida <= 0) {
     if (G.revivir > 0) {   // Hoja de Yggdrasil
       G.revivir--; P.vida = G.D.vidaMax / 2; P.inv = 2;
@@ -224,8 +229,11 @@ function herirJugador(d) {
 // ---- Habilidades ----
 function usarHabilidad(id, lv) {
   const h = HABILIDADES[id], P = G.P, D = G.D;
-  const dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
-  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, aturdir: h.aturdir, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp };
+  let dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
+  const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, aturdir: h.aturdir, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp, el: COMBATE.elementoHab(id),
+               congelar: id === 'coldbolt' ? 0.25 : id === 'stormgust' ? 0.2 : 0 };
+  const mun = COMBATE.municion(id);   // flechas: elemento y daño de la flecha equipada (o la mitad sin flechas)
+  if (mun) { dano *= mun.mult; if (mun.el !== 'Neutral') ef.el = mun.el; }
   switch (h.tipo) {
     case 'cerca': {
       const [e] = masCercanos(P.x, P.y, 1, h.alcance);
@@ -294,14 +302,14 @@ function usarHabilidad(id, lv) {
       const [e] = masCercanos(P.x, P.y, 1, 320);
       if (!e || G.zonas.filter(z => z.hab === id).length >= 2 + lv) return false;
       const x = P.x + (e.x - P.x) * 0.7, y = P.y + (e.y - P.y) * 0.7;
-      G.zonas.push({ trampa: true, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, ef: h.efecto, esc: h.esc, sonExp: h.sonExp, arma: 0.4, t: 20, tick: 0, edad: 0 });
+      G.zonas.push({ trampa: true, el: ef.el, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, ef: h.efecto, esc: h.esc, sonExp: h.sonExp, arma: 0.4, t: 20, tick: 0, edad: 0 });
       return true;
     }
     case 'zona': {   // Magnus Exorcismus, Venom Dust (en los enemigos) y Sanctuary (en ti)
       let x = P.x, y = P.y;
       if (!h.enJugador) { const [e] = masCercanos(P.x, P.y, 1, 340); if (!e) return false; x = e.x; y = e.y; }
       else if (!masCercanos(P.x, P.y, 1, 300).length && P.vida >= D.vidaMax) return false;
-      G.zonas.push({ circ: true, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, cura: h.cura ? h.cura * lv : 0, ef: { veneno: h.veneno },
+      G.zonas.push({ circ: true, hab: id, x, y, r: h.radio * D.area, dano, fis: h.fis, cura: h.cura ? h.cura * lv : 0, ef: { veneno: h.veneno, el: ef.el },
                      color: h.color, t: h.dura, dura: h.dura, tick: 0, edad: 0 });
       efecto(h.efecto, x, y, h.esc * D.area);
       return true;
@@ -320,7 +328,7 @@ function usarHabilidad(id, lv) {
       const cx = P.x + Math.cos(a) * 60, cy = P.y + Math.sin(a) * 60, largo = h.largo * D.area;
       const px = -Math.sin(a), py = Math.cos(a);
       G.zonas.push({ x1: cx - px * largo / 2, y1: cy - py * largo / 2, x2: cx + px * largo / 2, y2: cy + py * largo / 2,
-                     t: h.dura, tick: 0, dano, fis: h.fis, color: h.color, ef: h.efecto, esc: h.esc, edad: 0 });
+                     t: h.dura, tick: 0, dano, fis: h.fis, el: ef.el, color: h.color, ef: h.efecto, esc: h.esc, edad: 0 });
       return true;
     }
     case 'curar': {
@@ -343,8 +351,10 @@ function actualizar(dt) {
   if (G.ciudad) return actualizarCiudad(dt);
 
   // Jugador
-  const dir = ENTRADA.dir();
-  MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
+  COMBATE.actualizar(dt);
+  const dir = COMBATE.inmovil() ? { x: 0, y: 0 } : ENTRADA.dir();
+  const vp = D.vel * COMBATE.factorVel();
+  MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
   moverMascota(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
@@ -357,11 +367,12 @@ function actualizar(dt) {
   // Habilidades (todas automáticas)
   for (const id in P.habs) {
     const h = HABILIDADES[id]; if (h.tipo === 'pasiva') continue;
+    if (COMBATE.inmovil() || (COMBATE.silenciado() && !h.fis)) continue;   // aturdido/congelado no actúa; en silencio solo la magia se corta
     P.cds[id] = (P.cds[id] || 0) - dt;
     const sp = costoSP(id);
     if (P.cds[id] <= 0 && sp > P.sp) { if ((G.sinSP || 0) <= G.t) { G.sinSP = G.t + 6; G.textos.push({ x: P.x, y: P.y - 50, v: 'Sin SP', t: 1, miss: true }); } continue; }
     if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
-      P.sp -= sp;
+      P.sp -= sp; COMBATE.alUsar(id);
       P.cds[id] = P.cdMax[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
       if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
       if (id !== 'golpe' && (G.nombres[id] || 0) <= G.t) { G.nombres[id] = G.t + 2.5; G.textos.push({ x: P.x, y: P.y - 62, v: h.nombre + '!!', t: 1.1, hab: true }); }
@@ -384,7 +395,13 @@ function actualizar(dt) {
     e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
-    const v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
+    const rg = COMBATE.rango(e);
+    let v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
+    if (rg && d < rg.rango && !G.fin) {   // arqueros y magos: se detienen a distancia y disparan
+      e.tiro = (e.tiro === undefined ? rg.cd * Math.random() : e.tiro) - dt;
+      if (e.tiro <= 0) { COMBATE.disparar(e, rg); e.tiro = rg.cd; }
+      if (d > 130) v = 0;
+    }
     const r = MAPA.rumbo(e.x, e.y) || { x: dx / d, y: dy / d };   // rodea árboles y acantilados
     MAPA.mover(e, r.x * v * dt + e.kx * dt, r.y * v * dt + e.ky * dt);
     e.kx *= 0.85; e.ky *= 0.85; e.dx = Math.sign(dx) || e.dx;
@@ -394,7 +411,7 @@ function actualizar(dt) {
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
-    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano); }
+    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano, e); }
     if (e.m.jefe && !e.visto && d < RENDER.radioCorto() + e.m.tam) e.visto = true;   // la barra del jefe sale cuando entra en pantalla
     if (d > 900) { reubicar(e); continue; }   // los rezagados vuelven cerca (jefes incluidos)
     // Atascos: sin camino hasta ti (se le acaba el campo o quedó en un rincón) o fuera de la vista sin acercarse → se reubica
@@ -408,6 +425,7 @@ function actualizar(dt) {
     }
   }
   G.enemigos = G.enemigos.filter(e => e.vida > 0);
+  COMBATE.proyectiles(dt);
 
   // Proyectiles
   for (const p of G.proyectiles) {
@@ -434,7 +452,7 @@ function actualizar(dt) {
       let pisada = false;
       vecinos(z.x, z.y, 22, e => { if (Math.hypot(e.x - z.x, e.y - z.y) < 18 + e.m.tam) pisada = true; });
       if (pisada) {
-        vecinos(z.x, z.y, z.r, e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.m.tam) golpear(e, z.dano, z.fis); });
+        vecinos(z.x, z.y, z.r, e => { if (Math.hypot(e.x - z.x, e.y - z.y) <= z.r + e.m.tam) golpear(e, z.dano, z.fis, { el: z.el }); });
         efecto(z.ef, z.x, z.y, z.esc); AUDIO.sfx(z.sonExp, 0.6); z.t = 0;
       }
       continue;
@@ -452,7 +470,7 @@ function actualizar(dt) {
     if (z.tick <= 0) {
       z.tick = 0.4;
       const mx = (z.x1 + z.x2) / 2, my = (z.y1 + z.y2) / 2, r = Math.hypot(z.x2 - z.x1, z.y2 - z.y1) / 2 + 20;
-      vecinos(mx, my, r, e => { if (distSegmento(e.x, e.y, z) < e.m.tam + 10) golpear(e, z.dano, z.fis); });
+      vecinos(mx, my, r, e => { if (distSegmento(e.x, e.y, z) < e.m.tam + 10) golpear(e, z.dano, z.fis, { el: z.el }); });
     }
   }
   G.zonas = G.zonas.filter(z => z.t > 0);

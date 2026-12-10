@@ -85,7 +85,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 2. **Fase C** · 0.11.1 Job · 0.11.2 Status + Auto · 0.11.3 SP (activa la Poción Azul) · 0.11.4 Skill y pasivas.
 3. ✅ (0.12.4, junto con D) **Servicios de ciudad que ya tienen NPC** (Kafra: guardar posición, almacén, teletransporte pagado; misiones con guía; Mercenary Manager; Chef; Mailbox; Subasta) → sale justo después de C, porque usan Prontera y los recursos que ya tenemos.
 4. **Fase D** · equipo (0.12.1 → 0.13.3): hecho completo (0.13.2).
-5. **Combate de RO** (elementos/tamaño/raza, estados alterados, flechas, comportamientos) → antes de los MVP, para que sus ataques usen estados y elementos.
+5. ✅ **Combate de RO (0.14.0)** (elementos/tamaño/raza, estados alterados, flechas, comportamientos) → antes de los MVP, para que sus ataques usen estados y elementos.
 6. **Fase E** · MVP con ataques, logros, editor del HUD, opciones, balance.
 7. **Versión 1.0**.
 8. **Después de la 1.0**, en este orden: mejoras de definición · más ciudades y Mapa Mundial · mazmorras · monturas y oficios (Forja, Alquimia, Cocina) · clases 2-2 y extra · clima · grupos de IA, Arena y ranking · enciclopedia, casino y eventos · idiomas y cámara.
@@ -483,3 +483,7 @@ Lo que tiene RO y **no estaba en este plan**. Cada punto sale al final de su fas
 ## ✅ Servicios de Prontera (entregados con la 0.12.4)
 `js/servicios.js` (SERV). Kafra: **almacén** compartido entre tus personajes (equipo, cartas y consumibles) y **guardar posición**. **Tablón de misiones** (16 misiones de matar / jefes / MVP, hasta 4 activas, premios en zeny, exp, consumibles y equipo, flecha de Navegación hacia la salida). **Buzón** (bienvenida, regalos por nivel base cada 10 y arma al cambiar de clase). **Subasta** (14 lotes que cambian cada día). **Chef** (9 platos para la próxima salida). **Administrador de mercenarios** (contrato de 3 salidas con bonos).
 Simplificaciones que quedan para después: el mercenario no se dibuja ni pelea (solo da bonos); la subasta es un mercado simulado (no hay otros jugadores); el **teletransporte pagado** de la Kafra no se hizo (sigue gratis para no frenar el avance); los demás NPC de Prontera siguen diciendo "Próximamente".
+
+
+### 0.14.0 · Combate de RO ✅
+`js/combate.js` (COMBATE) + `js/combate-datos.js` (generado por `tools/hacer_combate.py` desde `mob_db.yml`: elemento, tamaño, raza, DEF y MDEF de 59 monstruos). **Elementos** (tabla aproximada de nivel 1, escalada por nivel del elemento; la de rAthena no estaba al alcance), **penalización por tamaño del arma** (daga, espadas, lanzas, hachas…), **raza/tamaño** con bonos de cartas y equipo (`raza_X`, `tam_X`), DEF/MDEF de monstruos. **Estados del jugador** (veneno, aturdir, congelar, silencio, maldición, ceguera) provocados por monstruos concretos (`MOB_EST`, mapa manual), resistidos por VIT/INT/LUK, con insignias en el HUD (`#h-est`). **Curas:** Poción Verde (F7) y Panacea (F8). **Flechas:** 8 tipos con elemento, paquetes de 50 en el vendedor, 300 de regalo la primera vez con arco; las habilidades de arco gastan 1 de cada 4 disparos, y sin flechas pegan la mitad. **A distancia:** el Orc Archer, Evil Druid y Dark Lord disparan (`G.proyMon`), la magia respeta la MDEF. Números de daño naranja (débil) y azul (resiste). Prueba nueva en `smoke.cjs`.

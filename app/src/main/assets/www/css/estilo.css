@@ -232,3 +232,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .eq-tabs button { min-width: 0; width: auto; flex: none; min-height: 26px; margin: 0; font-size: 11px; padding: 0 8px; }
 .eq-tabs button.activo { outline: 2px solid #ffd84a; }
 #h-bt { width: 170px; }
+
+#h-est { position: absolute; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top)); font: bold 12px sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; white-space: nowrap; }
+#hud.ciudad #h-est { display: none; }

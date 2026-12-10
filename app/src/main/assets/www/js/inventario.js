@@ -7,9 +7,20 @@ const INV = (() => {
     pocion_blanca: { nombre: 'Poción Blanca', icono: 'pocion_blanca.png', precio: 1200, cura: [325, 405], pct: 0.5,  desc: 'Cura 325–405 de vida (mínimo 50% de tu vida máxima).', tecla: 'F3' },
     pocion_azul:   { nombre: 'Poción Azul',   icono: 'pocion_azul.png',   precio: 5000, sp: [40, 60], desc: 'Recupera 40–60 SP (mínimo 30% de tu SP máximo).', tecla: 'F4' },
     ala_mosca:     { nombre: 'Ala de Mosca',  icono: 'ala_mosca.png',     precio: 60,   desc: 'Te lleva a un punto al azar del mismo mapa.', tecla: 'F5' },
+    pocion_verde:  { nombre: 'Poción Verde', icono: 'pocion_verde.png',  precio: 40,   estados: ['veneno', 'silencio', 'ceguera'], desc: 'Cura Veneno, Silencio y Ceguera.', tecla: 'F7' },
+    panacea:       { nombre: 'Panacea',       icono: 'panacea.png',       precio: 500,  estados: ['veneno', 'silencio', 'ceguera', 'maldicion', 'aturdir', 'congelar'], desc: 'Cura todos los estados alterados.', tecla: 'F8' },
+    flecha:        { nombre: 'Flecha',        icono: 'flecha.png',        precio: 50, lote: 50, desc: 'Munición normal (paquete de 50). «Usar» la elige.' },
+    flecha_plata:  { nombre: 'Flecha de Plata',  icono: 'flecha_plata.png',  precio: 150, lote: 50, desc: 'Sagrada. Paquete de 50. «Usar» la elige.' },
+    flecha_fuego:  { nombre: 'Flecha de Fuego',  icono: 'flecha_fuego.png',  precio: 150, lote: 50, desc: 'Fuego. Paquete de 50. «Usar» la elige.' },
+    flecha_acero:  { nombre: 'Flecha de Acero',  icono: 'flecha_acero.png',  precio: 180, lote: 50, desc: 'Neutra, más daño. Paquete de 50. «Usar» la elige.' },
+    flecha_cristal: { nombre: 'Flecha de Cristal', icono: 'flecha_cristal.png', precio: 150, lote: 50, desc: 'Agua. Paquete de 50. «Usar» la elige.' },
+    flecha_viento: { nombre: 'Flecha de Viento', icono: 'flecha_viento.png', precio: 150, lote: 50, desc: 'Viento. Paquete de 50. «Usar» la elige.' },
+    flecha_piedra: { nombre: 'Flecha de Piedra', icono: 'flecha_piedra.png', precio: 150, lote: 50, desc: 'Tierra. Paquete de 50. «Usar» la elige.' },
+    flecha_veneno: { nombre: 'Flecha de Veneno', icono: 'flecha_veneno.png', precio: 150, lote: 50, desc: 'Veneno. Paquete de 50. «Usar» la elige.' },
     ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F6' },
   };
   const ORDEN = Object.keys(ITEMS);
+  const ATAJOS = ORDEN.filter(id => ITEMS[id].tecla);   // los que van en la barra F1–F8
   const bolsa = () => { const c = CUENTA.datos; if (!c.inventario) c.inventario = {}; return c.inventario; };
   const cant = id => bolsa()[id] || 0;
   const fmt = n => Math.floor(n).toLocaleString('es-MX');
@@ -20,17 +31,22 @@ const INV = (() => {
   function comprar(id, n = 1) {
     const c = CUENTA.datos, p = ITEMS[id].precio * n;
     if (c.zeny < p) return false;
-    c.zeny -= p; bolsa()[id] = cant(id) + n; GUARDADO.guardar(); return true;
+    c.zeny -= p; bolsa()[id] = cant(id) + n * (ITEMS[id].lote || 1); GUARDADO.guardar(); return true;
   }
   function vender(id) {
     if (cant(id) < 1) return false;
-    bolsa()[id]--; CUENTA.datos.zeny += Math.floor(ITEMS[id].precio / 2); GUARDADO.guardar(); return true;
+    const l = ITEMS[id].lote || 1; bolsa()[id]--; CUENTA.datos.zeny += Math.max(1, Math.floor(ITEMS[id].precio / l / 2)); GUARDADO.guardar(); return true;
   }
   // Usar un objeto (desde el inventario o los atajos F1–F6). Devuelve true si se gastó.
   function usar(id) {
     if (!G || G.fin || cant(id) < 1) return false;
     const it = ITEMS[id], P = G.P;
-    if (it.cura) {
+    if (it.lote) {   // flechas: elegir munición
+      CUENTA.datos.flecha = id; aviso('Munición: ' + it.nombre); GUARDADO.guardar(); return false;
+    } else if (it.estados) {
+      if (!COMBATE.curar(it.estados)) { aviso('No tienes ningún estado que curar'); return false; }
+      efecto('recovery', P.x, P.y, 0.5); AUDIO.sfx('_heal_effect.wav', 0.6);
+    } else if (it.cura) {
       if (P.vida >= G.D.vidaMax) { aviso('Ya tienes la vida completa'); return false; }
       const v = Math.max(az(it.cura[0], it.cura[1]), Math.round(it.pct * G.D.vidaMax));
       P.vida = Math.min(G.D.vidaMax, P.vida + v);
@@ -84,9 +100,9 @@ const INV = (() => {
         d.innerHTML = `<img class="inv-ico" src="${icono(id)}" alt=""><div class="k-txt"><b></b><br><span></span></div><button class="c"></button><button class="v"></button>`;
         d.querySelector('b').textContent = `${it.nombre} (tienes ${cant(id)})`; d.querySelector('span').textContent = it.desc;
         const bc = d.querySelector('.c'), bv = d.querySelector('.v');
-        bc.textContent = `Comprar ${fmt(it.precio)} z`; bc.disabled = CUENTA.datos.zeny < it.precio;
+        bc.textContent = `Comprar${it.lote ? ' ×' + it.lote : ''} ${fmt(it.precio)} z`; bc.disabled = CUENTA.datos.zeny < it.precio;
         bc.onclick = () => { if (comprar(id)) { AUDIO.sfx('ef_coin.wav', 0.8); repintar(); } };
-        bv.textContent = `Vender ${fmt(it.precio / 2)} z`; bv.disabled = cant(id) < 1;
+        bv.textContent = `Vender ${fmt(it.precio / (it.lote || 1) / 2)} z`; bv.disabled = cant(id) < 1;
         bv.onclick = () => { if (vender(id)) { AUDIO.sfx('ef_coin.wav', 0.8); repintar(); } };
         c.appendChild(d);
       }
@@ -97,18 +113,18 @@ const INV = (() => {
   let clave = '';
   function hud() {
     const cont = $('h-items'); if (!cont) return;
-    const k = ORDEN.map(cant).join();
+    const k = ATAJOS.map(cant).join();
     if (!cont.children.length) {
-      cont.innerHTML = ORDEN.map(id => `<div class="slot-item" data-id="${id}"><img src="${icono(id)}" alt=""><em></em><small>${ITEMS[id].tecla}</small></div>`).join('');
+      cont.innerHTML = ATAJOS.map(id => `<div class="slot-item" data-id="${id}"><img src="${icono(id)}" alt=""><em></em><small>${ITEMS[id].tecla}</small></div>`).join('');
       for (const s of cont.children) s.onclick = () => { if (G && !G.modal) usar(s.dataset.id); };
     }
     if (k === clave) return; clave = k;
     for (const s of cont.children) { const n = cant(s.dataset.id); s.children[1].textContent = n; s.classList.toggle('vacio', !n); }
   }
   function tecla(code) {
-    const i = { F1: 0, F2: 1, F3: 2, F4: 3, F5: 4, F6: 5 }[code];
+    const i = { F1: 0, F2: 1, F3: 2, F4: 3, F5: 4, F6: 5, F7: 6, F8: 7 }[code];
     if (i === undefined || !G || G.modal || G.fin) return false;
-    usar(ORDEN[i]); return true;
+    if (ATAJOS[i]) usar(ATAJOS[i]); return true;
   }
   return { ITEMS, ORDEN, cant, comprar, vender, usar, abrir, tienda, hud, tecla };
 })();

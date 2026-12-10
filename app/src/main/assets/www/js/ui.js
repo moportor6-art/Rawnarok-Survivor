@@ -419,7 +419,7 @@ const UI = (() => {
     $('h-job').style.width = jp + '%'; $('h-job-txt').textContent = `Nv.${pj ? pj.jobLevel : 1}`;
     $('h-sp').style.width = (P.sp / G.D.spMax * 100) + '%'; $('h-sp-txt').textContent = `${Math.floor(P.sp)} / ${G.D.spMax}${P.quieto > 1.5 && !G.ciudad ? ' ⌂' : ''}`;
     atajos(P);
-    if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud();
+    if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud(); { const he = $('h-est'); if (he && typeof COMBATE !== 'undefined') { const t = G && !G.ciudad ? COMBATE.hudTxt() : ''; if (he._t !== t) { he._t = t; he.innerHTML = t; } } }
     const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
     hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.nombre} (E)`;
     $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
