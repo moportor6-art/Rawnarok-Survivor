@@ -10,8 +10,13 @@ const UI = (() => {
   let fondoIdx = -1;
   function fondoMenu(nuevo) {
     if (nuevo || fondoIdx < 0) fondoIdx = (Math.random() * 19) | 0;
-    const st = OPC.datos.fondo === 'original' ? '' : `#10131d url(assets/ui/menu/${fondoIdx}.webp) center ${fondoIdx === 17 ? '25%' : 'center'} / cover no-repeat`;
-    for (const id of ['menu', 'seleccion']) { const el = $(id); if (el) el.style.background = st; }
+    // 0.38: la ilustración completa (contain) sobre su propia copia desenfocada que llena la pantalla; antes se recortaba con cover
+    const arte = OPC.datos.fondo !== 'original';
+    for (const id of ['menu', 'seleccion']) {
+      const el = $(id); if (!el) continue;
+      el.classList.toggle('fondo-arte', arte); el.style.background = arte ? '#10131d' : '';
+      if (arte) el.style.setProperty('--fondo', `url(../assets/ui/menu/${fondoIdx}.webp)`); else el.style.removeProperty('--fondo');
+    }
   }
   function ver(id) { if (id === 'menu') fondoMenu(true); else if (id === 'seleccion') fondoMenu(false); for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
 

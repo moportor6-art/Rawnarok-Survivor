@@ -353,3 +353,8 @@ body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }
 #emo-btn, #emo-barra button { border: 1px solid #7b88aa; }
 .mm-pin, .tn-c, .tn-q { border: 2px solid #3a2a0a; box-sizing: border-box; }
 .tn-c.nuevo { border-style: dashed; }
+
+/* 0.38: fondos de menú y selección completos: ilustración entera + copia desenfocada que rellena los lados */
+.ventana.fondo-arte { overflow: hidden; }
+.ventana.fondo-arte::before { content: ''; position: absolute; inset: -30px; background: var(--fondo) center / cover no-repeat; filter: blur(22px) brightness(0.85); z-index: -1; pointer-events: none; }
+.ventana.fondo-arte::after { content: ''; position: absolute; inset: 0; background: var(--fondo) center / contain no-repeat; z-index: -1; pointer-events: none; }

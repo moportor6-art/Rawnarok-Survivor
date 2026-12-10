@@ -362,10 +362,17 @@ const RENDER = (() => {
   function dibujar() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!G) { ctx.fillStyle = '#10131d'; ctx.fillRect(0, 0, W, H); return; }
+    const hudEl = document.getElementById('hud'); if (hudEl && (hudEl.style.visibility === 'hidden') === MAPA.listo) hudEl.style.visibility = MAPA.listo ? '' : 'hidden';   // 0.38: sin HUD ni avisos sobre la pantalla de carga
     if (!MAPA.listo) {   // pantalla de carga con la ilustración original de RO mientras se decodifica el mapa (la partida está detenida)
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
       const im = CARGA[MAPA.cargaIdx];
-      if (im.complete && im.naturalWidth) { const k = Math.min(W / im.naturalWidth, (H - 40) / im.naturalHeight); const w = im.naturalWidth * k, h = im.naturalHeight * k; ctx.drawImage(im, (W - w) / 2, (H - 40 - h) / 2, w, h); }
+      if (im.complete && im.naturalWidth) {
+        // 0.38: la ilustración entera (sin recortar) sobre una copia ampliada y desenfocada de sí misma que llena toda la pantalla
+        const kc = Math.max(W / im.naturalWidth, H / im.naturalHeight), wc = im.naturalWidth * kc, hc = im.naturalHeight * kc;
+        ctx.save(); try { ctx.filter = 'blur(18px) brightness(0.8)'; } catch (e) { /* sin filtro: queda sin desenfoque */ }
+        ctx.drawImage(im, (W - wc) / 2 - 20, (H - hc) / 2 - 20, wc + 40, hc + 40); ctx.restore();
+        const k = Math.min(W / im.naturalWidth, (H - 40) / im.naturalHeight); const w = im.naturalWidth * k, h = im.naturalHeight * k; ctx.drawImage(im, (W - w) / 2, (H - 40 - h) / 2, w, h);
+      }
       ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('Cargando ' + G.mundo.nombre + '…', W / 2, H - 24);
       ctx.fillStyle = '#2a3354'; ctx.fillRect(W / 2 - 160, H - 16, 320, 7);

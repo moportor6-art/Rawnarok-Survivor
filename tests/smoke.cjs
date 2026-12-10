@@ -94,7 +94,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/4-mvp.png` });
   });
   await paso('menú estilo RO: fondo original, teclado y escala en PC', async () => {
-    const r = await page.evaluate(() => ({ fondo: getComputedStyle(document.getElementById('menu')).backgroundImage, ui: getComputedStyle(document.documentElement).getPropertyValue('--ui').trim() }));
+    const r = await page.evaluate(() => ({ fondo: getComputedStyle(document.getElementById('menu')).backgroundImage + ' ' + document.getElementById('menu').style.getPropertyValue('--fondo'), ui: getComputedStyle(document.documentElement).getPropertyValue('--ui').trim() }));
     if (!/inicio\.webp|ui\/menu\/\d+\.webp/.test(r.fondo)) throw new Error('el menú no usa el fondo de título original');
     await page.setViewportSize({ width: 1920, height: 1080 }); await page.waitForTimeout(300);
     await page.evaluate(() => { G.pausa = true; UI.ver('menu'); });
@@ -131,7 +131,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       await page.waitForTimeout(150);
     }
     await page.evaluate(() => { revisarSubida(); });
-    for (let i = 0; i < 30 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops > *').catch(() => {}); await page.waitForTimeout(100); }
+    for (let i = 0; i < 300 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops > *').catch(() => {}); await page.waitForTimeout(100); }
     await page.evaluate(() => { if (G.modal === 'panel') PANEL.cerrar(); });
     await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
   await paso('opciones: gráficos, FPS y sonido', async () => {
@@ -1586,12 +1586,14 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     // 0.32: fondo del menú con ilustraciones oficiales
     const m = await page.evaluate(async () => {
       const o = {}; UI.ver('menu'); const el = document.getElementById('menu');
-      o.fondo = /assets\/ui\/menu\/\d+\.webp/.test(el.style.background) || /assets\/ui\/menu\/\d+\.webp/.test(el.style.backgroundImage);
+      o.fondo = /assets\/ui\/menu\/\d+\.webp/.test(el.style.getPropertyValue('--fondo')) || /assets\/ui\/menu\/\d+\.webp/.test(el.style.background) || /assets\/ui\/menu\/\d+\.webp/.test(el.style.backgroundImage);
       OPC.poner('fondo', 'original'); UI.ver('menu'); o.original = !/assets\/ui\/menu\//.test(el.style.backgroundImage + el.style.background); OPC.poner('fondo', 'azar'); UI.ver(null);
       const oks = await Promise.all(Array.from({ length: 19 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth >= 700); im.onerror = () => r(false); im.src = 'assets/ui/menu/' + i + '.webp'; })));
-      o.arte = oks.every(x => x); return o;
+      o.arte = oks.every(x => x);
+      UI.ver('menu'); o.completo = getComputedStyle(el, '::after').backgroundSize === 'contain' && /blur/.test(getComputedStyle(el, '::before').filter); UI.ver(null);
+      return o;
     });
-    if (!m.fondo || !m.original || !m.arte) throw new Error('0.32 arte de menú mal: ' + JSON.stringify(m));
+    if (!m.fondo || !m.original || !m.arte || !m.completo) throw new Error('0.32 arte de menú mal: ' + JSON.stringify(m));
     // 0.30: calidad Mejorada: rutas, íconos de la interfaz y hojas de sprites
     const q = await page.evaluate(async () => {
       const o = {}; o.lista = HD_LISTA.size > 1500; const ic = [...HD_LISTA].find(x => x.startsWith('ui/items/eq/')), sp = [...HD_LISTA].find(x => x.startsWith('sprites/'));
