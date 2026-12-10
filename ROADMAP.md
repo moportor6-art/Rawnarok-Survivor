@@ -22,25 +22,25 @@
 - ✅ **0.17.1 · Mercenario y NPCs:** el mercenario contratado se dibuja (sprite original de RO: arquero Hunter con arco, lancero Knight con lanza, espadachín con espada), te sigue y pelea solo (flecha del arquero, cuerpo a cuerpo los demás) · sprite de sentado (acción 2) tras 1.5 s quieto · NPCs sin función ahora tienen: guías y guardias (objetivo, llevarte a la puerta, caminar solo), rumores (monstruos, elementos y debilidades del próximo mundo), logros, récords por mundo, viajero, letrero, vendedores de comida, mascotas y mercenarios (ya nadie dice «Próximamente»)
 - ✅ **0.18.0 · Colección:** Enciclopedia de monstruos (`js/bestiario.js`, BEST, tecla B y botón en la pausa): fichas con elemento/raza/tamaño, botín conocido y bonos permanentes por bajas (+3/+6/+10% de daño contra ese monstruo y −3/−6% del daño que te hace; un mundo completo da +3% exp) · misiones del tablón con «Guiar» y «Caminar solo» hacia su mundo y seguimiento de misiones activas en el HUD (`h-mision`, editable) · títulos: cualquier logro conseguido se puede usar como título junto a tu nombre
 - ✅ **0.19.0 · Desbloqueos, Segador y comodidades:** (1) **Desbloqueos** (`js/desbloqueos.js`, DESB): los mundos se abren en cadena al superar otro (Payon ← Campo de Prontera, Geffen ← Payon, Morroc ← Geffen, Glast Heim ← Morroc; Alcantarillas libre; un récord previo en ese mundo lo mantiene abierto) y las ranuras de personaje 4-6 / 7-9 se abren con 5 / 15 logros de la cuenta (una ranura con personaje siempre está abierta); candados en la ventana de mundos, la selección y las puertas de Prontera; la guía no apunta a mundos cerrados. (2) **Arcanas**: 8 arcanas (Sol, Luna, Estrella, Torre, Justicia, Fortuna, Emperatriz, Muerte) que se abren con un logro y se eligen en la ventana de mundos; cada una da una ventaja con su precio. (3) **El Segador** (`js/segador.js`, sprite `wraith_dead` del cliente): llega 2 min después de empezar un ciclo nuevo (o a los 11 min con Maldición ≥ 3; −4 min con la arcana «La Muerte»), atraviesa muros, se acelera cada 20 s hasta 1.35× tu velocidad y pega el 35% de tu vida máxima; tiene 150 000 de vida. (4) **Emoticonos** (`js/emoticonos.js`, 48 originales de `emotion.spr`): botón que despliega la barra y la pliega al elegir (editable en el editor del HUD, pieza `h-emo`), Alt+1…9, y tu mercenario y mascota te imitan. (5) **Mapa Mundial** (`js/mundial.js`, imagen original `worldmap.jpg`, tecla M o botón en Navegación): un marcador por mundo con candado/✔ y Guiar / Caminar solo. (6) **Prefijo y sufijo de cartas**: 1ª carta → prefijo, 2ª → sufijo en el nombre de la pieza (`CARTA_NOMBRE`). (7) **Tintes** (`js/tintes.js`, la Estilista): 12 tintes de 1 500 z para ropa y pelo, de por vida, que solo pintan la ropa/pelo y conservan las sombras. (8) **Comportamientos** (`js/comportamientos.js`, COMP): pasivos, manadas, invocadores (Orc Lady, Thief Bug ♀, Evil Druid), ladrones (te roban el 6% del zeny y huyen) y los que huyen heridos; la enciclopedia muestra la conducta. Herramientas nuevas: `tools/hacer_emoticonos.py`, `tools/hacer_segador.py`. Prueba: paso «0.19» del smoke.
-- ⬜ **0.99 · Pruebas finales del dueño: balance y FPS** (celular 120 Hz y PC) → arreglos de lo que salga
-- ⬜ **1.0 · Versión estable**
+### 🟠 CONTENIDO (antes de la 1.0: la estable lleva todo)
+- ⬜ **0.20 · Ítems custom** (autorizados por el dueño, de su servidor privado): `item_db` custom, íconos/sprites, drops y tiendas como paquete opcional (esperando capturas de carpetas y archivos del dueño)
+- ⬜ **0.21 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)
+- ⬜ **0.22 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
+- ⬜ **0.23 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
+- ⬜ **0.24 · Más ciudades:** Geffen, Payon, Morroc, Alberta… con Kafra, música, Mapa Mundial y teletransporte pagado
+- ⬜ **0.25 · Más mundos, monstruos y MVP** + mazmorras con pisos
+- ⬜ **0.26 · Clases 2-2:** Cruzado, Sabio, Bardo/Bailarina, Monje, Pícaro, Alquimista · completar trans y 3ª clases
+- ⬜ **0.27 · Monturas, compañeros y oficios:** Peco Peco, Carro, Warg, Homúnculo · Forja, Alquimia, Cocina
+- ⬜ **0.28 · Mundo vivo:** clima y hora del día · mapas con elemento · monstruos con comportamiento propio
+- ⬜ **0.29 · Comodidad:** cámara con zoom · tamaño de texto · tutorial inicial · idiomas · emoticonos · tintes y peinados de tienda
+- ⬜ **0.30 · Modo sin red:** grupos de IA · arena PvP contra IA · Guerra del Emperium simplificada · ranking local
+- ⬜ **0.31 · Clases extra:** Super Novice, Taekwon, Soul Linker, Ninja, Gunslinger
+- ⬜ **0.32 · Casino y eventos de temporada** (Halloween, Navidad, Primavera)
+- ⬜ **0.33 · Modo clásico** (clic para atacar, sin oleadas)
 
-### 🟠 MEDIA (después de la 1.0)
-- ⬜ **1.1 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)
-- ⬜ **1.2 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
-- ⬜ **1.3 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
-- ⬜ **1.4 · Más ciudades:** Geffen, Payon, Morroc, Alberta… con Kafra, música, Mapa Mundial y teletransporte pagado
-- ⬜ **1.5 · Más mundos, monstruos y MVP** + mazmorras con pisos
-- ⬜ **1.6 · Clases 2-2:** Cruzado, Sabio, Bardo/Bailarina, Monje, Pícaro, Alquimista · completar trans y 3ª clases
-
-### 🟡 BAJA / NO ESENCIAL (al final)
-- ⬜ **1.7 · Monturas, compañeros y oficios:** Peco Peco, Carro, Warg, Homúnculo · Forja, Alquimia, Cocina
-- ⬜ **1.8 · Mundo vivo:** clima y hora del día · mapas con elemento · monstruos con comportamiento propio
-- ⬜ **1.9 · Comodidad:** cámara con zoom · tamaño de texto · tutorial inicial · idiomas · emoticonos · tintes y peinados de tienda
-- ⬜ **2.0 · Modo sin red:** grupos de IA · arena PvP contra IA · Guerra del Emperium simplificada · ranking local
-- ⬜ **2.1 · Clases extra:** Super Novice, Taekwon, Soul Linker, Ninja, Gunslinger
-- ⬜ **2.2 · Casino y eventos de temporada** (Halloween, Navidad, Primavera)
-- ⬜ **2.3 · Modo clásico** (clic para atacar, sin oleadas)
+### 🏁 CIERRE
+- ⬜ **0.99 · Pruebas finales del dueño: balance y FPS** (celular 120 Hz y PC) con TODO el contenido ya dentro → arreglos de lo que salga
+- ⬜ **1.0 · Versión estable:** solo se publica cuando el contenido de las 0.20-0.33 esté completo y probado
 
 ---
 
