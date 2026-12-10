@@ -8,10 +8,10 @@ const RENDER = (() => {
     dpr = Math.min(OPC.dprMax(), window.devicePixelRatio || 1);
     W = window.innerWidth; H = window.innerHeight;
     lienzo.width = Math.round(W * dpr); lienzo.height = Math.round(H * dpr);
-    esc = H / VISTA;
+    esc = H / VISTA * Math.min(1.6, Math.max(0.7, OPC.datos.zoom || 1));
   }
   window.addEventListener('resize', ajustar); ajustar();
-  OPC.alCambiar(k => { if (k === 'calidad') ajustar(); });
+  OPC.alCambiar(k => { if (k === 'calidad' || k === 'zoom') ajustar(); });
   const radioVista = () => Math.hypot(W, H) / 2 / esc;
   const radioCorto = () => Math.min(W, H) / 2 / esc;   // hasta aquí se ve seguro en cualquier dirección
 

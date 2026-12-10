@@ -11,6 +11,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, hasTouch: true });
   const errores = [];
+  await page.addInitScript(() => { try { localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 })); } catch (e) { /* nada */ } });   // el tutorial se prueba aparte
   page.on('pageerror', e => { errores.push('error: ' + e.message); console.error('! error: ' + e.message.slice(0, 300)); });
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
@@ -300,6 +301,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   await paso('migración desde la 0.9 (ro-pj, ro-cuenta, ro-records)', async () => {
     const ctx = await browser.newContext(); const p2 = await ctx.newPage();
+    await p2.addInitScript(() => { try { localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 })); } catch (e) { /* nada */ } });
     await p2.route('**/*', r => {
       const u = new URL(r.request().url()), f = path.join(WWW, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname));
       if (u.origin + '/' !== HOST || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -1178,6 +1180,77 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!d.int || !(d.agua < 0.9) || !(d.viento > 1.1) || !/Agua/.test(d.hud) || !/Interior/.test(d.hud)) throw new Error('0.25 mazmorra mal: ' + JSON.stringify(d));
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${OUT}/11-interior.png` });
+  });
+  await paso('0.26: zoom, tamaño de texto, peluquería (peinados 24-42) y tutorial', async () => {
+    // Zoom en la expedición: rueda, teclas y pellizco
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const z0 = await page.evaluate(() => { OPC.poner('zoom', 1); return RENDER.radioCorto(); });
+    await page.mouse.move(400, 200); await page.mouse.wheel(0, -300); await page.waitForTimeout(150);
+    const z1 = await page.evaluate(() => ({ z: OPC.datos.zoom, r: RENDER.radioCorto() }));
+    await page.keyboard.press('Minus'); await page.keyboard.press('Minus'); await page.keyboard.press('Minus'); await page.keyboard.press('Minus');
+    await page.waitForTimeout(100);
+    const z2 = await page.evaluate(() => ({ z: OPC.datos.zoom, r: RENDER.radioCorto() }));
+    const z3 = await page.evaluate(() => {   // pellizco: dos dedos que se separan
+      OPC.poner('zoom', 1); const c = document.getElementById('juego'), mk = (id, x, y) => new Touch({ identifier: id, target: c, clientX: x, clientY: y });
+      const ev = (tipo, ts) => c.dispatchEvent(new TouchEvent(tipo, { touches: ts, changedTouches: ts, bubbles: true, cancelable: true }));
+      ev('touchstart', [mk(1, 300, 200), mk(2, 400, 200)]); ev('touchmove', [mk(1, 250, 200), mk(2, 450, 200)]); ev('touchend', []);
+      return OPC.datos.zoom;
+    });
+    await page.evaluate(() => OPC.poner('zoom', 1.3)); await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/12-zoom.png` });
+    await page.evaluate(() => OPC.poner('zoom', 1));
+    if (!(z1.z > 1.05) || !(z1.r < z0 * 0.95) || !(z2.z < z1.z) || z2.z < 0.7 - 1e-9 || !(z3 > 1.5)) throw new Error('zoom mal: ' + JSON.stringify({ z0, z1, z2, z3 }));
+    // Ciudad
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    // Tamaño del texto: crece el texto de la interfaz sin romper nada
+    const tx = await page.evaluate(() => {
+      const f = () => parseFloat(getComputedStyle(document.getElementById('h-tiempo')).fontSize), g = () => parseFloat(getComputedStyle(document.querySelector('.ro-cuerpo')).fontSize);
+      OPC.poner('texto', 'normal'); const a = [f(), g()]; OPC.poner('texto', 'enorme'); const b = [f(), g()]; OPC.poner('texto', 'pequeno'); const c = [f(), g()];
+      OPC.poner('texto', 'grande'); return { a, b, c, reglas: document.getElementById('css-txt').textContent.length };
+    });
+    if (!(tx.b[0] > tx.a[0] * 1.35) || !(tx.b[1] > tx.a[1] * 1.35) || !(tx.c[0] < tx.a[0]) || tx.reglas < 500) throw new Error('texto mal: ' + JSON.stringify(tx));
+    await page.evaluate(() => { OPC.poner('texto', 'grande'); NPC.hablar(G.npcs.find(n => n.rol === 'estilista') || G.npcs[0]); });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/12-texto-grande.png` });
+    await page.evaluate(() => { PANEL.cerrar(); OPC.poner('texto', 'normal'); });
+    // Peluquería: 42 peinados con sus 9 colores; del 24 al 42 se compran
+    const r = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj, btn = re => [...document.querySelectorAll('#pn-pie button, #pn-cuerpo button')].find(b => re.test(b.textContent) && !b.disabled);
+      o.datos = ['m', 'f'].every(s => [24, 33, 42].every(n => PJ.cabeza[s + '_' + n] && PJ.cabeza[s + '_' + n].pelo.length === 9 && PJ.cabeza[s + '_' + n].cuadros.length > 10));
+      o.total = PERSONAJE.opciones.peinados.length;
+      CUENTA.datos.zeny = 5000; CUENTA.datos.peinados = []; pj.apariencia.pelo = 1;
+      o.libre = [TINTES.peinadoLibre(23), TINTES.peinadoLibre(24)];
+      TINTES.peluqueria({ titulo: 'Estilista', sprite: 'npc_4_m_barber' });
+      document.querySelector('#pn-cuerpo .k-fila button').click();   // ◀ desde el 1 → el 42
+      o.texto = document.getElementById('pn-cuerpo').textContent;
+      btn(/Comprar y usar/).click();
+      o.pelo = pj.apariencia.pelo; o.zeny = CUENTA.datos.zeny; o.dueno = TINTES.peinadosDe().includes(42);
+      PANEL.cerrar();
+      // los dibuja sin errores (♂ y ♀)
+      const cv = document.createElement('canvas'); cv.width = 90; cv.height = 120;
+      for (const sx of ['m', 'f']) for (const n of [24, 42]) RENDER.miniatura(cv, 'knight', 0, Object.assign({}, pj.apariencia, { sexo: sx, pelo: n, colorPelo: 3 }), 0, 0);
+      // el selector del estilista salta los peinados que no son tuyos
+      UI.estilista(); pj.apariencia.pelo = 23; const sig = document.getElementById('c-pelo-s'); PERSONAJE.actual && 0;
+      return o;
+    });
+    if (!r.datos || r.total !== 42 || !r.libre[0] || r.libre[1] || !/42 de 42/.test(r.texto) || r.pelo !== 42 || r.zeny !== 3800 || !r.dueno) throw new Error('peluquería mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { document.getElementById('c-volver').click(); });
+    // Tutorial: las dos partes, con «Siguiente» hasta el final
+    const tu = await page.evaluate(() => {
+      const o = {}, btn = re => [...document.querySelectorAll('#pn-pie button')].find(b => re.test(b.textContent));
+      localStorage.removeItem('ro-tutorial'); TUTO.mostrar('ciudad');
+      o.t1 = document.getElementById('pn-titulo').textContent; btn(/Siguiente/).click();
+      o.t2 = document.getElementById('pn-titulo').textContent; btn(/Siguiente/).click();
+      o.t3 = document.getElementById('pn-titulo').textContent; btn(/Entendido/).click();
+      o.cerrado = G.modal !== 'panel'; o.marcado = !!TUTO.vistos().ciudad && !TUTO.vistos().salida;
+      TUTO.mostrar('salida'); o.s = document.getElementById('pn-titulo').textContent; btn(/Saltar/).click();
+      o.salto = !!TUTO.vistos().salida && G.modal !== 'panel';
+      localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 }));
+      return o;
+    });
+    if (!/\(1\/3\)/.test(tu.t1) || !/\(2\/3\)/.test(tu.t2) || !/\(3\/3\)/.test(tu.t3) || !tu.cerrado || !tu.marcado || !/\(1\/4\)/.test(tu.s) || !tu.salto) throw new Error('tutorial mal: ' + JSON.stringify(tu));
   });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }

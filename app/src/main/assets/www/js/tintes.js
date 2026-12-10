@@ -42,5 +42,40 @@ const TINTES = (() => {
     } }));
   }
   function refrescar(base) { PANEL.cerrar(); abrir(base); }
-  return { LISTA, PRECIO, duenos, comprar, poner, abrir };
+
+  // ---- Peinados de tienda (0.26): los 23 del inicio son gratis; del 24 al 42 (originales de RO) se compran una vez por personaje ----
+  const GRATIS = 23, PEIN_MAX = 42, PRECIO_PEIN = 1200;
+  const peinadosDe = () => { const c = CUENTA.datos; if (!Array.isArray(c.peinados)) c.peinados = []; return c.peinados; };
+  const peinadoLibre = n => n <= GRATIS || peinadosDe().includes(n);
+  function comprarPeinado(n) {
+    if (peinadoLibre(n)) return true;
+    const c = CUENTA.datos; if (c.zeny < PRECIO_PEIN) return false;
+    c.zeny -= PRECIO_PEIN; peinadosDe().push(n); GUARDADO.guardar(); return true;
+  }
+  function peluqueria(base, borr) {
+    if (!GUARDADO.pj) return;
+    const a = ap(), b = borr || { pelo: a.pelo, colorPelo: a.colorPelo };
+    const cic = (v, n, d) => (v + d + n) % n;
+    PANEL.abrir(Object.assign({}, base, { opciones: [], titulo: 'Peluquería', alCerrar: null, texto: `Los peinados 1-${GRATIS} son gratis. Del ${GRATIS + 1} al ${PEIN_MAX} cuestan ${PRECIO_PEIN.toLocaleString('es-MX')} z y son tuyos para siempre. Tienes ${Math.round(CUENTA.datos.zeny).toLocaleString('es-MX')} z.`, cuerpo(c) {
+      const v = document.createElement('canvas'); v.width = 110; v.height = 140; v.className = 'tn-vista'; c.appendChild(v);
+      const fila = (txt, id, d) => { const r = document.createElement('div'); r.className = 'k-fila'; r.innerHTML = `<div class="k-txt"><b>${txt}</b><span id="${id}"></span></div>`; const bs = document.createElement('div'); for (const [s, dd] of [['◀', -1], ['▶', 1]]) { const x = document.createElement('button'); x.textContent = s; x.onclick = () => d(dd); bs.appendChild(x); } r.appendChild(bs); c.appendChild(r); };
+      const pintar = () => {
+        const n = b.pelo, l = peinadoLibre(n);
+        c.querySelector('#pe-n').textContent = `${n} de ${PEIN_MAX}` + (n <= GRATIS ? ' · gratis' : l ? ' · tuyo' : ` · ${PRECIO_PEIN} z`);
+        c.querySelector('#pe-c').textContent = b.colorPelo + 1;
+        ok.textContent = n === a.pelo && b.colorPelo === a.colorPelo ? 'Es tu peinado actual' : l ? 'Usar este peinado' : `Comprar y usar (${PRECIO_PEIN} z)`; ok.disabled = n === a.pelo && b.colorPelo === a.colorPelo;
+      };
+      fila('Peinado', 'pe-n', d => { b.pelo = cic(b.pelo - 1, PEIN_MAX, d) + 1; pintar(); });
+      fila('Color de pelo', 'pe-c', d => { b.colorPelo = cic(b.colorPelo, 9, d); pintar(); });
+      const ok = document.createElement('button'); ok.className = 'k-btn'; c.appendChild(ok);
+      ok.onclick = () => {
+        if (!comprarPeinado(b.pelo)) { G.aviso = { txt: 'No te alcanza el zeny', t: 2, chico: true }; return; }
+        a.pelo = b.pelo; a.colorPelo = b.colorPelo; GUARDADO.guardar(); PANEL.cerrar(); peluqueria(base);
+      };
+      pintar();
+      const t0 = performance.now();
+      (function anim() { if (!v.isConnected) return; RENDER.miniatura(v, GUARDADO.pj.class || 'novice', (performance.now() - t0) / 1000, Object.assign({}, a, { pelo: b.pelo, colorPelo: b.colorPelo }), 0, Math.floor((performance.now() - t0) / 1600) % 8); requestAnimationFrame(anim); })();
+    } }));
+  }
+  return { LISTA, PRECIO, duenos, comprar, poner, abrir, peluqueria, peinadoLibre, comprarPeinado, peinadosDe, GRATIS, PEIN_MAX, PRECIO_PEIN };
 })();

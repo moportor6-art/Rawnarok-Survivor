@@ -40,6 +40,21 @@ const ENTRADA = (() => {
   capa.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) mover(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
   const fin = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) soltar(); };
   capa.addEventListener('touchend', fin); capa.addEventListener('touchcancel', fin);
+  // 0.26: zoom de la cámara con la rueda, las teclas + / − y el pellizco de dos dedos
+  const ZOOM_MIN = 0.7, ZOOM_MAX = 1.6;
+  const zoom = z => OPC.poner('zoom', Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z)) * 100) / 100);
+  window.addEventListener('wheel', e => { if (!enJuego()) return; zoom(OPC.datos.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)); e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (!enJuego() || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.code === 'Equal' || e.code === 'NumpadAdd') zoom(OPC.datos.zoom + 0.1);
+    else if (e.code === 'Minus' || e.code === 'NumpadSubtract') zoom(OPC.datos.zoom - 0.1);
+  });
+  let pellizco = null;
+  const dedos = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY) || 1;
+  capa.addEventListener('touchstart', e => { if (e.touches.length === 2 && enJuego()) { soltar(); pellizco = { d0: dedos(e.touches), z0: OPC.datos.zoom }; } });
+  capa.addEventListener('touchmove', e => { if (pellizco && e.touches.length === 2) zoom(pellizco.z0 * dedos(e.touches) / pellizco.d0); });
+  const finPellizco = e => { if (e.touches.length < 2) pellizco = null; };
+  capa.addEventListener('touchend', finPellizco); capa.addEventListener('touchcancel', finPellizco);
   let raton = false;
   capa.addEventListener('mousedown', e => { if (!enJuego()) return; raton = true; poner(e.clientX, e.clientY); });
   window.addEventListener('mousemove', e => { if (raton) mover(e.clientX, e.clientY); });

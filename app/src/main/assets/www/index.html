@@ -78,9 +78,12 @@
     <label class="op-fila">Vibración (Android) <select id="op-vib"><option value="apagada">Apagada</option><option value="suave">Suave</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option></select></label>
     <label class="op-fila">Tamaño del joystick <select id="op-joy"><option value="chico">Chico</option><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
     <label class="op-fila">Tamaño de la interfaz <select id="op-ui"><option value="auto">Automático</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+    <label class="op-fila">Zoom de la cámara <input id="op-zoom" type="range" min="0.7" max="1.6" step="0.05"></label>
+    <label class="op-fila">Tamaño del texto <select id="op-texto"><option value="pequeno">Pequeño</option><option value="normal">Normal</option><option value="grande">Grande</option><option value="enorme">Enorme</option></select></label>
     <label class="op-fila">Ver teclas (PC) <input id="op-teclas" type="checkbox"></label>
+    <button id="op-tuto">Ver el tutorial otra vez</button>
     <button id="op-hud">Editar HUD…</button>
-    <p class="op-ayuda">Teclado: WASD o flechas para moverte · Esc/P pausa y atrás · Enter aceptar · 1-3 elegir mejora. Mando: stick y Start.</p>
+    <p class="op-ayuda">Teclado: WASD o flechas para moverte · rueda o +/− zoom (en el celular, pellizca) · E hablar · Esc/P pausa y atrás · Enter aceptar · 1-3 elegir mejora. Mando: stick y Start.</p>
   </div>
   <div class="op-pag" data-pag="guardado">
     <p class="op-ayuda">Respaldo de tus 9 personajes y el almacén en un archivo. Importar reemplaza todo lo que hay ahora (se guarda una copia de lo anterior).</p>
@@ -231,6 +234,7 @@
 <script src="js/tintes.js"></script>
 <script src="js/monturas.js"></script>
 <script src="js/mundo.js"></script>
+<script src="js/tutorial.js"></script>
 <script src="js/emoticonos-datos.js"></script>
 <script src="js/emoticonos.js"></script>
 <script src="js/navegacion.js"></script>

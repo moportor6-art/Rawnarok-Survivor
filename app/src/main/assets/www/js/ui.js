@@ -146,7 +146,7 @@ const UI = (() => {
     $('c-sexo-m').classList.toggle('activo', borrador.sexo === 'm'); $('c-sexo-f').classList.toggle('activo', borrador.sexo === 'f');
   }
   const ciclo = (v, n, d) => (v + d + n) % n;
-  function moverPelo(d) { const l = PERSONAJE.opciones.peinados, i = l.indexOf(borrador.pelo); borrador.pelo = l[ciclo(i < 0 ? 0 : i, l.length, d)]; pintarCrear(); }
+  function moverPelo(d) { const l = PERSONAJE.opciones.peinados.filter(n => n <= TINTES.GRATIS || (creandoEn === null && TINTES.peinadoLibre(n))), i = l.indexOf(borrador.pelo); borrador.pelo = l[ciclo(i < 0 ? 0 : i, l.length, d)]; pintarCrear(); }
   function moverRopa(d) { const n = PJ.cuerpo[CLASES_VISTA[vistaClase] + '_' + borrador.sexo].ropa.length + 1; borrador.colorRopa = ciclo(borrador.colorRopa + 1, n, d) - 1; pintarCrear(); }   // 12: música del campo de Prontera (prt_fild08)
 
   // Tarjeta de elección con la ventana de RO: título, imagen (ícono, ilustración de carta o personaje) y descripción
@@ -313,7 +313,7 @@ const UI = (() => {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas;
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -537,6 +537,8 @@ const UI = (() => {
   $('mundos-arcana').onchange = e => OPC.poner('arcana', e.target.value);
   $('op-autocamino').onchange = e => OPC.poner('autoCamino', e.target.checked);
   $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
+  $('op-zoom').oninput = e => OPC.poner('zoom', +e.target.value); $('op-texto').onchange = e => OPC.poner('texto', e.target.value);
+  $('op-tuto').onclick = () => { if (typeof TUTO !== 'undefined') TUTO.reiniciar(); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
   // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto
@@ -545,6 +547,24 @@ const UI = (() => {
     document.documentElement.style.setProperty('--ui', f.toFixed(3));
   }
   escalaUI(); window.addEventListener('resize', escalaUI); OPC.alCambiar(k => { if (k === 'ui') escalaUI(); });
+  // 0.26: tamaño del texto. Se copian las reglas con font-size en px del CSS multiplicadas por --txt (sin tocar el diseño)
+  const TXT = { pequeno: 0.88, normal: 1, grande: 1.2, enorme: 1.4 };
+  function escalaTexto() { document.documentElement.style.setProperty('--txt', String(TXT[OPC.datos.texto] || 1)); }
+  (function reglasTexto() {
+    try {
+      const copiar = reglas => {
+        let o = '';
+        for (const r of reglas) {
+          if (r.type === 1 && r.style && /px$/.test(r.style.fontSize)) o += `${r.selectorText}{font-size:calc(${r.style.fontSize} * var(--txt,1))}`;
+          else if (r.type === 4) { const i = copiar(r.cssRules); if (i) o += `@media ${r.conditionText}{${i}}`; }
+        }
+        return o;
+      };
+      let css = ''; for (const s of document.styleSheets) css += copiar(s.cssRules);
+      const st = document.createElement('style'); st.id = 'css-txt'; st.textContent = css; document.head.appendChild(st);
+    } catch (e) { /* sin reglas: el texto queda normal */ }
+  })();
+  escalaTexto(); OPC.alCambiar(k => { if (k === 'texto') escalaTexto(); });
   // Teclado: Esc/P = pausa o atrás, Enter = botón principal de la ventana, 1-3 = elegir mejora o clase
   const visible = id => $(id).style.display === 'flex';
   window.addEventListener('keydown', e => {

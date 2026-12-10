@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.25.0.** El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.26.0.** El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -43,6 +43,7 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/clases2.js                0.20/0.21: 2ª clases 2-2 (Cruzado, Sabio, Bardo, Monje, Pícaro, Alquimista) con sus trans, 5 clases extra y 41 habilidades nuevas
   js/monturas.js               MONT (0.24): Peco Peco, Carro, compañeros (Homúnculo, Lobo), Forja y Alquimia
   js/mundo.js                  MUNDO (0.25): hora del día, clima y elemento de cada mapa
+  js/tutorial.js               TUTO (0.26): tutorial inicial en dos partes (ciudad y primera salida)
   js/segador.js                SEGADOR: enemigo imparable si te quedas demasiado
   js/comportamientos.js        COMP: pasivos, manadas, invocadores, ladrones, los que huyen
   js/emoticonos.js             EMO: botón + barra de emoticonos originales (pieza h-emo del HUD); datos en emoticonos-datos.js (GENERADO)
@@ -106,6 +107,7 @@ El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo e
 | `hacer_clases.py` | 0.20/0.21: cuerpos, paletas y armas de las clases nuevas → `assets/pj`, `pj-datos.js`, `armas-datos.js` (incremental) |
 | `hacer_iconos_clases.py` | íconos de las 41 habilidades nuevas y sonidos |
 | `hacer_monstruos_nuevos.py` | 0.23/0.24: sprites de monstruos y homúnculos nuevos en `sprites-datos.js` sin regenerar el resto (`... homun` para los homúnculos) |
+| `hacer_peinados.py` | 0.26: peinados 24-42 (♂/♀, 9 colores) agregados a `pj-datos.js` sin regenerar lo demás |
 | `hacer_clima.py` | 0.25: texturas de lluvia, nieve, niebla, arena, polvo y rayo + sonidos de tormenta → `assets/ui/clima`, `assets/wav` |
 | `hacer_emoticonos.py` | `emotion.spr/.act` → `assets/ui/emoticonos.png` + `js/emoticonos-datos.js` |
 | `hacer_segador.py` | agrega el sprite del Segador (`wraith_dead`) a `sprites-datos.js` sin regenerar el resto |
