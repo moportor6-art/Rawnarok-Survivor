@@ -1129,7 +1129,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       // el clima y la hora se calculan y se dibujan sin errores en todos los climas
       for (const c of ['lluvia', 'tormenta', 'niebla', 'arena', 'nieve', 'despejado']) { MUNDO.fijar(c); for (let i = 0; i < 120; i++) MUNDO.actualizar(0.1); }
       // la tormenta suelta rayos que dañan al monstruo
-      MUNDO.fijar('tormenta'); const v0 = po.vida; po.x = P.x + 60; po.y = P.y; G.mv.sRayo = 0; MUNDO.actualizar(0.1);
+      MUNDO.fijar('tormenta'); G.enemigos.length = 0; G.enemigos.push(po); po.vida = po.vidaMax = 1000; const v0 = po.vida; po.x = P.x + 60; po.y = P.y; G.mv.sRayo = 0; MUNDO.actualizar(0.1);
       o.rayo = G.mv.rayos.length >= 1 && po.vida < v0;
       // cambio automático de clima
       MUNDO.fijar('despejado'); G.mv.cambio = 1; const nf = Object.keys(MUNDO.NOM_CLIMA).length; o.climas = nf;
