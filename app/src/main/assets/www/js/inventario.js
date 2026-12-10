@@ -5,7 +5,7 @@ const INV = (() => {
     pocion_roja:   { nombre: 'Poción Roja',   icono: 'pocion.png',        precio: 50,   cura: [45, 65],   pct: 0.15, desc: 'Cura 45–65 de vida (mínimo 15% de tu vida máxima).', tecla: 'F1' },
     pocion_naranja: { nombre: 'Poción Naranja', icono: 'pocion_naranja.png', precio: 200, cura: [105, 145], pct: 0.3, desc: 'Cura 105–145 de vida (mínimo 30% de tu vida máxima).', tecla: 'F2' },
     pocion_blanca: { nombre: 'Poción Blanca', icono: 'pocion_blanca.png', precio: 1200, cura: [325, 405], pct: 0.5,  desc: 'Cura 325–405 de vida (mínimo 50% de tu vida máxima).', tecla: 'F3' },
-    pocion_azul:   { nombre: 'Poción Azul',   icono: 'pocion_azul.png',   precio: 5000, sp: [40, 60], desc: 'Recupera 40–60 SP. Se podrá usar cuando llegue el SP (0.11.3).', tecla: 'F4' },
+    pocion_azul:   { nombre: 'Poción Azul',   icono: 'pocion_azul.png',   precio: 5000, sp: [40, 60], desc: 'Recupera 40–60 SP (mínimo 30% de tu SP máximo).', tecla: 'F4' },
     ala_mosca:     { nombre: 'Ala de Mosca',  icono: 'ala_mosca.png',     precio: 60,   desc: 'Te lleva a un punto al azar del mismo mapa.', tecla: 'F5' },
     ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F6' },
   };
@@ -36,7 +36,10 @@ const INV = (() => {
       P.vida = Math.min(G.D.vidaMax, P.vida + v);
       G.textos.push({ x: P.x, y: P.y - 30, v: '+' + v, t: 0.9, propio: false, cura: true });
     } else if (it.sp) {
-      aviso('La Poción Azul se usará con el SP (llega en la 0.11.3)'); return false;
+      if (P.sp >= G.D.spMax) { aviso('Ya tienes el SP completo'); return false; }
+      const v = Math.max(az(it.sp[0], it.sp[1]), Math.round(0.3 * G.D.spMax));
+      P.sp = Math.min(G.D.spMax, P.sp + v);
+      G.textos.push({ x: P.x, y: P.y - 30, v: '+' + v + ' SP', t: 0.9, hab: true });
     } else if (id === 'ala_mosca') {
       const M = MAPA.datos; let ok = false;
       for (let i = 0; i < 200 && !ok; i++) {

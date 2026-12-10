@@ -307,7 +307,10 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 
 ## Fase C · Atributos, Job y SP (0.11)
 
-### 0.11.1 · Nivel de Job
+### ✅ 0.11.1 · Nivel de Job
+**Hecho:** `jobLevel`/`jobExp` por personaje (Novato hasta 10, clases hasta 50); el Job sube con la misma exp que el nivel base (×0.9); el cambio de clase pide Job 10 (1ª) y Job 40 (2ª), con el maestro o en la salida ("Más tarde"); al cambiar, el Job vuelve a 1 y los puntos de habilidad se conservan. Barra Job en el HUD.
+
+**Plan original:**
 - Nivel base y **nivel de Job** separados, con sus barras como en RO. El cambio de clase pide Job 10 (1ª) y Job 40 (2ª).
 - ✔ subir de Job y cambiar de clase con el maestro.
 
@@ -335,11 +338,17 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - Las opciones "+3 atributo" de las mejoras al azar siguen como bono temporal de la salida.
 - ✔ repartir a mano y con Auto.
 
-### 0.11.3 · SP
+### ✅ 0.11.3 · SP
+**Hecho:** barra de SP (máx. `30 + INT×3 + DEX + nivel base×1.5`), cada habilidad gasta SP según su recarga (el ataque básico es gratis), sin SP solo sale el básico ("Sin SP"), se recupera con INT, la Poción Azul (40-60, mín. 30% del máximo) y **quieto más de 1.5 s (triple, ⌂ en la barra)**. En la ciudad el SP está lleno. **Pendiente:** el sprite de personaje sentado (acción 2 de RO, no exportada aún).
+
+**Plan original:**
 - Barra azul; cada habilidad gasta SP. Se recupera con INT, Poción Azul o **sentándote** (acción de RO). Las habilidades siguen saliendo solas si alcanza el SP; con poco SP, ataque básico.
 - ✔ quedarse sin SP y recuperarlo sentado.
 
-### 0.11.4 · Ventana Skill y pasivas
+### ✅ 0.11.4 · Ventana Skill y pasivas
+**Hecho:** `skill.js`. Botón **Skill** / tecla K / botón en la pausa; 1 punto de habilidad por nivel de Job; las habilidades de tu clase empiezan en Nv. 1 y se suben hasta su máximo; requisito simple como el árbol de RO (cada habilidad activa pide la anterior de su clase al Nv. 3). Habilidades permanentes + bonos temporales de la salida encima. **Pasivas nuevas** (íconos originales): Increase HP Recovery (Espadachín), Increase SP Recovery (Mago), Owl's Eye y Vulture's Eye (Arquero), Demon Bane y Divine Protection (Acólito), Overcharge (Mercader), además de Sword Mastery, Double Attack y Discount que ya había. Demon Bane da +3% de daño general hasta que llegue el sistema de razas (fase de combate de RO).
+
+**Plan original:**
 - **Ventana Skill original**: puntos de Job, requisitos como en RO.
 - **Pasivas clásicas** por clase (Sword Mastery, Increase HP Recovery, Owl's Eye, Vulture's Eye, Double Attack, Increase SP Recovery, Demon Bane, Divine Protection, Discount…).
 - Las mejoras al azar tipo Survivor quedan como **bonos temporales** de cada salida.

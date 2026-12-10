@@ -36,6 +36,7 @@ const GUARDADO = (() => {
       r.records = p.records || {};
       r.stats = Object.assign({ str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, p.stats || {});
       r.baseLevel = Math.max(1, Math.min(99, +r.baseLevel || 1)); r.exp = Math.max(0, +r.exp || 0); r.statPoints = Math.max(0, +r.statPoints || 0);
+      r.jobLevel = Math.max(1, Math.min(70, +r.jobLevel || 1)); r.jobExp = Math.max(0, +r.jobExp || 0); r.skillPoints = Math.max(0, +r.skillPoints || 0); r.skills = (r.skills && typeof r.skills === 'object') ? r.skills : {};
       if (!CLASES_VALIDAS(r.class)) r.class = 'novice';
       return r;
     });

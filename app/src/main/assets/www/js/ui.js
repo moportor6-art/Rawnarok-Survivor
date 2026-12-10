@@ -414,7 +414,10 @@ const UI = (() => {
     $('h-exp2').style.width = (P.exp / P.expSig * 100) + '%';
     $('h-exp-txt').textContent = `Nv.${P.nivel} · ` + (P.exp / P.expSig * 100).toFixed(0) + '%';
     $('h-base').style.width = bp + '%'; $('h-base-txt').textContent = bp.toFixed(1) + ' %';
-    $('h-status').classList.toggle('puntos', !!(pj && pj.statPoints > 0));
+    $('h-status').classList.toggle('puntos', !!(pj && pj.statPoints > 0)); $('h-skill').classList.toggle('puntos', !!(pj && pj.skillPoints > 0));
+    const jt = pj ? jobMax(pj.class || 'novice') : 1, jp = pj && pj.jobLevel < jt ? pj.jobExp / expJob(pj.jobLevel) * 100 : 100;
+    $('h-job').style.width = jp + '%'; $('h-job-txt').textContent = `Nv.${pj ? pj.jobLevel : 1}`;
+    $('h-sp').style.width = (P.sp / G.D.spMax * 100) + '%'; $('h-sp-txt').textContent = `${Math.floor(P.sp)} / ${G.D.spMax}${P.quieto > 1.5 && !G.ciudad ? ' ⌂' : ''}`;
     atajos(P);
     if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud();
     const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
@@ -439,7 +442,7 @@ const UI = (() => {
   $('m-kafra').onclick = conPersonaje(() => { kafraTabs = null; kafraTitulo = 'Servicios Kafra'; kafraImg = true; kafra('mejoras'); });
   $('k-volver').onclick = cerrarKafra;
   $('h-nav').onclick = () => NAV.abrir(); $('h-mini').onclick = () => NAV.abrir(); $('h-inv').onclick = () => { if (G && !G.modal) INV.abrir(); };
-  $('h-status').onclick = () => { if (G && !G.modal) STATUS.abrir(); }; $('p-status').onclick = () => STATUS.abrir();
+  $('h-status').onclick = () => { if (G && !G.modal) STATUS.abrir(); }; $('p-status').onclick = () => STATUS.abrir(); $('h-skill').onclick = () => { if (G && !G.modal) SKILL.abrir(); }; $('p-skill').onclick = () => SKILL.abrir();
   $('clase-tarde').onclick = () => { G.modal = null; ver(null); };
   $('h-navx').onclick = () => NAV.cancelar(); $('h-hablar').onclick = () => { if (G && G.hablar) NPC.hablar(G.hablar); };
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
@@ -530,6 +533,7 @@ const UI = (() => {
       if (e.code === 'KeyN' && (G.ciudad || REGRESOS[G.mapa])) { NAV.abrir(); return; }
       if (e.code === 'KeyI') { INV.abrir(); return; }
       if (e.code === 'KeyT') { STATUS.abrir(); return; }
+      if (e.code === 'KeyK') { SKILL.abrir(); return; }
       if (INV.tecla(e.code)) { e.preventDefault(); return; }
     }
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {

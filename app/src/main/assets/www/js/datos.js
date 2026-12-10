@@ -12,6 +12,7 @@ const HABILIDADES = {
   // Espadachín
   bash:         { nombre: 'Bash',               tipo: 'arco', fis: true, dano: 22, cd: 1.1, alcance: 85, angulo: 1.6, max: 5, impacto: 'hit', escImp: 0.8, sonido: 'ef_bash.wav', desc: 'Golpe fuerte en abanico al frente.' },
   magnum:       { nombre: 'Magnum Break',       tipo: 'aura', dano: 18, cd: 3.5, radio: 95, color: '#ff7a2a', empuje: 60, max: 5, efecto: 'firehit1', esc: 1.3, sonido: 'ef_magnumbreak.wav', desc: 'Explosión de fuego a tu alrededor que empuja.' },
+  recuperacion: { nombre: 'Increase HP Recovery', tipo: 'pasiva', mods: { hpRegen: 0.8 }, max: 5, desc: '+0.8 vida por segundo por nivel.' },
   maestria:     { nombre: 'Maestría con espada', tipo: 'pasiva', mods: { danoFis: 0.08 }, max: 5, desc: '+8% de daño físico por nivel.' },
   // Mago
   firebolt:     { nombre: 'Fire Bolt',          tipo: 'proyectil', dano: 18, cd: 1.3, n: 1, vel: 330, color: '#ff5a1f', max: 5, vuelo: 'fire', escVuelo: 0.3, impacto: 'firehit2', escImp: 0.45, sonido: 'ef_firearrow.wav', desc: 'Lanza 1 rayo de fuego más por nivel.' },
@@ -27,6 +28,12 @@ const HABILIDADES = {
   ruwach:       { nombre: 'Ruwach',             tipo: 'aura', dano: 14, cd: 1.55, radio: 98, color: '#bfe6ff', max: 5, efecto: 'spell', esc: 1.1, sonido: 'ef_ruwach.wav', desc: 'Aura sagrada que quema a los cercanos.' },
   // Ladrón
   envenenar:    { nombre: 'Envenom',            tipo: 'cerca', fis: true, dano: 16, cd: 0.6, alcance: 70, veneno: 10, max: 5, impacto: 'invenom', escImp: 0.5, sonido: 'thief_invenom.wav', desc: 'Golpe rápido que envenena.' },
+  srecovery:    { nombre: 'Increase SP Recovery', tipo: 'pasiva', mods: { spRegen: 0.6 }, max: 5, desc: '+0.6 SP por segundo por nivel.' },
+  owl:          { nombre: "Owl's Eye",          tipo: 'pasiva', mods: { dex: 1 }, max: 10, desc: '+1 Destreza por nivel.' },
+  vulture:      { nombre: "Vulture's Eye",      tipo: 'pasiva', mods: { velProy: 0.04, dex: 1 }, max: 10, desc: '+4% velocidad de proyectil y +1 Destreza por nivel.' },
+  demonbane:    { nombre: 'Demon Bane',         tipo: 'pasiva', mods: { dano: 0.03 }, max: 5, desc: '+3% de daño por nivel (contra no-muertos y demonios cuando llegue el sistema de razas).' },
+  divine:       { nombre: 'Divine Protection',  tipo: 'pasiva', mods: { reduc: 0.03 }, max: 5, desc: '-3% de daño recibido por nivel.' },
+  overcharge:   { nombre: 'Overcharge',         tipo: 'pasiva', mods: { zenyPct: 0.06 }, max: 5, desc: '+6% de zeny por nivel.' },
   doblegolpe:   { nombre: 'Double Attack',      tipo: 'pasiva', mods: { doble: 0.1 }, max: 5, desc: '10% por nivel de golpear dos veces.' },
   piedra:       { nombre: 'Throw Stone',        tipo: 'proyectil', fis: true, dano: 15, cd: 0.55, n: 2, vel: 400, color: '#a89c8a', max: 5, impacto: 'earthhit', escImp: 0.45, sonImp: '_stone.wav', desc: 'Lanza dos piedras a la vez, sin parar.' },
   // Mercader
@@ -62,12 +69,12 @@ const HABILIDADES = {
 
 const CLASES = {
   novice:   { nombre: 'Novato',      color: '#d9b38c', habs: ['golpe', 'primeros'] },
-  swordman: { nombre: 'Espadachín',  color: '#5b7bd5', habs: ['bash', 'magnum', 'maestria'], desc: 'Cuerpo a cuerpo y mucha vida.', mods: { vidaMax: 40 } , segunda: 'knight' },
-  mage:     { nombre: 'Mago',        color: '#9b59d0', habs: ['firebolt', 'coldbolt', 'firewall'], desc: 'Magia a distancia y en área.' , segunda: 'wizard' },
-  archer:   { nombre: 'Arquero',     color: '#4caf50', habs: ['doble', 'lluvia', 'carga'], desc: 'Flechas rápidas y lejanas.' , segunda: 'hunter' },
-  acolyte:  { nombre: 'Acólito',     color: '#f0e6c8', habs: ['luz', 'heal', 'ruwach'], desc: 'Luz sagrada y curación.' , segunda: 'priest' },
+  swordman: { nombre: 'Espadachín',  color: '#5b7bd5', habs: ['bash', 'magnum', 'maestria', 'recuperacion'], desc: 'Cuerpo a cuerpo y mucha vida.', mods: { vidaMax: 40 } , segunda: 'knight' },
+  mage:     { nombre: 'Mago',        color: '#9b59d0', habs: ['firebolt', 'coldbolt', 'firewall', 'srecovery'], desc: 'Magia a distancia y en área.' , segunda: 'wizard' },
+  archer:   { nombre: 'Arquero',     color: '#4caf50', habs: ['doble', 'lluvia', 'carga', 'owl', 'vulture'], desc: 'Flechas rápidas y lejanas.' , segunda: 'hunter' },
+  acolyte:  { nombre: 'Acólito',     color: '#f0e6c8', habs: ['luz', 'heal', 'ruwach', 'demonbane', 'divine'], desc: 'Luz sagrada y curación.' , segunda: 'priest' },
   thief:    { nombre: 'Ladrón',      color: '#6d6d6d', habs: ['envenenar', 'doblegolpe', 'piedra'], desc: 'Rápido, veneno y golpes dobles.', mods: { vel: 0.1 } , segunda: 'assassin' },
-  merchant: { nombre: 'Mercader',    color: '#c9873a', habs: ['mammonite', 'carro', 'descuento'], desc: 'Golpes caros y más botín.', segunda: 'blacksmith' },
+  merchant: { nombre: 'Mercader',    color: '#c9873a', habs: ['mammonite', 'carro', 'descuento', 'overcharge'], desc: 'Golpes caros y más botín.', segunda: 'blacksmith' },
   // Segundas clases (nivel 40): conservan las habilidades de su primera clase
   knight:     { nombre: 'Caballero', base: 'swordman', habs: ['bowling', 'brandish', 'quicken'], desc: 'Bowling Bash y lanza: el muro del grupo.', mods: { vidaMax: 120 }, trans: 'lordknight' },
   wizard:     { nombre: 'Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Magia de área devastadora.', mods: { vidaMax: 40 }, trans: 'highwizard' },
@@ -114,6 +121,17 @@ const METAS = {
   blacksmith: { base: 'merchant', build: 'FUE-DES', pesos: { str: 4, dex: 3, vit: 2 },           desc: 'Golpes pesados y más botín' },
 };
 const PUNTOS_ATRIBUTO = 3;
+// ---- Nivel de Job y SP (0.11) ----
+// Job: Novato hasta 10, 1ª clase hasta 50, 2ª clase hasta 50 y trans hasta 70 (como RO). Cada nivel de Job da 1 punto de habilidad.
+const jobMax = id => { const c = CLASES[id] || CLASES.novice; return id === 'novice' ? 10 : c.base ? (c.trans ? 50 : 50) : 50; };
+const expJob = n => Math.round(expBase(n) * 0.8);
+// SP que gasta cada habilidad al lanzarse sola (el ataque básico es gratis)
+const costoSP = id => { const h = HABILIDADES[id]; return !h || h.tipo === 'pasiva' || id === 'golpe' ? 0 : Math.max(1, Math.round(1 + (h.cd || 1) * 1.2)); };
+// Requisito de una habilidad de clase para subirla: la anterior de su lista al nivel 3 (como el árbol de RO)
+function reqHabilidad(clase, id) {
+  const cl = CLASES[clase] || CLASES.novice, lista = cl.habs.filter(k => HABILIDADES[k].tipo !== 'pasiva'), i = lista.indexOf(id);
+  return i > 0 ? { id: lista[i - 1], nivel: 3 } : null;
+}
 // ---- Nivel base permanente (0.10.6) y puntos de estadística como en RO pre-renewal ----
 const NIVEL_MAX = 99;
 // Exp que pide el nivel base n para pasar al n+1. Calibrado: nivel 10 en 1-2 salidas, 40 en ~12, 99 a largo plazo.

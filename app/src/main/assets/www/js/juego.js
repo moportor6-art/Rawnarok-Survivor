@@ -27,6 +27,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   if (pj) {   // 0.10.6: atributos y clase permanentes del personaje; los puntos de la salida se suman encima
     Object.assign(G.P.attr, pj.stats);
     if (pj.class && CLASES[pj.class]) { G.P.clase = pj.class; darHabilidadesClase(G.P, pj.class); }
+    for (const id in pj.skills || {}) if (HABILIDADES[id]) G.P.habs[id] = Math.max(G.P.habs[id] || 0, Math.min(HABILIDADES[id].max, pj.skills[id]));   // habilidades aprendidas con puntos de Job
   }
   recalcular();
   G.P.vida = G.D.vidaMax;
@@ -57,7 +58,7 @@ function actualizarCiudad(dt) {
   moverMascota(dt);
   NPC.actualizar();
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
-  P.vida = D.vidaMax;
+  P.vida = D.vidaMax; P.sp = D.spMax;
   for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0);
   for (const x of G.textos) { x.t -= dt; x.y -= 30 * dt; } G.textos = G.textos.filter(x => x.t > 0);
   const C = CIUDADES[G.ciudad], pts = MAPA.datos.puntos || {};
@@ -107,9 +108,12 @@ function recalcular() {
     cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
     vidaMax: Math.round((100 + a.vit * 8 + (m.vidaMax || 0)) * (1 + (m.vidaPct || 0))),
-    regen: a.vit * 0.08,
+    regen: a.vit * 0.08 + (m.hpRegen || 0),
+    reduc: Math.min(0.6, m.reduc || 0),
+    spMax: Math.round(30 + a.int * 3 + a.dex + nivelBase() * 1.5),
+    spRegen: 1.4 + a.int * 0.08 + (m.spRegen || 0),
     area: 1 + a.int * 0.02 + (m.area || 0),
-    velProy: 1 + a.dex * 0.03,
+    velProy: 1 + a.dex * 0.03 + (m.velProy || 0),
     crit: Math.min(0.75, 0.03 + a.luk * 0.015 + (m.crit || 0)),
     esquiva: Math.min(0.5, m.esquiva || 0),
     iman: 55 * (1 + (m.iman || 0)),
@@ -118,6 +122,8 @@ function recalcular() {
     exp: 1 + (m.expPct || 0),
     zeny: 1 + (m.zenyPct || 0) + (m.botin || 0),
   };
+  if (P.sp === undefined) P.sp = G.D.spMax;
+  P.sp = Math.min(P.sp, G.D.spMax);
   if (antes && G.D.vidaMax > antes) P.vida += G.D.vidaMax - antes;   // la vida nueva llega llena
   P.vida = Math.min(P.vida, G.D.vidaMax);
 }
@@ -191,6 +197,7 @@ function morir(e) {
 }
 function herirJugador(d) {
   const P = G.P;
+  if (G.D.reduc) d = Math.max(1, Math.round(d * (1 - G.D.reduc)));
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
@@ -337,12 +344,17 @@ function actualizar(dt) {
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }
   P.vida = Math.min(D.vidaMax, P.vida + D.regen * dt);
+  P.quieto = (dir.x || dir.y) ? 0 : (P.quieto || 0) + dt;   // sentado: quieto más de 1.5 s recupera el triple de SP
+  P.sp = Math.min(D.spMax, P.sp + D.spRegen * (P.quieto > 1.5 ? 3 : 1) * dt);
 
   // Habilidades (todas automáticas)
   for (const id in P.habs) {
     const h = HABILIDADES[id]; if (h.tipo === 'pasiva') continue;
     P.cds[id] = (P.cds[id] || 0) - dt;
+    const sp = costoSP(id);
+    if (P.cds[id] <= 0 && sp > P.sp) { if ((G.sinSP || 0) <= G.t) { G.sinSP = G.t + 6; G.textos.push({ x: P.x, y: P.y - 50, v: 'Sin SP', t: 1, miss: true }); } continue; }
     if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
+      P.sp -= sp;
       P.cds[id] = P.cdMax[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
       if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
       if (id !== 'golpe' && (G.nombres[id] || 0) <= G.t) { G.nombres[id] = G.t + 2.5; G.textos.push({ x: P.x, y: P.y - 62, v: h.nombre + '!!', t: 1.1, hab: true }); }
@@ -586,9 +598,9 @@ function claseRecomendada(lista) {
 // ---- Subir de nivel ----
 function revisarSubida() {
   const P = G.P;
-  if (P.clase === 'novice' && nivelBase() >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
+  if (P.clase === 'novice' && nivelJob() >= NIVEL_CAMBIO_CLASE && !G.cambioClase) { G.cambioClase = true; UI.cambioClase(Object.keys(CLASES).filter(k => k !== 'novice' && !CLASES[k].base)); return; }
   const seg = CLASES[P.clase].segunda;
-  if (seg && nivelBase() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
+  if (seg && nivelJob() >= NIVEL_SEGUNDA_CLASE && !G.cambio2) { G.cambio2 = true; UI.cambioClase([CUENTA.datos.renacer ? CLASES[seg].trans : seg], true); return; }
   if (G.pendientes > 0) {
     G.pendientes--;
     const ops = opcionesSubida();
@@ -637,7 +649,7 @@ function darHabilidadesClase(P, id) {
 function cambiarClase(id) {
   G.P.clase = id;
   darHabilidadesClase(G.P, id);
-  if (GUARDADO.pj) { GUARDADO.pj.class = id; GUARDADO.guardar(); }   // la clase es del personaje, no de la salida
+  if (GUARDADO.pj) { const pj = GUARDADO.pj; pj.class = id; pj.jobLevel = 1; pj.jobExp = 0; GUARDADO.guardar(); }   // como en RO: el Job vuelve a 1 con la clase nueva (los puntos de habilidad se conservan)   // la clase es del personaje, no de la salida
   recalcular();
   G.aviso = { txt: '¡Ahora eres ' + CLASES[id].nombre + '!', t: 3 };
   efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.8);
@@ -645,6 +657,7 @@ function cambiarClase(id) {
 
 // ---- Nivel base permanente, puntos de estadística y Status (0.10.6) ----
 const nivelBase = () => (GUARDADO.pj ? GUARDADO.pj.baseLevel : 1);
+const nivelJob = () => (GUARDADO.pj ? GUARDADO.pj.jobLevel : 1);
 function pesosAuto() {   // a dónde van los puntos con el reparto Auto: la build de tu clase meta
   const m = OPC.datos.meta && METAS[OPC.datos.meta] ? OPC.datos.meta : '';
   let k = m;
@@ -671,7 +684,20 @@ function repartirAuto() {   // gasta todos los puntos libres según la build (el
   }
   return gastados;
 }
+function ganarJob(v) {
+  const pj = GUARDADO.pj; if (!pj) return;
+  const tope = jobMax(pj.class || 'novice');
+  if (pj.jobLevel >= tope) { pj.jobExp = 0; return; }
+  pj.jobExp += v * factorExpMapa(G.mapa, pj.baseLevel); G.baseSucia = true;
+  while (pj.jobLevel < tope && pj.jobExp >= expJob(pj.jobLevel)) {
+    pj.jobExp -= expJob(pj.jobLevel); pj.jobLevel++; pj.skillPoints++;
+    G.aviso = { txt: `Nivel de Job ${pj.jobLevel} · +1 punto de habilidad`, t: 3, chico: true };
+    efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.7);
+    if (pj.jobLevel >= tope) pj.jobExp = 0;
+  }
+}
 function ganarBase(v) {
+  ganarJob(v * 0.9);
   const pj = GUARDADO.pj; if (!pj || pj.baseLevel >= NIVEL_MAX) return;
   pj.exp += v * factorExpMapa(G.mapa, pj.baseLevel); G.baseSucia = true;
   let subio = 0;
@@ -683,6 +709,14 @@ function ganarBase(v) {
   G.aviso = { txt: `Nivel base ${pj.baseLevel}` + (pj.repartir === 'auto' ? (gastados ? ` · puntos repartidos (Auto)` : '') : ` · ${pj.statPoints} puntos libres`), t: 3, chico: true };
   efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.7);
   GUARDADO.guardar(); G.baseSucia = false;
+}
+function aprenderHabilidad(id) {   // gasta 1 punto de habilidad (ventana Skill)
+  const pj = GUARDADO.pj, h = HABILIDADES[id]; if (!pj || !h) return false;
+  const lv = pj.skills[id] || 1, req = reqHabilidad(pj.class || 'novice', id);
+  if (pj.skillPoints < 1 || lv >= h.max || (req && (pj.skills[req.id] || 1) < req.nivel)) return false;
+  pj.skills[id] = lv + 1; pj.skillPoints--;
+  if (G && G.P) { G.P.habs[id] = Math.max(G.P.habs[id] || 0, pj.skills[id]); recalcular(); }
+  GUARDADO.guardar(); return true;
 }
 function guardarBase() { if (G && G.baseSucia) { G.baseSucia = false; GUARDADO.guardar(); } }
 function morirBase() {   // morir: −1% de la exp del nivel base (sin bajar de nivel)

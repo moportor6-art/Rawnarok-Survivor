@@ -222,3 +222,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 #h-status.puntos { animation: pt 1s infinite alternate; }
 @keyframes pt { from { filter: none; } to { filter: brightness(1.6) drop-shadow(0 0 4px #ffe14a); } }
 #clase-tarde { margin-top: 6px; min-width: 160px; }
+
+.ro-lleno.sp { filter: hue-rotate(20deg) saturate(1.4) brightness(1.1); }
+#h-bt { width: 130px; flex-wrap: wrap; justify-content: flex-end; }
+#h-skill.puntos { animation: pt 1s infinite alternate; }

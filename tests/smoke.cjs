@@ -72,14 +72,14 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     return { t: G.t, nivel: G.P.nivel, clase: G.P.clase, enemigos: G.enemigos.length, habs: Object.keys(G.P.habs).length };
   }, segs);
   await paso('subir de nivel y cambiar de clase', async () => {
-    await page.evaluate(() => { GUARDADO.pj.baseLevel = 10; });   // 0.10.6: la clase se cambia por nivel BASE (permanente)
+    await page.evaluate(() => { GUARDADO.pj.baseLevel = 10; GUARDADO.pj.jobLevel = 10; });   // 0.10.6: la clase se cambia por nivel BASE (permanente)
     const r = await simular(200);
     console.log('   ', JSON.stringify(r));
     if (r.nivel < 10 || r.clase === 'novice') throw new Error('no llegó al cambio de clase');
     await page.screenshot({ path: `${OUT}/3-clase.png` });
   });
   await paso('segunda clase a nivel 40', async () => {
-    await page.evaluate(() => { GUARDADO.pj.baseLevel = 40; G.cambio2 = false; });
+    await page.evaluate(() => { GUARDADO.pj.baseLevel = 40; GUARDADO.pj.jobLevel = 40; G.cambio2 = false; });
     const r = await simular(2);
     if (!CLASES_SEGUNDA(r.clase)) throw new Error('no cambió a 2ª clase: ' + r.clase);
     await page.screenshot({ path: `${OUT}/3b-segunda.png` });
@@ -221,7 +221,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   await paso('clase meta y Auto: sube solo hasta 2ª clase', async () => {
     // ventana de subir de nivel: barra de clase meta y cartas con su recomendación
     const v = await page.evaluate(async () => {
-      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 10; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
+      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 10; GUARDADO.pj.jobLevel = 10; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
       UI.jugarEn('prt_fild08');
       while (!MAPA.listo) await new Promise(ok => setTimeout(ok, 50));
       OPC.poner('meta', 'wizard'); OPC.poner('auto', false);
@@ -243,11 +243,11 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
         G.P.vida = G.D.vidaMax; actualizar(1 / 30);
       }
       const primera = G.P.clase;
-      GUARDADO.pj.baseLevel = 40; G.cambio2 = false; G.pendientes = 0;
+      GUARDADO.pj.baseLevel = 40; GUARDADO.pj.jobLevel = 40; G.cambio2 = false; G.pendientes = 0;
       for (let i = 0; i < 10; i++) { if (G.modal === 'clase') { const t = document.querySelector('#clase-ops .tarjeta.recom'); recomendadas.push(t ? t.querySelector('.ro-titulo').textContent : null); (t || document.querySelector('#clase-ops button')).click(); } actualizar(1 / 30); }
       const res = { primera, segunda: G.P.clase, ventanasMejora, auto: G.autoElegidas || 0, recomendadas, int: G.P.attr.int, str: G.P.attr.str };
       OPC.poner('auto', false); OPC.poner('meta', '');
-      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
+      GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.jobLevel = 1; GUARDADO.pj.skills = {}; GUARDADO.pj.skillPoints = 0; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
       return res;
     });
     console.log('   ', JSON.stringify(r));
@@ -441,7 +441,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { GUARDADO.pj.baseLevel = 1; GUARDADO.pj.exp = 0; GUARDADO.pj.statPoints = 0; GUARDADO.pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; GUARDADO.guardar(); });
   });
   await paso('maestros de clase e Instructor en Prontera', async () => {
-    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 12; GUARDADO.pj.statPoints = 0; UI.aCiudad('prontera', 'plaza'); });
+    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 12; GUARDADO.pj.jobLevel = 12; GUARDADO.pj.statPoints = 0; UI.aCiudad('prontera', 'plaza'); });
     await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
     const t = await page.evaluate(() => { NPC.hablar(G.npcs.find(n => n.nombre === 'Maestra Maga')); return [...document.querySelectorAll('#pn-pie button')].map(b => b.textContent); });
     if (!t.includes('Cambiar de clase')) throw new Error('el maestro no ofrece el cambio: ' + t);
@@ -464,7 +464,44 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return { int: pj.stats.int, puntos: pj.statPoints, total };
     });
     if (r.int !== 1 || r.puntos !== r.total) throw new Error('reiniciar mal: ' + JSON.stringify(r));
-    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.statPoints = 0; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
+    await page.evaluate(() => { GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.jobLevel = 1; GUARDADO.pj.skills = {}; GUARDADO.pj.skillPoints = 0; GUARDADO.pj.statPoints = 0; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
+  });
+  await paso('Job, SP y ventana Skill con pasivas', async () => {
+    await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'swordman'; pj.baseLevel = 20; pj.jobLevel = 1; pj.jobExp = 0; pj.skillPoints = 0; pj.skills = {}; pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const a = await page.evaluate(() => {
+      const pj = GUARDADO.pj, out = {};
+      out.jobTope = [jobMax('novice'), jobMax('swordman'), jobMax('knight')];
+      out.clase = G.P.clase; out.habs = Object.keys(G.P.habs);
+      ganarBase(expJob(1) / 0.9 + 1);   // sube a Job 2 y da un punto de habilidad
+      out.job = pj.jobLevel; out.puntos = pj.skillPoints;
+      // requisito: Magnum Break pide Bash Nv. 3
+      out.sinReq = aprenderHabilidad('magnum');
+      pj.skillPoints = 10;
+      out.bash = [aprenderHabilidad('bash'), aprenderHabilidad('bash'), G.P.habs.bash];
+      out.magnum = aprenderHabilidad('magnum');
+      out.pasiva = aprenderHabilidad('recuperacion'); out.regen = G.D.regen > G.D.a.vit * 0.08;
+      return out;
+    });
+    if (a.jobTope.join() !== '10,50,50' || a.clase !== 'swordman' || a.job !== 2 || a.puntos !== 1 || a.sinReq || !a.magnum || !a.pasiva || !a.regen || a.bash[2] !== 3) throw new Error('Job/Skill mal: ' + JSON.stringify(a));
+    await page.evaluate(() => SKILL.abrir()); await page.waitForSelector('#panel', { state: 'visible' });
+    await page.screenshot({ path: `${OUT}/14-skill.png` }); await page.evaluate(() => PANEL.cerrar());
+    // SP: las habilidades gastan, sin SP no salen (solo el ataque básico) y se recupera quieto
+    const c = await page.evaluate(() => {
+      const P = G.P; G.enemigos.length = 0; crearMonstruo('poring'); const e = G.enemigos[0]; e.x = P.x + 40; e.y = P.y; e.m = Object.assign({}, e.m, { vida: 1e9 });
+      P.sp = 0; P.cds = {}; P.quieto = 0;
+      for (let i = 0; i < 10; i++) { P.vida = G.D.vidaMax; actualizar(1 / 30); }
+      const sinSP = P.sp < 1 && !Object.keys(P.cds).some(k => k !== 'golpe' && costoSP(k) > 0 && P.cdMax[k]);
+      P.sp = 20; P.quieto = 0; const antes = P.sp; for (let i = 0; i < 60; i++) { G.enemigos.length = 0; actualizar(1 / 30); }
+      const quieto = P.sp - antes;   // quieto: sube
+      return { sinSP, quieto: Math.round(quieto * 10) / 10 };
+    });
+    if (!c.sinSP || !(c.quieto > 3)) throw new Error('SP mal: ' + JSON.stringify(c));
+    // Poción Azul
+    const d = await page.evaluate(() => { CUENTA.datos.inventario = { pocion_azul: 1 }; G.P.sp = 0; INV.usar('pocion_azul'); return { sp: G.P.sp, quedan: INV.cant('pocion_azul') }; });
+    if (d.sp < 10 || d.quedan !== 0) throw new Error('Poción Azul mal: ' + JSON.stringify(d));
+    await page.screenshot({ path: `${OUT}/14b-sp-hud.png` });
+    await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 1; pj.jobLevel = 1; pj.skills = {}; pj.skillPoints = 0; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
   });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });

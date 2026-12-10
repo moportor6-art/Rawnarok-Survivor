@@ -10,7 +10,7 @@ const STATUS = (() => {
     const pesos = pesosAuto(), nxt = expBase(pj.baseLevel), maxNv = pj.baseLevel >= NIVEL_MAX;
     PANEL.abrir({ titulo: `Status · ${pj.apariencia.nombre}`, texto: '', cuerpo: c => {
       const info = document.createElement('div'); info.className = 'k-grande'; info.style.fontSize = '15px';
-      info.textContent = `Nivel base ${pj.baseLevel} · ${maxNv ? 'máximo' : `Exp ${Math.floor(pj.exp)} / ${nxt} (${(pj.exp / nxt * 100).toFixed(1)}%)`} · ${CLASES[pj.class || 'novice'].nombre}`;
+      info.textContent = `Nivel base ${pj.baseLevel} · ${maxNv ? 'máximo' : `Exp ${Math.floor(pj.exp)} / ${nxt} (${(pj.exp / nxt * 100).toFixed(1)}%)`} · ${CLASES[pj.class || 'novice'].nombre} · Job ${pj.jobLevel}`;
       c.appendChild(info);
       const modo = document.createElement('div'); modo.className = 'k-tabs'; modo.style.justifyContent = 'center';
       for (const [k, t] of [['auto', 'Reparto Auto'], ['manual', 'Reparto Manual']]) {

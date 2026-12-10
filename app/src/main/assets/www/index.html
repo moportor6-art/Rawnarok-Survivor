@@ -20,7 +20,9 @@
     <div class="ro-titulo" id="h-nivel"></div>
     <div class="ro-cuerpo">
       <div class="ro-fila"><b>HP</b><div class="ro-gauge"><div id="h-vida" class="ro-lleno"></div></div><span id="h-vida-txt"></span></div>
+      <div class="ro-fila"><b>SP</b><div class="ro-gauge"><div id="h-sp" class="ro-lleno sp"></div></div><span id="h-sp-txt"></span></div>
       <div class="ro-fila"><b>Base</b><div class="ro-gauge"><div id="h-base" class="ro-lleno exp"></div></div><span id="h-base-txt"></span></div>
+      <div class="ro-fila"><b>Job</b><div class="ro-gauge"><div id="h-job" class="ro-lleno exp"></div></div><span id="h-job-txt"></span></div>
       <div class="ro-fila"><b>Salida</b><div class="ro-gauge"><div id="h-exp2" class="ro-lleno exp"></div></div><span id="h-exp-txt"></span></div>
     </div>
   </div>
@@ -30,7 +32,7 @@
   <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="ro-gauge"><div id="h-jefe-vida" class="ro-lleno roja"></div></div></div>
   <div id="h-aviso"></div>
   <canvas id="h-mini" width="120" height="120"></canvas>
-  <div id="h-bt"><button id="h-nav" aria-label="Navegación">Nav</button><button id="h-inv" aria-label="Inventario">Inv</button><button id="h-status" aria-label="Status">Stat</button></div>
+  <div id="h-bt"><button id="h-nav" aria-label="Navegación">Nav</button><button id="h-inv" aria-label="Inventario">Inv</button><button id="h-status" aria-label="Status">Stat</button><button id="h-skill" aria-label="Skill">Skill</button></div>
   <div id="h-navinfo"><span id="h-navtxt"></span><button id="h-navx" aria-label="Quitar guía">✕</button></div>
   <button id="h-hablar">Hablar</button>
   <div id="h-items"></div>
@@ -151,7 +153,7 @@
       <div id="estado"></div>
       <ul id="pausa-attr"></ul>
       <ul id="pausa-lista"></ul>
-      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-status">Status</button><button id="p-mundos">Ir a un mundo</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
+      <div class="fila-botones"><button id="p-seguir" data-enter>Seguir</button><button id="p-status">Status</button><button id="p-skill">Skill</button><button id="p-mundos">Ir a un mundo</button><button id="p-opciones">Opciones</button><button id="p-salir">Abandonar</button></div>
     </div>
   </div>
 </div>
@@ -185,6 +187,7 @@
 <script src="js/inventario.js"></script>
 <script src="js/navegacion.js"></script>
 <script src="js/status.js"></script>
+<script src="js/skill.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/principal.js"></script>
 </body>
