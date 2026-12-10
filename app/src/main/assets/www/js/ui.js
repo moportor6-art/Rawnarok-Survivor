@@ -432,7 +432,8 @@ const UI = (() => {
     const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
     hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.nombre} (E)`;
     $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
-    $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. base ${pj ? pj.baseLevel : 1} · ${CLASES[P.clase].nombre}`;
+    { const hm = $('h-mision'), t = G.ciudad ? '' : SERV.resumenHud(); if (hm.dataset.t !== t) { hm.dataset.t = t; hm.textContent = t; } }
+    $('h-nivel').textContent = `${LOGROS.titulo() ? '«' + LOGROS.titulo() + '» ' : ''}${PERSONAJE.actual.nombre} · Nv. base ${pj ? pj.baseLevel : 1} · ${CLASES[P.clase].nombre}`;
     $('hud').classList.toggle('ciudad', !!G.ciudad);
     $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t) + (G.ciclo ? ` · Ciclo ${G.ciclo + 1}` : '');   // en la ciudad: su nombre
     $('h-muertes').textContent = G.muertes;
@@ -459,7 +460,7 @@ const UI = (() => {
   $('m-kafra').onclick = conPersonaje(() => { kafraTabs = null; kafraTitulo = 'Servicios Kafra'; kafraImg = true; kafra('mejoras'); });
   $('k-volver').onclick = cerrarKafra;
   $('h-nav').onclick = () => NAV.abrir(); $('h-mini').onclick = () => NAV.abrir(); $('h-inv').onclick = () => { if (G && !G.modal) INV.abrir(); };
-  $('p-logros').onclick = () => LOGROS.abrir();
+  $('p-logros').onclick = () => LOGROS.abrir(); $('p-bestiario').onclick = () => BEST.abrir();
   $('h-eq').onclick = () => { if (G && !G.modal) EQUIPO.abrir(); }; $('p-eq').onclick = () => EQUIPO.abrir();
   $('h-status').onclick = () => { if (G && !G.modal) STATUS.abrir(); }; $('p-status').onclick = () => STATUS.abrir(); $('h-skill').onclick = () => { if (G && !G.modal) SKILL.abrir(); }; $('p-skill').onclick = () => SKILL.abrir();
   $('clase-tarde').onclick = () => { G.modal = null; ver(null); };
@@ -561,6 +562,7 @@ const UI = (() => {
       if (e.code === 'KeyT') { STATUS.abrir(); return; }
       if (e.code === 'KeyK') { SKILL.abrir(); return; }
       if (e.code === 'KeyL') { LOGROS.abrir(); return; }
+      if (e.code === 'KeyB' && !G.modal) { BEST.abrir(); return; }
       if (INV.tecla(e.code)) { e.preventDefault(); return; }
     }
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {

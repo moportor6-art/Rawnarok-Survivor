@@ -101,6 +101,7 @@ function sumarMods() {
   sumar(CUENTA.mods());   // mejoras de la Kafra, mascota y Renacer
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
   sumar(SERV.mods());     // comida del chef y mercenario contratado
+  sumar(BEST.mods());     // 0.18: mundos completos de la enciclopedia
   return m;
 }
 function recalcular() {
@@ -166,7 +167,7 @@ function golpear(e, base, fis, ef = {}) {
   const D = G.D;
   const cb = COMBATE.golpe(e, fis, ef);
   if (cb.fallo) { G.textos.push({ x: G.P.x, y: G.P.y - 26, v: 'Miss', t: 0.6, miss: true }); return; }   // Ceguera
-  let d = base * cb.mult * (fis ? D.fis : D.mag) * azar(0.9, 1.1);
+  let d = base * cb.mult * (fis ? D.fis : D.mag) * azar(0.9, 1.1) * BEST.mult(e);
   const crit = Math.random() < D.crit;
   if (crit) { d *= 2; G.fx.push({ tipo: 'rayos', x: e.x, y: e.y, ang: azar(0.6, 2.4), n: 3, t: 0.25, d: 0.25 }); }
   if (fis && Math.random() < D.doble) d *= 2;
@@ -187,7 +188,7 @@ function golpear(e, base, fis, ef = {}) {
   if (e.vida <= 0) morir(e);
 }
 function morir(e) {
-  G.muertes++; LOGROS.contar('muertes'); if (e.m.mvp) LOGROS.contar('mvp', e.spr);
+  G.muertes++; BEST.contar(e); LOGROS.contar('muertes'); if (e.m.mvp) LOGROS.contar('mvp', e.spr);
   AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7, 'monstruo');
   const dur = RENDER.duracion(e.spr, 4);   // el monstruo hace su animación de muerte
   if (G.cadaveres.length > 80) G.cadaveres.shift();
@@ -216,6 +217,7 @@ function herirJugador(d, mon, tipo) {
   const P = G.P;
   const red = tipo === 'mag' ? Math.min(0.7, (G.D.mdef || 0) / ((G.D.mdef || 0) + 120)) : G.D.reduc;
   if (red) d = Math.max(1, Math.round(d * (1 - red)));
+  if (mon && BEST.reduc(mon)) d = Math.max(1, Math.round(d * (1 - BEST.reduc(mon))));   // 0.18: bono de la enciclopedia
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }

@@ -101,7 +101,7 @@ const SERV = (() => {
         const sub = `${act ? prog + '/' + m.n + ' · ' : ''}${mundo ? mundo.nombre + ' · ' : ''}Premio: ${txtRecompensa(m.r)}${t.hechas[m.id] ? ` · hecha ${t.hechas[m.id]}×` : ''}`;
         const b = [];
         if (lista_) b.push(['Reclamar', () => { entregar(m.r); delete t.activas[m.id]; t.hechas[m.id] = (t.hechas[m.id] || 0) + 1; AUDIO.sfx('ef_coin.wav', 0.9); guardar(); repintar(); }]);
-        else if (act) { b.push(['Guía', () => { PANEL.cerrar(); salidaGuia(); }]); b.push(['Abandonar', () => { delete t.activas[m.id]; guardar(); repintar(); }]); }
+        else if (act) { b.push(['Guiar', () => { PANEL.cerrar(); NAV.irMision(m, false); }]); b.push(['Caminar solo', () => { PANEL.cerrar(); NAV.irMision(m, true); }]); b.push(['Abandonar', () => { delete t.activas[m.id]; guardar(); repintar(); }]); }
         else b.push(['Aceptar', () => { t.activas[m.id] = 0; guardar(); repintar(); }, activas >= MAX_ACTIVAS]);
         filaTxt(c, `${m.nombre}${lista_ ? ' ✔' : ''}`, `${textoM(m)} · ${sub}`, b);
       }
@@ -227,5 +227,10 @@ const SERV = (() => {
       case 'armas': case 'armaduras': case 'sombreros': return EQUIPO.tienda(n, rol);
     }
   }
-  return { almacen, tablon, buzon, subasta, chef, mercenarios, hablar, alMatar, revisarCorreo, alEmpezarSalida, mods, guardarPosicion, MISIONES, COMIDAS, CONTRATOS, MAX_ACTIVAS };
+  // 0.18.0: resumen de misiones activas para el HUD
+  function resumenHud() {
+    const p = pj(); if (!p) return '';
+    const a = misiones().activas; return Object.keys(a).map(id => { const m = MISIONES.find(x => x.id === id); return m ? `${a[id] >= m.n ? '✔' : '•'} ${m.nombre} ${Math.min(a[id], m.n)}/${m.n}` : ''; }).filter(Boolean).join('\n');
+  }
+  return { resumenHud, almacen, tablon, buzon, subasta, chef, mercenarios, hablar, alMatar, revisarCorreo, alEmpezarSalida, mods, guardarPosicion, MISIONES, COMIDAS, CONTRATOS, MAX_ACTIVAS };
 })();

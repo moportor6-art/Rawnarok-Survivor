@@ -313,3 +313,8 @@ body.hud-editando #hud-panel { display: block; }
 #panel.nav-orig #pn-pie button:last-child:hover { background-image: url(../assets/ui/navegacion/cerrar_over.png); }
 /* icono original de MVP junto al nombre del jefe */
 #h-jefe.mvp #h-jefe-nombre::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(../assets/ui/mvp.png) center / contain no-repeat; image-rendering: pixelated; }
+
+/* 0.18.0: seguimiento de misiones activas */
+#h-mision { position: absolute; left: 8px; top: calc(150px + env(safe-area-inset-top)); white-space: pre; font: 600 11px/1.35 sans-serif; color: #ffe9a8; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; max-width: 46vw; overflow: hidden; }
+#h-mision:empty { display: none; }
+#hud.ciudad #h-mision { display: none; }

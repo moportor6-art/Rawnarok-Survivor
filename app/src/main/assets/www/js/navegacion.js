@@ -56,8 +56,8 @@ const NAV = (() => {
     const u = o[o.length - 1]; return { mundo: u.id, nombre: u.nombre, motivo: 'Todos superados: repite el más difícil' };
   }
   // Destino (puerta de la ciudad, o portal de regreso si estás en otro mundo) para llegar al objetivo
-  function destinoObjetivo() {
-    const ob = objetivo(); if (!ob) return null;
+  function destinoObjetivo(ob0) {
+    const ob = ob0 || objetivo(); if (!ob) return null;
     const pts = MAPA.datos.puntos || {};
     if (G.ciudad) {
       const p = CIUDADES[G.ciudad].puertas.find(p => p.mundo === ob.mundo), q = p && pts[p.punto];
@@ -67,8 +67,14 @@ const NAV = (() => {
     const R = REGRESOS[G.mapa], q = R && pts[R.punto];
     return q ? { ob, d: { nombre: R.nombre + ' (rumbo a ' + ob.nombre + ')', x: q[0], y: q[1] } } : { ob, d: null, txt: 'Termina esta salida y vuelve a Prontera para ir a ' + ob.nombre };
   }
-  function irObjetivo(auto) {
-    const r = destinoObjetivo(); if (!r) return;
+  // 0.18.0: guía hacia el mundo de una misión del tablón (o, si no tiene mundo, al siguiente objetivo)
+  function irMision(m, auto) {
+    const w = m && m.mundo && MUNDOS.find(x => x.id === m.mundo);
+    if (!w) return irObjetivo(auto);
+    irObjetivo(auto, { mundo: w.id, nombre: w.nombre, motivo: 'Misión: ' + m.nombre });
+  }
+  function irObjetivo(auto, ob0) {
+    const r = destinoObjetivo(ob0); if (!r) return;
     if (!r.d) { G.aviso = { txt: r.txt, t: 3, chico: true }; return; }
     ir(r.d, auto === undefined ? !!OPC.datos.autoCamino : auto);
   }
@@ -175,5 +181,5 @@ const NAV = (() => {
     el.style.display = N ? 'flex' : 'none';
     if (N) { const d = MAPA.distNav(G.P.x, G.P.y); $('h-navtxt').textContent = `${N.nombre} · ${d < 0 ? '—' : Math.round(d / 19.2) + ' m'}`; }
   }
-  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos, ir, objetivo, destinoObjetivo, irObjetivo, pasoAuto };
+  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos, ir, objetivo, destinoObjetivo, irObjetivo, irMision, pasoAuto };
 })();

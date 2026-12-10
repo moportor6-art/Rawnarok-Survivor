@@ -58,6 +58,9 @@ const LOGROS = (() => {
     if (nuevos) GUARDADO.guardar();
     return nuevos;
   }
+  // 0.18.0: títulos: cada logro conseguido se puede usar como título junto a tu nombre (pj.titulo)
+  const titulo = () => { const p = pj(), t = p && p.titulo, l = t && L.find(x => x.id === t); return l && hechos()[t] ? l.nombre : ''; };
+  function usarTitulo(id) { pj().titulo = id || ''; GUARDADO.guardar(); abrir(); }
   const total = () => L.length, logrados = () => L.filter(l => hechos()[l.id]).length;
   function abrir() {
     if (!pj()) return;
@@ -71,10 +74,11 @@ const LOGROS = (() => {
         d.innerHTML = `<div class="k-txt"><b></b><br><span></span></div><em></em>`;
         d.querySelector('b').textContent = (ok ? '★ ' : '☆ ') + l.nombre;
         d.querySelector('span').textContent = l.desc;
-        d.querySelector('em').textContent = ok ? '✓' : `${Math.floor(p[0]).toLocaleString('es-MX')} / ${p[1].toLocaleString('es-MX')}`;
+        d.querySelector('em').textContent = ok ? '' : `${Math.floor(p[0]).toLocaleString('es-MX')} / ${p[1].toLocaleString('es-MX')}`;
+        if (ok) { const b = document.createElement('button'), uso = pj().titulo === l.id; b.textContent = uso ? '✔ Título' : 'Usar título'; b.onclick = () => { PANEL.cerrar(); usarTitulo(uso ? '' : l.id); }; d.querySelector('em').appendChild(b); }
         c.appendChild(d);
       }
     } });
   }
-  return { contar, revisar, abrir, total, logrados, L };
+  return { contar, revisar, abrir, total, logrados, L, titulo, usarTitulo };
 })();

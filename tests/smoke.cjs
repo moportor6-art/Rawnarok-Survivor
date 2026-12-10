@@ -846,6 +846,46 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => PANEL.cerrar());
     if (n.prox || !n.guia || !n.rumor || !n.nav) throw new Error('NPC/Navegación mal: ' + JSON.stringify(n));
   });
+  await paso('0.18: enciclopedia de monstruos, misiones con guía y títulos', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj; pj.contadores.bestiario = {};
+      const e = { id: 'poring', m: MONSTRUOS.poring, spr: 'poring' };
+      o.n0 = BEST.nivel('poring'); BEST.contar(e); o.n1 = BEST.nivel('poring'); o.m1 = BEST.mult(e);
+      pj.contadores.bestiario.poring = 49; BEST.contar(e); o.n2 = BEST.nivel('poring'); o.m2 = BEST.mult(e);
+      pj.contadores.bestiario.poring = 250; o.n3 = BEST.nivel('poring'); o.red = BEST.reduc(e);
+      // mundo completo: +3% exp
+      const w = MUNDOS[0], ids = [...new Set(w.oleadas.flatMap(x => x.ids).concat(w.jefes.map(j => j.id)))].filter(i => MONSTRUOS[i]);
+      const exp0 = (recalcular(), G.D.exp); for (const i of ids) pj.contadores.bestiario[i] = 1000; recalcular(); o.expMundo = +(G.D.exp - exp0).toFixed(3);
+      o.vistos = BEST.vistos(); BEST.abrir(); o.ventana = G.modal === 'panel' && document.getElementById('pn-cuerpo').children.length > 5 && /★/.test(document.getElementById('pn-cuerpo').textContent);
+      PANEL.cerrar();
+      // golpear aplica el bono
+      pj.contadores.bestiario.poring = 0; const en = crearMonstruo('poring'); en.vida = en.vidaMax = 1e9; golpear(en, 1000, true); const d0 = 1e9 - en.vida;
+      pj.contadores.bestiario.poring = 1000; en.vida = 1e9; let t = 0, n = 0; for (let i = 0; i < 40; i++) { en.vida = 1e9; golpear(en, 1000, true); t += 1e9 - en.vida; n++; } o.bonoGolpe = t / n > d0 * 0.95;
+      // títulos
+      pj.logros.muertes1 = Date.now(); LOGROS.usarTitulo('muertes1'); PANEL.cerrar();
+      o.titulo = LOGROS.titulo();
+      return o;
+    });
+    if (r.n0 !== 0 || r.n1 !== 1 || r.m1 !== 1 || r.n2 !== 2 || Math.abs(r.m2 - 1.03) > 1e-9 || r.n3 !== 3 || r.red !== 0.03 || r.expMundo < 0.0299 || !r.ventana || r.titulo !== 'Primera sangre' || !r.bonoGolpe) throw new Error('enciclopedia/títulos mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { GUARDADO.pj.misiones = { activas: { m_poring: 12, m_lunatic: 40 }, hechas: {} }; G.t = 0; BEST.abrir(); });
+    await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/23-enciclopedia.png` });
+    await page.evaluate(() => PANEL.cerrar()); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/23-titulo.png` });
+    // misiones: seguimiento en el HUD y guía a la puerta del mundo de la misión
+    await page.evaluate(() => { UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => MAPA.listo && G && G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const q = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj; pj.misiones = { activas: { m_poring: 12, m_thief_bug: 0 }, hechas: {} };
+      o.resumen = SERV.resumenHud();
+      NAV.irMision(SERV.MISIONES.find(m => m.id === 'm_thief_bug'), true);
+      o.guia = !!G.nav && G.nav.auto === true && G.nav.puerta === true && /Alcantarillas/.test(G.nav.nombre);
+      NAV.cancelar(); NAV.irMision(SERV.MISIONES.find(m => m.id === 'm_mvp'), false); o.sinMundo = !!G.nav;
+      NAV.cancelar(); return o;
+    });
+    if (!/Plaga de Poring 12\/40/.test(q.resumen) || !q.guia || !q.sinMundo) throw new Error('misiones/guía mal: ' + JSON.stringify(q));
+    await page.evaluate(() => { GUARDADO.pj.misiones = { activas: {}, hechas: {} }; });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
