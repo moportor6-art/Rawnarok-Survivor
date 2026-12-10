@@ -27,7 +27,7 @@ const NAV = (() => {
     if (G.ciudad) {
       for (const n of G.npcs || []) l.push({ nombre: n.nombre, cat: n.cat || 'Otros', x: n.x, y: n.y, n });
       const C = CIUDADES[G.ciudad];
-      for (const p of C.puertas) if (pts[p.punto]) l.push({ nombre: p.nombre, cat: 'Salidas', x: pts[p.punto][0], y: pts[p.punto][1] });
+      for (const p of C.puertas) if (pts[p.punto]) l.push({ nombre: p.nombre, cat: 'Salidas', x: pts[p.punto][0], y: pts[p.punto][1], puerta: true });
       for (const p of C.cerradas) if (pts[p.punto]) l.push({ nombre: p.nombre + ' (Próximamente)', cat: 'Salidas', x: pts[p.punto][0], y: pts[p.punto][1] });
     } else {
       const R = REGRESOS[G.mapa], q = R && pts[R.punto];
@@ -35,10 +35,48 @@ const NAV = (() => {
     }
     return l;
   }
-  function ir(d) {
+  function ir(d, auto) {
     if (!MAPA.irA(d.x, d.y)) { G.aviso = { txt: 'No hay camino hasta ahí', t: 2, chico: true }; return; }
-    G.nav = { nombre: d.nombre, x: d.x, y: d.y, npc: d.n || null };
+    G.nav = { nombre: d.nombre, x: d.x, y: d.y, npc: d.n || null, puerta: !!d.puerta, auto: !!auto };
     PANEL.cerrar();
+  }
+
+  // ---- 0.16: siguiente objetivo (misión activa → su mundo; si no, el próximo mundo sin superar por orden de dificultad) ----
+  const ordenMundos = () => MUNDOS.map((m, i) => [m, i]).sort((a, b) => a[0].dif - b[0].dif || a[1] - b[1]).map(x => x[0]);
+  function objetivo() {
+    const pj = GUARDADO.pj; if (!pj) return null;
+    const act = (pj.misiones && pj.misiones.activas) || {};
+    for (const id in act) {
+      const m = SERV.MISIONES.find(x => x.id === id);
+      if (m && m.mundo && act[id] < m.n) { const w = MUNDOS.find(w => w.id === m.mundo); if (w) return { mundo: w.id, nombre: w.nombre, motivo: 'Misión: ' + m.nombre }; }
+    }
+    const rec = pj.records || {}, o = ordenMundos();
+    const w = o.find(w => !(rec[w.id] && rec[w.id].gano));
+    if (w) return { mundo: w.id, nombre: w.nombre, motivo: 'Siguiente mundo por dificultad' };
+    const u = o[o.length - 1]; return { mundo: u.id, nombre: u.nombre, motivo: 'Todos superados: repite el más difícil' };
+  }
+  // Destino (puerta de la ciudad, o portal de regreso si estás en otro mundo) para llegar al objetivo
+  function destinoObjetivo() {
+    const ob = objetivo(); if (!ob) return null;
+    const pts = MAPA.datos.puntos || {};
+    if (G.ciudad) {
+      const p = CIUDADES[G.ciudad].puertas.find(p => p.mundo === ob.mundo), q = p && pts[p.punto];
+      return q ? { ob, d: { nombre: p.nombre, x: q[0], y: q[1], puerta: true } } : { ob, d: null, txt: 'Ese mundo no tiene puerta aquí: elígelo en el menú de pausa' };
+    }
+    if (G.mapa === ob.mundo) return { ob, d: null, txt: 'Ya estás en el mundo del objetivo: ¡a pelear!' };
+    const R = REGRESOS[G.mapa], q = R && pts[R.punto];
+    return q ? { ob, d: { nombre: R.nombre + ' (rumbo a ' + ob.nombre + ')', x: q[0], y: q[1] } } : { ob, d: null, txt: 'Termina esta salida y vuelve a Prontera para ir a ' + ob.nombre };
+  }
+  function irObjetivo(auto) {
+    const r = destinoObjetivo(); if (!r) return;
+    if (!r.d) { G.aviso = { txt: r.txt, t: 3, chico: true }; return; }
+    ir(r.d, auto === undefined ? !!OPC.datos.autoCamino : auto);
+  }
+  // Un paso de la caminata automática: dirección unitaria por el camino real hacia el destino
+  function pasoAuto() {
+    const N = G && G.nav; if (!N) return { x: 0, y: 0 };
+    const q = MAPA.rumboNav(G.P.x, G.P.y) || [N.x, N.y], dx = q[0] - G.P.x, dy = q[1] - G.P.y, l = Math.hypot(dx, dy);
+    return l < 2 ? { x: 0, y: 0 } : { x: dx / l, y: dy / l };
   }
   function cancelar() { G.nav = null; MAPA.limpiarNav(); }
   function recalcular() { if (G && G.nav) MAPA.irA(G.nav.x, G.nav.y); }
@@ -51,6 +89,13 @@ const NAV = (() => {
     PANEL.abrir({ titulo: 'Navegación', texto: 'Elige un destino: te guiará una flecha por el camino.', cuerpo: c => {
       const tabs = document.createElement('div'); tabs.className = 'k-tabs'; tabs.style.justifyContent = 'center';
       for (const k of cats) { const b = document.createElement('button'); b.textContent = k; b.classList.toggle('activo', k === catSel); b.onclick = () => { catSel = k; PANEL.cerrar(); abrir(); }; tabs.appendChild(b); }
+      const R = destinoObjetivo();
+      if (R) {
+        const f = document.createElement('div'); f.className = 'k-fila'; f.style.borderColor = '#ffd84a';
+        f.innerHTML = '<div class="k-txt"><b></b><br><span></span></div><button>Guiar</button><button>Caminar solo</button>';
+        f.querySelector('b').textContent = '★ Siguiente objetivo: ' + R.ob.nombre; f.querySelector('span').textContent = R.ob.motivo + (R.d ? '' : ' · ' + R.txt);
+        const [b1, b2] = f.querySelectorAll('button'); b1.onclick = () => irObjetivo(false); b2.onclick = () => irObjetivo(true); c.appendChild(f);
+      }
       c.appendChild(tabs);
       const caja = document.createElement('div'); caja.className = 'lista-inv';
       const pos = G.P;
@@ -61,13 +106,13 @@ const NAV = (() => {
         f.querySelector('button').onclick = () => ir(d); caja.appendChild(f);
       }
       c.appendChild(caja);
-    }, opciones: G.nav ? [{ txt: 'Quitar guía', fn: () => { cancelar(); PANEL.cerrar(); } }] : [] });
+    }, opciones: G.nav ? [{ txt: G.nav.auto ? 'Dejar de caminar solo' : 'Caminar solo', fn: () => { G.nav.auto = !G.nav.auto; PANEL.cerrar(); } }, { txt: 'Quitar guía', fn: () => { cancelar(); PANEL.cerrar(); } }] : [] });
   }
 
   // Cada 0.1 s desde el HUD / cada cuadro desde la ciudad: llegada al destino
   function actualizar() {
     const N = G && G.nav; if (!N) return;
-    if (Math.hypot(G.P.x - N.x, G.P.y - N.y) < 70) {
+    if (Math.hypot(G.P.x - N.x, G.P.y - N.y) < (N.puerta ? 22 : 70)) {
       G.aviso = { txt: 'Llegaste: ' + N.nombre, t: 2, chico: true };
       const n = N.npc; cancelar();
     }
@@ -130,5 +175,5 @@ const NAV = (() => {
     el.style.display = N ? 'flex' : 'none';
     if (N) { const d = MAPA.distNav(G.P.x, G.P.y); $('h-navtxt').textContent = `${N.nombre} · ${d < 0 ? '—' : Math.round(d / 19.2) + ' m'}`; }
   }
-  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos, ir };
+  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos, ir, objetivo, destinoObjetivo, irObjetivo, pasoAuto };
 })();

@@ -204,14 +204,14 @@ const RENDER = (() => {
     return true;
   }
   const ICONOS = {};
-  for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja'], ['carta', 'carta']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
+  for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja'], ['carta', 'carta'], ['pollo', 'pollo'], ['iman', 'iman'], ['bomba', 'bomba']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
   const ICOEQ = {};
   const iconoEq = id => ICOEQ[id] || (ICOEQ[id] = Object.assign(new Image(), { src: 'assets/ui/items/eq/' + id + '.png' }));
   function botin(b) {
     const ic = b.tipo === 'equipo' ? iconoEq(b.id) : ICONOS[b.tipo];
     if (ic.complete && ic.naturalWidth) {
-      const t = (b.grande ? 22 : b.tipo === 'caja' || b.tipo === 'carta' ? 24 : b.tipo === 'equipo' ? 22 : 15), bote = Math.sin(G.t * 4 + b.x) * 1.5;
-      if (b.tipo === 'carta' || b.tipo === 'equipo') { ctx.globalAlpha = 0.5 + Math.sin(G.t * 8) * 0.3; ctx.fillStyle = '#fff6a0'; ctx.beginPath(); ctx.arc(b.x, b.y - 12, 16, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // brillo de carta
+      const t = (b.grande ? 22 : b.tipo === 'caja' || b.tipo === 'carta' || b.tipo === 'pollo' || b.tipo === 'iman' || b.tipo === 'bomba' ? 24 : b.tipo === 'equipo' ? 22 : 15), bote = Math.sin(G.t * 4 + b.x) * 1.5;
+      if (b.tipo === 'carta' || b.tipo === 'equipo' || b.tipo === 'pollo' || b.tipo === 'iman' || b.tipo === 'bomba') { ctx.globalAlpha = 0.5 + Math.sin(G.t * 8) * 0.3; ctx.fillStyle = '#fff6a0'; ctx.beginPath(); ctx.arc(b.x, b.y - 12, 16, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // brillo de carta
       sombra(b.x, b.y + 1, t * 0.35);
       ctx.imageSmoothingEnabled = false; ctx.drawImage(ic, b.x - t / 2, b.y - t + bote, t, t); ctx.imageSmoothingEnabled = true;
       return;

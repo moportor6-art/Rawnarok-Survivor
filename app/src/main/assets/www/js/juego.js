@@ -35,7 +35,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G.mapa = mapa;
   G.mundo = MUNDOS.find(m => m.id === mapa) || MUNDOS[0];
   const mc = CUENTA.mods();
-  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.combos = new Set();
+  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -50,12 +50,14 @@ function entrarCiudad(id = 'prontera', llegada = null) {
   nuevaPartida(id, llegada || C.llegada);
   G.ciudad = id;
   if (id === 'prontera') NPC.construir();
+  { const pts = MAPA.datos.puntos || (MAPA.datos.puntos = {});   // 0.16: puertas sin punto propio en el mapa → celda libre cercana
+    for (const p of C.puertas) if (!pts[p.punto] && p.cerca) pts[p.punto] = MAPA.puntoLibre(p.cerca[0], p.cerca[1]); }
   EQUIPO.asegurar(); SERV.revisarCorreo();
   G.mundo = { id, nombre: C.nombre, bgm: C.bgm, dif: 0, mult: { vida: 1, dano: 1, exp: 1 }, oleadas: [{ desde: 0, ids: [] }], jefes: [] };
 }
 function actualizarCiudad(dt) {
   const P = G.P, D = G.D;
-  const dir = ENTRADA.dir();
+  const dir = dirJuego();
   MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
   moverMascota(dt);
   NPC.actualizar();
@@ -202,6 +204,11 @@ function morir(e) {
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
+  { const r = Math.random(), k = 1 + D.a.luk * 0.01;   // 0.16.1: objetos del suelo (los jefes sueltan uno seguro)
+    if (e.m.jefe) G.botin.push({ x: e.x + 14, y: e.y + 6, tipo: ['pollo', 'iman', 'bomba'][Math.floor(Math.random() * 3)] });
+    else if (r < 0.006 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'pollo' });
+    else if (r < 0.009 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'iman' });
+    else if (r < 0.0105 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'bomba' }); }
   EQUIPO.soltar(e);   // 0.12: equipo de rAthena
   SERV.alMatar(e);    // misiones del tablón
 }
@@ -228,8 +235,21 @@ function herirJugador(d, mon, tipo) {
 }
 
 // ---- Habilidades ----
+// 0.16: versión evolucionada de una habilidad (×2 daño, −20% recarga, más proyectiles/rebotes/perforación y área)
+function habEf(id) {
+  const h = HABILIDADES[id], P = G && G.P, ev = P && P.evo && P.evo[id];
+  if (!ev) return h;
+  if (!ev.h) {
+    const x = Object.assign({}, h, { nombre: ev.nombre, dano: (h.dano || 0) * 2, cd: h.cd * 0.8 });
+    if (h.n) x.n = h.n + 1; if (h.perfora) x.perfora = h.perfora + 2; if (h.rebotes) x.rebotes = h.rebotes + 2;
+    if (h.radio) x.radio = Math.round(h.radio * 1.25); if (h.alcance) x.alcance = Math.round(h.alcance * 1.2); if (h.dura) x.dura = h.dura * 1.3; if (h.cura) x.cura = h.cura * 1.5;
+    ev.h = x;
+  }
+  return ev.h;
+}
+const evolucionesDisponibles = () => EVOLUCIONES.filter(e => { const P = G.P; return P.habs[e.hab] >= HABILIDADES[e.hab].max && (P.habs[e.pasiva] || 0) >= EVO_PASIVA_MIN && !(P.evo && P.evo[e.hab]); });
 function usarHabilidad(id, lv) {
-  const h = HABILIDADES[id], P = G.P, D = G.D;
+  const h = habEf(id), P = G.P, D = G.D;
   let dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
   const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, aturdir: h.aturdir, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp, el: COMBATE.elementoHab(id),
                congelar: id === 'coldbolt' ? 0.25 : id === 'stormgust' ? 0.2 : 0 };
@@ -346,6 +366,12 @@ function usarHabilidad(id, lv) {
 }
 
 // ---- Bucle de la partida ----
+// 0.16: dirección del jugador; si la caminata automática está activa y hay guía, camina solo por el camino real (cualquier control lo cancela)
+function dirJuego() {
+  const d = ENTRADA.dir();
+  if (d.x || d.y) { if (G.nav && G.nav.auto) G.nav.auto = false; return d; }
+  return (G.nav && G.nav.auto) ? NAV.pasoAuto() : d;
+}
 function actualizar(dt) {
   const P = G.P, D = G.D;
   G.t += dt;
@@ -355,7 +381,7 @@ function actualizar(dt) {
   // Jugador
   COMBATE.actualizar(dt);
   if (!(G.t % 3 > dt)) LOGROS.revisar();   // cada ~3 s
-  const dir = COMBATE.inmovil() ? { x: 0, y: 0 } : ENTRADA.dir();
+  const dir = COMBATE.inmovil() ? { x: 0, y: 0 } : dirJuego();
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
@@ -369,7 +395,7 @@ function actualizar(dt) {
 
   // Habilidades (todas automáticas)
   for (const id in P.habs) {
-    const h = HABILIDADES[id]; if (h.tipo === 'pasiva') continue;
+    const h = habEf(id); if (h.tipo === 'pasiva') continue;
     if (COMBATE.inmovil() || (COMBATE.silenciado() && !h.fis)) continue;   // aturdido/congelado no actúa; en silencio solo la magia se corta
     P.cds[id] = (P.cds[id] || 0) - dt;
     const sp = costoSP(id);
@@ -494,6 +520,15 @@ function actualizar(dt) {
   }
   G.botin = G.botin.filter(b => !b.hecho);
   if (G.botin.length > 500) juntarExp();
+  // 0.16.1: de vez en cuando aparece un objeto del suelo cerca de ti (carne, lupa o botella de fuego)
+  G.objT = (G.objT == null ? 40 : G.objT) - dt;
+  if (G.objT <= 0) {
+    G.objT = 45 + Math.random() * 35;
+    for (let k = 0; k < 10; k++) {
+      const a = Math.random() * 6.283, r = 140 + Math.random() * 160, x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r;
+      if (MAPA.libre(x, y)) { G.botin.push({ x, y, tipo: ['pollo', 'pollo', 'iman', 'bomba'][Math.floor(Math.random() * 4)] }); break; }
+    }
+  }
 
   for (const c of G.cadaveres) c.t += dt;
   G.cadaveres = G.cadaveres.filter(c => c.t < c.dur);
@@ -537,6 +572,18 @@ function recoger(b) {
     const antes = P.nivel;
     while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.2 + P.nivel * P.nivel * 0.07); G.pendientes++; OPC.vibrar(120); }
     if (P.nivel > antes) { efecto('h_levelup', P.x, P.y, 0.6); AUDIO.sfx('levelup.wav', 0.8); }
+  } else if (b.tipo === 'pollo' || b.tipo === 'iman' || b.tipo === 'bomba') {
+    G.textos.push({ x: P.x, y: P.y - 62, v: OBJETOS_SUELO[b.tipo].txt, t: 1.6, hab: true });
+    AUDIO.sfx('ef_coin.wav', 0.8);
+    if (b.tipo === 'pollo') { const c = Math.round(G.D.vidaMax * 0.5); P.vida = Math.min(G.D.vidaMax, P.vida + c); G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true }); efecto('recovery', P.x, P.y, 0.5); }
+    else if (b.tipo === 'iman') { for (const o of G.botin) o.vuela = true; G.fx.push({ tipo: 'resplandor', x: P.x, y: P.y, t: 0.7, d: 0.7 }); }
+    else {   // bomba: arrasa lo que se ve en pantalla (a los jefes les quita 12% de su vida)
+      efecto('meteor1', P.x, P.y, 1.4); efecto('firehit1', P.x, P.y, 2.2); AUDIO.sfx('ef_firewall.wav', 0.8); OPC.vibrar(150);
+      for (const e of G.enemigos.slice()) {
+        if (Math.hypot(e.x - P.x, e.y - P.y) > 560) continue;
+        if (e.m.jefe) golpear(e, e.vidaMax * 0.12, false, { el: 'Fuego' }); else golpear(e, e.vidaMax + 9999, false, { el: 'Fuego' });
+      }
+    }
   } else if (b.tipo === 'pocion') {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
@@ -623,6 +670,7 @@ const nombresClases = l => l ? l.map(k => CLASES[k].nombre + '/' + CLASES[CLASES
 function puntajeOpcion(o) {
   const P = G.P, cl = CLASES[P.clase], m = metaActual(), pesos = m ? METAS[m].pesos : {};
   const propias = P.clase === 'novice' ? [] : [...(cl.base ? CLASES[cl.base].habs : []), ...cl.habs];
+  if (o.tipo === 'evo') return 150;
   if (o.tipo === 'hab') {
     if (propias.includes(o.id) && !P.habs[o.id]) return 100;
     if (o.id === cl.habs[0] || (cl.base && o.id === CLASES[cl.base].habs[0])) return 70;
@@ -661,6 +709,7 @@ function opcionesSubida() {
   const P = G.P, pool = [];
   const cl = CLASES[P.clase];
   const habs = [...CLASES.novice.habs, ...(cl.base ? CLASES[cl.base].habs : []), ...(P.clase === 'novice' ? [] : cl.habs)];
+  for (const e of evolucionesDisponibles()) pool.push({ tipo: 'evo', id: e.hab, peso: 40, titulo: '★ ' + e.nombre, sub: 'Evolución de ' + HABILIDADES[e.hab].nombre, desc: `¡Evoluciona! Doble daño, recarga −20% y más alcance, proyectiles o rebotes (${HABILIDADES[e.pasiva].nombre} nv ${P.habs[e.pasiva]}).`, evo: e });
   for (const id of habs) {
     const lv = P.habs[id] || 0, h = HABILIDADES[id];
     if (lv < h.max) pool.push({ tipo: 'hab', id, peso: 3, titulo: h.nombre, sub: lv ? `Nivel ${lv + 1}` : 'Nueva habilidad', desc: h.desc });
@@ -670,7 +719,8 @@ function opcionesSubida() {
     if (n < MAX_CARTA) pool.push({ tipo: 'carta', id, peso: 1.2, titulo: CARTAS[id].nombre, sub: n ? `${n + 1}/${MAX_CARTA}` : 'Carta', desc: CARTAS[id].desc });
   }
   for (const id in ATRIBUTOS) { const A = ATRIBUTOS[id]; pool.push({ tipo: 'attr', id, peso: 0.8, titulo: `${A.nombre} +${PUNTOS_ATRIBUTO}`, sub: `Atributo (${A.ro})`, desc: `${A.desc}. Mejor para: ${A.mejor}.` }); }
-  const sale = [];
+  const sale = [], vet = G.desterradas || (G.desterradas = new Set());
+  for (let i = pool.length - 1; i >= 0; i--) if (vet.has(clavePool(pool[i]))) pool.splice(i, 1);
   while (sale.length < 3 && pool.length) {
     let r = Math.random() * pool.reduce((s, o) => s + o.peso, 0), i = 0;
     while ((r -= pool[i].peso) > 0) i++;
@@ -678,8 +728,13 @@ function opcionesSubida() {
   }
   return sale;
 }
+const clavePool = o => o.tipo + ':' + o.id;
 function aplicarOpcion(o) {
   const P = G.P;
+  if (o.tipo === 'evo') {
+    (P.evo || (P.evo = {}))[o.id] = { nombre: o.evo.nombre };
+    G.aviso = { txt: '¡Evolución: ' + o.evo.nombre + '!', t: 3.5 }; efecto('joblvup', P.x, P.y, 0.7); AUDIO.sfx('st_job_level_up.wav', 0.9); OPC.vibrar(200);
+  }
   if (o.tipo === 'hab') P.habs[o.id] = (P.habs[o.id] || 0) + 1;
   else if (o.tipo === 'carta') P.cartas[o.id] = (P.cartas[o.id] || 0) + 1;
   if (o.tipo === 'carta') setTimeout(revisarCombos, 0);

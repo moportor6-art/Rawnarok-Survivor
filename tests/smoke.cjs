@@ -740,6 +740,46 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (fin.off || fin.rot !== '-20deg' || fin.pan !== 'none') throw new Error('al cerrar el editor: ' + JSON.stringify(fin));
     await page.evaluate(() => { OPC.poner('hud', {}); HUDED.aplicar(); G.pausa = false; });
   });
+  await paso('0.16: evoluciones, descartes, objetos del suelo, guía y caminata automática', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = {}, P = G.P;
+      P.clase = 'archer'; darHabilidadesClase(P, 'archer'); P.habs.doble = HABILIDADES.doble.max; P.habs.owl = 3; recalcular();
+      const ops = opcionesSubida(); o.evoOpc = ops.some(x => x.tipo === 'evo' && x.id === 'doble');
+      const ev = evolucionesDisponibles().find(e => e.hab === 'doble'); aplicarOpcion({ tipo: 'evo', id: 'doble', evo: ev });
+      o.evo = !!P.evo.doble && habEf('doble').dano === HABILIDADES.doble.dano * 2 && habEf('doble').n === HABILIDADES.doble.n + 1 && habEf('doble').nombre === ev.nombre;
+      o.evoUna = !evolucionesDisponibles().some(e => e.hab === 'doble');
+      // descartar: la opción no vuelve a salir
+      G.desterradas.add('hab:lluvia'); let sale = false; for (let i = 0; i < 40; i++) if (opcionesSubida().some(x => x.id === 'lluvia' && x.tipo === 'hab')) sale = true; o.desterrada = !sale;
+      o.destierros = G.destierros;
+      // objetos del suelo
+      P.vida = 10; G.botin.push({ x: P.x, y: P.y, tipo: 'pollo' }); recoger(G.botin[G.botin.length - 1]); o.pollo = P.vida > 10;
+      G.enemigos.length = 0; crearMonstruo('poring'); G.enemigos.forEach(x => { x.x = P.x + 60; x.y = P.y; }); G.botin.push({ x: P.x, y: P.y, tipo: 'bomba' }); recoger(G.botin[G.botin.length - 1]); o.bomba = G.enemigos.every(x => x.vida <= 0 || x.m.jefe);
+      const lejos = { x: P.x + 400, y: P.y, tipo: 'exp', v: 1 }; G.botin.push(lejos); recoger({ tipo: 'iman' }); o.iman = lejos.vuela === true;
+      return o;
+    });
+    if (!r.evoOpc || !r.evo || !r.evoUna || !r.desterrada || r.destierros !== 3 || !r.pollo || !r.bomba || !r.iman) throw new Error('0.16 evoluciones/objetos mal: ' + JSON.stringify(r));
+    // drops de RO: un Poring no suelta equipo (solo lo suyo de rAthena)
+    const dr = await page.evaluate(() => ({ poring: (DROPS_EQ.poring || []).every(([i]) => ITEMS_EQ[i].p <= 100), jefeOk: !!DROPS_EQ.baphomet }));
+    if (!dr.poring || !dr.jefeOk) throw new Error('drops mal: ' + JSON.stringify(dr));
+    // guía: objetivo y caminata automática en Prontera, sin teletransportar
+    await page.evaluate(() => { UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => MAPA.listo && G && G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const g = await page.evaluate(() => {
+      const o = {}; o.pts = CIUDADES.prontera.puertas.map(p => !!(MAPA.datos.puntos || {})[p.punto]);
+      const ob = NAV.objetivo(); o.ob = ob && ob.mundo;
+      GUARDADO.pj.records = {}; o.primero = NAV.objetivo().mundo;
+      o.alcanzables = CIUDADES.prontera.puertas.map(p => { const q = MAPA.datos.puntos[p.punto]; MAPA.irA(q[0], q[1]); return MAPA.distNav(G.P.x, G.P.y) >= 0; });
+      OPC.poner('autoCamino', true); NAV.irObjetivo(); o.nav = !!G.nav && G.nav.auto && !!G.nav.puerta;
+      o.x0 = G.P.x; o.y0 = G.P.y; return o;
+    });
+    if (g.pts.includes(false) || g.alcanzables.includes(false) || g.primero !== 'prt_fild08' || !g.nav) throw new Error('guía mal: ' + JSON.stringify(g));
+    await simular(4);
+    const h = await page.evaluate(() => ({ d: Math.hypot(G.P.x - G.nav.x, G.P.y - G.nav.y), ciudad: G.ciudad, mapa: G.mapa }));
+    if (h.ciudad && h.d > 0 && !(await page.evaluate(([x, y]) => Math.hypot(G.P.x - x, G.P.y - y) > 20, [g.x0, g.y0]))) throw new Error('la caminata automática no se movió: ' + JSON.stringify(h));
+    await page.evaluate(() => { OPC.poner('autoCamino', false); if (G.nav) NAV.cancelar(); });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });

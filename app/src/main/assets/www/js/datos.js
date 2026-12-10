@@ -67,6 +67,26 @@ const HABILIDADES = {
   maximize:     { nombre: 'Maximize Power',     tipo: 'buff', mods: { danoFis: 0.1 }, dura: 10, cd: 18, max: 5, efecto: 'maximizepower', esc: 0.5, sonido: 'black_maximize_power_sword.wav', desc: 'Por 10 s: +10% de daño físico por nivel.' },
 };
 
+// 0.16: evoluciones (como en Vampire Survivors): habilidad al máximo + una pasiva de tu clase aprendida (nivel 3+) = versión evolucionada
+const EVO_PASIVA_MIN = 3;
+const EVOLUCIONES = [
+  { hab: 'bash', pasiva: 'maestria', nombre: 'Bash Supremo' }, { hab: 'magnum', pasiva: 'recuperacion', nombre: 'Magnum Break Infernal' },
+  { hab: 'firebolt', pasiva: 'srecovery', nombre: 'Fire Bolt Ígneo' }, { hab: 'coldbolt', pasiva: 'srecovery', nombre: 'Cold Bolt Glacial' },
+  { hab: 'doble', pasiva: 'owl', nombre: 'Double Strafe Perfecto' }, { hab: 'lluvia', pasiva: 'vulture', nombre: 'Arrow Shower Tormenta' }, { hab: 'carga', pasiva: 'owl', nombre: 'Charge Arrow Letal' },
+  { hab: 'luz', pasiva: 'demonbane', nombre: 'Holy Light Divina' }, { hab: 'ruwach', pasiva: 'divine', nombre: 'Ruwach Radiante' },
+  { hab: 'envenenar', pasiva: 'doblegolpe', nombre: 'Envenom Mortal' }, { hab: 'piedra', pasiva: 'doblegolpe', nombre: 'Lluvia de Piedras' },
+  { hab: 'mammonite', pasiva: 'overcharge', nombre: 'Mammonite de Oro' }, { hab: 'carro', pasiva: 'descuento', nombre: 'Cart Revolution Mayor' },
+  { hab: 'bowling', pasiva: 'maestria', nombre: 'Bowling Bash Arrasador' }, { hab: 'brandish', pasiva: 'recuperacion', nombre: 'Brandish Spear Real' },
+  { hab: 'stormgust', pasiva: 'srecovery', nombre: 'Storm Gust Polar' }, { hab: 'meteor', pasiva: 'srecovery', nombre: 'Meteor Storm Apocalíptico' }, { hab: 'vermilion', pasiva: 'srecovery', nombre: 'Lord of Vermilion Supremo' },
+  { hab: 'blitz', pasiva: 'owl', nombre: 'Blitz Beat Fénix' }, { hab: 'landmine', pasiva: 'vulture', nombre: 'Land Mine Explosiva' }, { hab: 'claymore', pasiva: 'owl', nombre: 'Claymore Devastador' },
+  { hab: 'magnus', pasiva: 'divine', nombre: 'Magnus Exorcismus Sagrado' }, { hab: 'sanctuary', pasiva: 'demonbane', nombre: 'Sanctuary Eterno' },
+  { hab: 'sonic', pasiva: 'katar', nombre: 'Sonic Blow Fantasma' }, { hab: 'venomdust', pasiva: 'katar', nombre: 'Venom Dust Plaga' },
+  { hab: 'hammerfall', pasiva: 'overcharge', nombre: 'Hammer Fall Titán' },
+];
+// 0.16.1: objetos del suelo (como en RO: Carne, Lupa, Botella de fuego) y descartes por subida
+const OBJETOS_SUELO = { pollo: { nombre: 'Carne', txt: '¡Carne: recuperas vida!' }, iman: { nombre: 'Lupa', txt: '¡Lupa: atraes todo el botín!' }, bomba: { nombre: 'Botella de fuego', txt: '¡Botella de fuego: explota en toda la pantalla!' } };
+const DESTIERROS_BASE = 3;
+
 const CLASES = {
   novice:   { nombre: 'Novato',      color: '#d9b38c', habs: ['golpe', 'primeros'] },
   swordman: { nombre: 'Espadachín',  color: '#5b7bd5', habs: ['bash', 'magnum', 'maestria', 'recuperacion'], desc: 'Cuerpo a cuerpo y mucha vida.', mods: { vidaMax: 40 } , segunda: 'knight' },
@@ -273,8 +293,16 @@ const MUNDOS = [
 // Ciudades (0.10.2): zona segura. 'puertas': punto del mapa (datos.puntos) → mundo y punto de llegada allá.
 const CIUDADES = {
   prontera: { nombre: 'Prontera', bgm: '08', llegada: 'plaza',
-    puertas: [{ punto: 'puerta_sur', nombre: 'Puerta sur: Campo de Prontera', mundo: 'prt_fild08', llegada: 'llegada_prontera' }],
-    cerradas: [{ punto: 'puerta_oeste', nombre: 'Puerta oeste' }, { punto: 'puerta_este', nombre: 'Puerta este' }, { punto: 'castillo', nombre: 'Castillo de Prontera' }] },
+    // 0.16: una puerta a cada mundo, en orden de dificultad (las que no tienen punto en el mapa se colocan en una celda libre cercana a 'cerca')
+    puertas: [
+      { punto: 'puerta_sur', nombre: 'Puerta sur: Campo de Prontera', mundo: 'prt_fild08', llegada: 'llegada_prontera' },
+      { punto: 'puerta_alcantarilla', nombre: 'Alcantarillas de Prontera', mundo: 'prt_sewb4', llegada: null, cerca: [3005, 3900] },
+      { punto: 'puerta_oeste', nombre: 'Puerta oeste: Campo de Payon', mundo: 'pay_fild08', llegada: null },
+      { punto: 'puerta_noroeste', nombre: 'Puerta noroeste: Campo de Geffen', mundo: 'gef_fild10', llegada: null, cerca: [1000, 1300] },
+      { punto: 'puerta_este', nombre: 'Puerta este: Desierto de Morroc', mundo: 'moc_fild17', llegada: null },
+      { punto: 'castillo', nombre: 'Castillo de Prontera: Glast Heim', mundo: 'glast_01', llegada: null },
+    ],
+    cerradas: [] },
 };
 // En cada mundo, el portal que regresa a la ciudad (y por dónde vuelves a entrar a ella)
 const REGRESOS = { prt_fild08: { punto: 'portal_prontera', ciudad: 'prontera', llegada: 'llegada_sur', nombre: 'Norte: Prontera' } };

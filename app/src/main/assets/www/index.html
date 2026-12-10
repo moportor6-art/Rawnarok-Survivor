@@ -72,6 +72,7 @@
     <label class="op-fila">Sonar al minimizar <input id="op-fondo" type="checkbox"></label>
   </div>
   <div class="op-pag" data-pag="controles">
+    <label class="op-fila">Caminar solo hacia la guía <input type="checkbox" id="op-autocamino"></label>
     <label class="op-fila">Vibración (Android) <select id="op-vib"><option value="apagada">Apagada</option><option value="suave">Suave</option><option value="normal">Normal</option><option value="fuerte">Fuerte</option></select></label>
     <label class="op-fila">Tamaño del joystick <select id="op-joy"><option value="chico">Chico</option><option value="normal">Normal</option><option value="grande">Grande</option></select></label>
     <label class="op-fila">Tamaño de la interfaz <select id="op-ui"><option value="auto">Automático</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
@@ -148,7 +149,7 @@
   <button id="mundos-volver">Volver</button>
 </div>
 
-<div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div class="auto-barra" data-barra></div><div id="subir-ops" class="tarjetas"></div><button id="subir-cambiar">Cambiar opciones</button></div>
+<div id="subir" class="ventana"><h2 id="subir-titulo"></h2><div class="auto-barra" data-barra></div><div id="subir-ops" class="tarjetas"></div><button id="subir-cambiar">Cambiar opciones</button> <button id="subir-destierro">Descartar</button></div>
 <div id="clase" class="ventana"><h2 id="clase-titulo">Cambio de clase</h2><p id="clase-sub">Elige tu primera clase</p><div id="clase-ops" class="tarjetas"></div><div id="clase-build" class="fila-botones" style="display:none"></div><button id="clase-tarde">Más tarde</button></div>
 
 <div id="pausa" class="ventana">

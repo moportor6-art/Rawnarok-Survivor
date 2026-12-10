@@ -152,7 +152,7 @@ const UI = (() => {
   }
   function img(src, clase) { const i = new Image(); i.src = src; i.className = clase; i.alt = ''; return i; }
   function imagenOpcion(o) {
-    if (o.tipo === 'hab') return img(`assets/ui/hab/${o.id}.png`, 'icono');
+    if (o.tipo === 'hab' || o.tipo === 'evo') return img(`assets/ui/hab/${o.id}.png`, 'icono');
     if (o.tipo === 'carta') return img(`assets/ui/cartas/${o.id}.webp`, 'ilus');
     if (o.tipo === 'nada') return img('assets/ui/items/pocion.png', 'icono');
     return null;
@@ -180,6 +180,7 @@ const UI = (() => {
   // ¿Esta opción le sirve a tu build? (borde dorado)
   function recomendada(o) {
     if (o.tipo === 'carta') return cartaRecomendada(o.id) && !!metaActual();
+    if (o.tipo === 'evo') return true;
     if (o.tipo === 'attr') { const m = metaActual(); return !!(m && METAS[m].pesos[o.id] >= 3); }
     return false;
   }
@@ -198,8 +199,14 @@ const UI = (() => {
     const l = $('subir-ops'); l.innerHTML = '';
     if (!ops.length) ops = [{ tipo: 'nada', titulo: 'Poción blanca', sub: 'Todo al máximo', desc: 'Recupera toda la vida.' }];
     G.opsActuales = ops; barrasAuto();
+    $('subir-destierro').style.display = G.destierros > 0 && ops[0].tipo !== 'nada' ? '' : 'none';
+    $('subir-destierro').textContent = G.modoDestierro ? 'Elige cuál descartar…' : `Descartar (${G.destierros})`;
+    $('subir-destierro').classList.toggle('activo', !!G.modoDestierro);
     for (const o of ops) {
       const t = tarjeta(o.titulo, o.sub, descOpcion(o), () => {
+        if (G.modoDestierro && o.tipo !== 'nada') {   // 0.16.1: descartar: esa opción no vuelve a salir en esta partida
+          G.modoDestierro = false; G.destierros--; G.desterradas.add(clavePool(o)); subida(opcionesSubida()); return;
+        }
         if (o.tipo === 'nada') G.P.vida = G.D.vidaMax; else aplicarOpcion(o);
         G.modal = null; ver(null);
       }, imagenOpcion(o));
@@ -210,7 +217,8 @@ const UI = (() => {
     $('subir-cambiar').textContent = `Cambiar opciones (${G.rerolls})`;
     ver('subir');
   }
-  function cambiarOpciones() { if (G && G.rerolls > 0) { G.rerolls--; subida(opcionesSubida()); } }
+  function alternarDestierro() { if (G && G.destierros > 0) { G.modoDestierro = !G.modoDestierro; subida(G.opsActuales); } }
+  function cambiarOpciones() { if (G && G.rerolls > 0) { G.rerolls--; G.modoDestierro = false; subida(opcionesSubida()); } }
   function cambioClase(lista, segunda = false) {
     G.modal = 'clase'; ENTRADA.soltar(); $('clase-tarde').style.display = '';
     $('clase-titulo').textContent = segunda ? '¡Segunda clase!' : 'Cambio de clase';
@@ -294,7 +302,7 @@ const UI = (() => {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -455,7 +463,7 @@ const UI = (() => {
   $('clase-tarde').onclick = () => { G.modal = null; ver(null); };
   $('h-navx').onclick = () => NAV.cancelar(); $('h-hablar').onclick = () => { if (G && G.hablar) NPC.hablar(G.hablar); };
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
-  $('subir-cambiar').onclick = cambiarOpciones;
+  $('subir-cambiar').onclick = cambiarOpciones; $('subir-destierro').onclick = alternarDestierro;
   $('c-clase-a').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, -1); pintarCrear(); };
   $('c-clase-s').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, 1); pintarCrear(); };
   $('c-sexo-m').onclick = () => { borrador.sexo = 'm'; pintarCrear(); };
@@ -512,6 +520,7 @@ const UI = (() => {
   $('p-hud').onclick = () => HUDED.abrir();
   $('op-hud').onclick = () => HUDED.abrir();
   $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
+  $('op-autocamino').onchange = e => OPC.poner('autoCamino', e.target.checked);
   $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
@@ -543,6 +552,7 @@ const UI = (() => {
     if (G && !G.fin && !G.modal) {   // atajos de la ciudad y de los mundos (0.10.3-0.10.5)
       if (e.code === 'KeyE' && G.hablar) { NPC.hablar(G.hablar); e.preventDefault(); return; }
       if (e.code === 'KeyN' && (G.ciudad || REGRESOS[G.mapa])) { NAV.abrir(); return; }
+      if (e.code === 'KeyG' && !G.modal) { if (G.nav) G.nav.auto = !G.nav.auto; else NAV.irObjetivo(); return; }   // 0.16: guía al siguiente objetivo / alternar caminata automática
       if (e.code === 'KeyI') { INV.abrir(); return; }
       if (e.code === 'KeyQ') { EQUIPO.abrir(); return; }
       if (e.code === 'KeyT') { STATUS.abrir(); return; }
