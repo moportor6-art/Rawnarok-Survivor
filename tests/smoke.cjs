@@ -969,7 +969,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       o.bloq = document.querySelectorAll('.mm-pin.bloq').length;
       return o;
     });
-    if (mm.pines !== 6 || !mm.img) throw new Error('Mapa Mundial mal: ' + JSON.stringify(mm));
+    if (mm.pines !== 10 || !mm.img) throw new Error('Mapa Mundial mal: ' + JSON.stringify(mm));
     await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/24-mapa-mundial.png` });
     const mm2 = await page.evaluate(() => {
       const o = {}; document.querySelector('.mm-pin').click();   // el primer mundo (abierto) → Guiar
@@ -1071,7 +1071,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       }
       await page.screenshot({ path: `${OUT}/9-${id}.png` });
     }
-    for (const k of ['pharaoh', 'doppelganger', 'dracula', 'drake']) if (!(typeof COMBATE !== 'undefined' && COMBATE.ATQ[k] && COMBATE.ATQ[k].length >= 3)) throw new Error('MVP sin ataques: ' + k);
+    const sinAtq = await page.evaluate(() => ['pharaoh', 'doppelganger', 'dracula', 'drake'].filter(k => !(typeof COMBATE !== 'undefined' && COMBATE.ATQ[k] && COMBATE.ATQ[k].length >= 3)));
+    if (sinAtq.length) throw new Error('MVP sin ataques: ' + sinAtq.join());
   });
   await paso('0.24: Peco Peco, Carro, compañeros (Homúnculo y Lobo), Forja y Alquimia', async () => {
     await page.evaluate(() => UI.aCiudad('prontera'));
