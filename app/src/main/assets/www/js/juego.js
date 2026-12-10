@@ -38,7 +38,8 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   const mc = CUENTA.mods();
   G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.arc = typeof DESB !== 'undefined' ? DESB.activa() : ''; G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
-  if (typeof MUNDO !== 'undefined') MUNDO.alEmpezar();   // 0.25: hora del día y clima de la salida
+  if (typeof MUNDO !== 'undefined') MUNDO.alEmpezar();
+  if (typeof TEMPO !== 'undefined') TEMPO.alEmpezar();   // 0.28: evento de temporada (después del clima)   // 0.25: hora del día y clima de la salida
   if (typeof MONT !== 'undefined') MONT.alEmpezar();   // 0.24: compañero (Homúnculo o Lobo) de la salida
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -109,6 +110,7 @@ function sumarMods() {
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
   if (typeof DESB !== 'undefined') sumar(DESB.mods());   // 0.19: arcana de la salida
   sumar(SERV.mods());     // comida del chef y mercenario contratado
+  if (typeof TEMPO !== 'undefined') sumar(TEMPO.mods());   // 0.28: bono del evento de temporada
   if (typeof SINRED !== 'undefined') sumar(SINRED.mods());   // 0.27: bendición del Sacerdote del grupo
   if (typeof MONT !== 'undefined') sumar(MONT.mods());   // 0.24: Peco Peco, carro y compañero
   sumar(BEST.mods());     // 0.18: mundos completos de la enciclopedia
@@ -224,6 +226,7 @@ function morir(e) {
     else if (r < 0.0105 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'bomba' }); }
   EQUIPO.soltar(e);   // 0.12: equipo de rAthena
   SERV.alMatar(e);    // misiones del tablón
+  if (typeof TEMPO !== 'undefined') TEMPO.alMatar(e);   // 0.28: fichas del evento
 }
 function herirJugador(d, mon, tipo) {
   const P = G.P;

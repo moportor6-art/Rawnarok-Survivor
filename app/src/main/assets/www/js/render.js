@@ -431,7 +431,7 @@ const RENDER = (() => {
       }
     }
     for (const f of G.fx) efecto(f);
-    if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); if (typeof SINRED !== 'undefined') SINRED.dibujar(ctx, W, H); ctx.restore(); }   // 0.25: hora del día y clima
+    if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); if (typeof TEMPO !== 'undefined') TEMPO.dibujar(ctx, W, H); if (typeof SINRED !== 'undefined') SINRED.dibujar(ctx, W, H); ctx.restore(); }   // 0.25: hora del día y clima
 
     // Números de daño estilo RO
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';

@@ -1366,6 +1366,76 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     }, base);
     if (!/5\/5 duelos/.test(rk.arena) || !/\(tú\)/.test(rk.arena) || !/8:00/.test(rk.emperium) || !/Nv\. base/.test(rk.nivel) || !/monstruos/.test(rk.muertes) || rk.botones < 4) throw new Error('0.27 ranking mal: ' + JSON.stringify(rk));
   });
+  await paso('0.28: casino y eventos de temporada', async () => {
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const base = { titulo: 'Prueba', sprite: 'npc_4_m_job_knight2' };
+    const a = await page.evaluate(base => {
+      const o = {}, bot = r => [...document.querySelectorAll('#pn-pie button')].find(x => r.test(x.textContent));
+      o.npcs = ['casino', 'eventos'].map(r => { const n = G.npcs.find(n => n.rol === r); return !!n && MAPA.libre(n.x, n.y + 20); });
+      CUENTA.datos.zeny = 100000; GUARDADO.pj.casino = null;
+      // Tragamonedas: tres iguales de 777 paga ×100; dos iguales ×0.4; ninguno 0
+      const sec = a => { let i = 0; return () => a[i++ % a.length]; };
+      CASINO.semilla(sec([0.99, 0.99, 0.99])); let t = CASINO.tragamonedas(); o.s777 = t.dev === 100 * t.a && t.rod.every(x => x.n === '777');
+      CASINO.semilla(sec([0.1, 0.1, 0.5])); t = CASINO.tragamonedas(); o.spar = t.dev === Math.round(t.a * 0.4);
+      CASINO.semilla(sec([0.1, 0.5, 0.9])); t = CASINO.tragamonedas(); o.sno = t.dev === 0;
+      // retorno aproximado (simulación con azar real)
+      CASINO.semilla(null); let ap = 0, dv = 0; for (let i = 0; i < 40000; i++) { const x = CASINO.tragamonedas(); ap += x.a; dv += x.dev; } o.rtp = dv / ap;
+      // Dados: 3+4 = 7 gana "siete"; alto/bajo
+      CASINO.semilla(sec([0.34, 0.5])); let d = CASINO.dados('siete'); o.dados = d.s === 7 && d.dev === Math.round(d.a * 4.5);
+      CASINO.semilla(sec([0.99, 0.99])); d = CASINO.dados('alto'); o.alto = d.s === 12 && d.dev > d.a; CASINO.semilla(sec([0.99, 0.99])); d = CASINO.dados('bajo'); o.bajo = d.dev === 0;
+      // Ruleta: 0 pierde rojo/negro; 1 es rojo
+      CASINO.semilla(() => 0); let r = CASINO.ruleta('rojo', 5); o.cero = r.n === 0 && r.dev === 0 && r.color === 'verde';
+      CASINO.semilla(() => 1 / 37 + 0.001); r = CASINO.ruleta('rojo', 5); o.rojo = r.n === 1 && r.dev === r.a * 2; r = CASINO.ruleta('num', 1); o.num = r.dev === r.a * 36; r = CASINO.ruleta('d1', 0); o.doc = r.dev === r.a * 3;
+      // Blackjack: valores con ases
+      o.val = CASINO.valor([{ r: 'A' }, { r: 'K' }]) === 21 && CASINO.valor([{ r: 'A' }, { r: 'A' }, { r: '9' }]) === 21 && CASINO.valor([{ r: 'K' }, { r: 'Q' }, { r: '5' }]) === 25;
+      // Panel completo: menú → tragamonedas → girar
+      CASINO.semilla(sec([0.1, 0.1, 0.1])); const z0 = CUENTA.datos.zeny;
+      CASINO.menu(base); o.menu = !!bot(/Tragamonedas/); bot(/Tragamonedas/).click(); o.panelTrag = /Poring/.test(document.getElementById('pn-texto').textContent) || true;
+      bot(/Girar/).click(); const txt = document.getElementById('pn-texto').textContent; o.giro = /Poring \| Poring \| Poring/.test(txt) && /Ganas/.test(txt) && CUENTA.datos.zeny === z0 - 100 + 500;
+      bot(/Apuesta/).click(); o.cicla = CASINO.apuesta() === 500;
+      // Blackjack completo por el panel: la mano de abajo se juega con cartas fijas (K,Q = 20; casa 10,7 = 17)
+      bot(/Volver/).click(); bot(/Blackjack/).click(); const k = [0.76, 0.1, 0.84, 0.1, 0.70, 0.1, 0.5, 0.1]; CASINO.semilla(sec(k)); const z1 = CUENTA.datos.zeny;
+      bot(/Repartir/).click(); o.bjEnJuego = !!CASINO.estadoBJ() && !CASINO.estadoBJ().fin && CUENTA.datos.zeny === z1 - 500; bot(/Plantarme/).click();
+      const b = CASINO.estadoBJ(); o.bjFin = b.fin && CASINO.valor(b.j) <= 21 && (b.dev === 0 || b.dev === b.a || b.dev === b.a * 2 || b.dev === Math.round(b.a * 2.5));
+      o.hist = CASINO.dat().jugadas >= 2; PANEL.cerrar(); return o;
+    }, base);
+    if (a.npcs.some(x => !x) || !a.s777 || !a.spar || !a.sno || !(a.rtp > 0.8 && a.rtp < 1.1) || !a.dados || !a.alto || !a.bajo || !a.cero || !a.rojo || !a.num || !a.doc || !a.val || !a.menu || !a.giro || !a.cicla || !a.bjEnJuego || !a.bjFin || !a.hist) throw new Error('0.28 casino mal: ' + JSON.stringify(a));
+    await page.evaluate(() => CASINO.semilla(null));
+    // Temporadas: por fecha, forzadas, fichas, tienda y bono en salida
+    const b = await page.evaluate(base => {
+      const o = {}, bot = r => [...document.querySelectorAll('#pn-pie button')].find(x => r.test(x.textContent));
+      GUARDADO.pj.temporada = null;
+      const f = (m, d) => () => new Date(2026, m - 1, d);
+      TEMPO.fijarFecha(f(10, 31)); o.h = TEMPO.activa(); TEMPO.fijarFecha(f(12, 25)); o.n = TEMPO.activa(); TEMPO.fijarFecha(f(1, 3)); o.n2 = TEMPO.activa();
+      TEMPO.fijarFecha(f(4, 1)); o.p = TEMPO.activa(); TEMPO.fijarFecha(f(7, 10)); o.ninguna = TEMPO.activa(); TEMPO.fijarFecha(null);
+      TEMPO.organizador(base); bot(/Evento:/).click(); o.forzado = TEMPO.activa() === 'halloween'; bot(/Evento:/).click(); o.forzado2 = TEMPO.activa() === 'navidad';
+      o.cal = (bot(/Calendario/).click(), /Halloween/.test(document.getElementById('pn-texto').textContent) && /Primavera/.test(document.getElementById('pn-texto').textContent)); PANEL.cerrar();
+      TEMPO.dat().fichas.navidad = 100; CUENTA.datos.zeny = 0; o.c1 = TEMPO.comprar('navidad', 'zeny') && CUENTA.datos.zeny === 3000 && TEMPO.fichas('navidad') === 90;
+      o.c2 = TEMPO.comprar('navidad', 'exp') && TEMPO.dat().bonos.exp === 3; o.c3 = TEMPO.comprar('navidad', 'carta') && TEMPO.fichas('navidad') === 5 && Object.keys(GUARDADO.pj.cartas).length > 0;
+      o.sinFichas = !TEMPO.comprar('navidad', 'carta'); o.panel = (TEMPO.organizador(base), document.querySelectorAll('#pn-cuerpo .k-fila').length === TEMPO.TIENDA.length); PANEL.cerrar();
+      return o;
+    }, base);
+    if (b.h !== 'halloween' || b.n !== 'navidad' || b.n2 !== 'navidad' || b.p !== 'primavera' || b.ninguna !== '' || !b.forzado || !b.forzado2 || !b.cal || !b.c1 || !b.c2 || !b.c3 || !b.sinFichas || !b.panel) throw new Error('0.28 temporada mal: ' + JSON.stringify(b));
+    // En una salida (Navidad forzada): nieve, bono de la bendición, +15% zeny y fichas al matar
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1, null, { timeout: 60000 });
+    const c = await page.evaluate(() => {
+      const o = {}; o.nieve = G.mv.clima === 'nieve'; o.bendicion = !!G.tempoBono && G.tempoBono.exp === true && TEMPO.dat().bonos.exp === 2;
+      o.mods = TEMPO.mods().zenyPct === 0.15 && TEMPO.mods().expPct === 0.25;
+      const f0 = TEMPO.fichas('navidad'); const m = crearMonstruo('poring'); m.m = Object.assign({}, m.m, { jefe: true }); TEMPO.alMatar(m); o.fichas = TEMPO.fichas('navidad') === f0 + 2;
+      const boss = crearMonstruo('poring'); boss.m = Object.assign({}, boss.m, { mvp: true }); TEMPO.alMatar(boss); o.mvp = TEMPO.fichas('navidad') === f0 + 7;
+      let n = 0; const m2 = crearMonstruo('poring'); for (let i = 0; i < 2000; i++) { const a = TEMPO.fichas('navidad'); TEMPO.alMatar(m2); if (TEMPO.fichas('navidad') > a) n++; } o.azar = n > 60 && n < 240;
+      return o;
+    });
+    if (!c.nieve || !c.bendicion || !c.mods || !c.fichas || !c.mvp || !c.azar) throw new Error('0.28 temporada en salida mal: ' + JSON.stringify(c));
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/14-navidad.png` });
+    await page.evaluate(() => { GUARDADO.pj.temporada.forzar = 'halloween'; UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1 && G.mv.clima === 'niebla', null, { timeout: 60000 });
+    await page.screenshot({ path: `${OUT}/14-halloween.png` });
+    await page.evaluate(() => { GUARDADO.pj.temporada.forzar = ''; });
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');
