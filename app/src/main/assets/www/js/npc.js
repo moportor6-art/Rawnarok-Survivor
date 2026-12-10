@@ -38,6 +38,9 @@ const NPC = (() => {
     { nombre: 'Kafra de la plaza', sprite: 'npc_4_f_kafra1', c: [170, 194], rol: 'kafra', cat: 'Servicios', dir: 4 },
     { nombre: 'Criador de mascotas', sprite: 'npc_4_m_teleporter', c: [134, 194], rol: 'mascotas', cat: 'Servicios', dir: 4 },
     { nombre: 'Mercader de la plaza', sprite: 'npc_1_m_merchant', c: [176, 194], rol: 'vendedor', cat: 'Comerciantes', dir: 4 },
+    { nombre: 'Armero', sprite: 'npc_1_m_smith', c: [146, 199], rol: 'armas', cat: 'Comerciantes', dir: 4 },
+    { nombre: 'Armadurera', sprite: 'npc_4_f_job_blacksmith', c: [154, 199], rol: 'armaduras', cat: 'Comerciantes', dir: 4 },
+    { nombre: 'Sombrerera y joyera', sprite: 'npc_1_f_merchant_01', c: [162, 199], rol: 'sombreros', cat: 'Comerciantes', dir: 4 },
     { nombre: 'Maestro Caballero', sprite: 'npc_1_m_knightmaster', c: [142, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Caballero', k1: 'swordman' },
     { nombre: 'Maestra Maga', sprite: 'npc_2_f_magicmaster', c: [149, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Mago', k1: 'mage' },
     { nombre: 'Maestra Cazadora', sprite: 'npc_4_f_job_hunter', c: [156, 186], rol: 'maestro', cat: 'Cambio de clase', dir: 4, clase: 'Arquero', k1: 'archer' },
@@ -50,11 +53,17 @@ const NPC = (() => {
     'Estoy ocupado… Próximamente podré ayudarte.',
     'Mi servicio estará disponible en una próxima versión.',
   ];
+  const rol_txt = r => r === 'armas' ? 'Armas de todo tipo: dagas, espadas, arcos, báculos, lanzas…' : r === 'armaduras' ? 'Armaduras, escudos, capas y zapatos para cada clase.' : 'Sombreros, anillos y colgantes: lo último en Prontera.';
   function rolDe(n) {
     if (n.rol) return n;
     if (n.nombre === 'Kafra Employee') n.rol = 'kafra', n.cat = 'Servicios';
     else if (n.nombre === 'Merchant') n.rol = 'vendedor', n.cat = 'Comerciantes';
     else if (n.nombre === 'Pet Groomer') n.rol = 'mascotas', n.cat = 'Servicios';
+    else if (n.nombre === 'Mailbox') n.rol = 'correo', n.cat = 'Servicios';
+    else if (n.nombre === 'Bulletin Board' || n.nombre === 'Information Post') n.rol = 'misiones', n.cat = 'Servicios';
+    else if (n.nombre === 'Auction Hall Guide') n.rol = 'subasta', n.cat = 'Servicios';
+    else if (n.nombre === 'Chef Assistant') n.rol = 'cocinero', n.cat = 'Servicios';
+    else if (n.nombre === 'Mercenary Manager') n.rol = 'mercenario', n.cat = 'Servicios';
     else n.rol = 'proximamente', n.cat = 'Otros';
     return n;
   }
@@ -90,11 +99,20 @@ const NPC = (() => {
           { txt: 'Mejoras permanentes', fn: kafraDe(['mejoras', 'renacer'], 'mejoras', 'Servicios Kafra', true) },
           { txt: 'Renacer', fn: kafraDe(['mejoras', 'renacer'], 'renacer', 'Servicios Kafra', true) },
           { txt: 'Teletransporte', fn: () => { PANEL.cerrar(); G.modal = 'mundos'; UI.mundos(); } },
+          { txt: 'Almacén', fn: () => { PANEL.cerrar(); SERV.almacen(n); } },
+          { txt: 'Guardar posición', fn: () => { SERV.guardarPosicion(); } },
         ] }));
       case 'herrero':
-        return PANEL.abrir(Object.assign(base, { texto: 'Soy Hollegren, el herrero. Puedo refinar tu arma, pero desde +5 puede romperse.', opciones: [
-          { txt: 'Refinar mi arma', fn: kafraDe(['refinar'], 'refinar', 'Herrero Hollegren', false) },
+        return PANEL.abrir(Object.assign(base, { texto: 'Soy Hollegren, el herrero. Refino tu arma y tus armaduras, pero desde +5 pueden fallar.', opciones: [
+          { txt: 'Refinar mi equipo', fn: () => { PANEL.cerrar(); EQUIPO.herrero(n); } },
         ] }));
+      case 'armas': case 'armaduras': case 'sombreros':
+        return PANEL.abrir(Object.assign(base, { texto: rol_txt(n.rol), opciones: [
+          { txt: 'Comprar y vender', fn: () => { PANEL.cerrar(); EQUIPO.tienda(n, n.rol); } },
+          { txt: 'Mi equipo', fn: () => { PANEL.cerrar(); EQUIPO.abrir(); } },
+        ] }));
+      case 'correo': case 'misiones': case 'subasta': case 'cocinero': case 'mercenario':
+        return SERV.hablar(n.rol, n);
       case 'mascotas':
         return PANEL.abrir(Object.assign(base, { texto: 'Estas mascotas buscan dueño. Solo puedes llevar una contigo.', opciones: [
           { txt: 'Ver mascotas', fn: kafraDe(['mascotas'], 'mascotas', n.nombre, false) },
@@ -112,6 +130,7 @@ const NPC = (() => {
         return PANEL.abrir(Object.assign(base, { texto: '¡Bienvenido! Tengo pociones y alas para tus aventuras.', opciones: [
           { txt: 'Comprar', fn: () => { PANEL.cerrar(); INV.tienda(n); } },
           { txt: 'Mi inventario', fn: () => { PANEL.cerrar(); INV.abrir(); } },
+          { txt: 'Mi equipo', fn: () => { PANEL.cerrar(); EQUIPO.abrir(); } },
         ] }));
       case 'maestro': return maestro(n, base);
       default:

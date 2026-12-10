@@ -360,10 +360,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { G.P.x = G.nav.x; G.P.y = G.nav.y + 20; NAV.actualizar(); });
     if (await page.evaluate(() => !!G.nav)) throw new Error('la guía no se quitó al llegar');
     await page.evaluate(() => NPC.hablar(G.npcs.find(n => n.rol === 'herrero')));
-    await page.click('#pn-pie button:first-child'); await page.waitForSelector('#kafra', { state: 'visible' });
-    const t2 = await page.evaluate(() => [...document.querySelectorAll('.k-tabs button')].filter(b => b.style.display !== 'none').map(b => b.dataset.tab));
-    if (t2.join() !== 'refinar') throw new Error('pestañas del herrero: ' + t2);
-    await page.click('#k-volver');
+    await page.click('#pn-pie button:first-child'); await page.waitForSelector('#pn-cuerpo .k-fila', { state: 'visible' });   // 0.12: Hollegren refina cada pieza equipada
+    await page.evaluate(() => PANEL.cerrar());
     await page.evaluate(() => { CUENTA.datos.zeny = 1000; CUENTA.datos.inventario = {}; NPC.hablar(G.npcs.find(n => n.rol === 'vendedor')); });
     await page.click('#pn-pie button:first-child');
     await page.waitForSelector('.lista-inv .c', { state: 'visible' });
@@ -502,6 +500,92 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (d.sp < 10 || d.quedan !== 0) throw new Error('Poción Azul mal: ' + JSON.stringify(d));
     await page.screenshot({ path: `${OUT}/14b-sp-hud.png` });
     await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 1; pj.jobLevel = 1; pj.skills = {}; pj.skillPoints = 0; GUARDADO.guardar(); UI.irAMundo('prt_fild08'); });
+  });
+  await paso('equipo: tiendas, equipar, DEF, cartas, refinar, botín y ventanas', async () => {
+    await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 30; pj.jobLevel = 5; pj.equipment = {}; pj.inventory = []; pj.cartas = {}; pj.armaDada = false; CUENTA.datos.zeny = 200000; CUENTA.datos.refino = 0; UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const pj = GUARDADO.pj, out = {};
+      EQUIPO.asegurar();
+      out.inicial = pj.equipment.rightHand && pj.equipment.rightHand.id; out.items = Object.keys(ITEMS_EQ).length;
+      // tienda: comprar y vender
+      NPC.hablar(G.npcs.find(n => n.nombre === 'Armero')); PANEL.cerrar();
+      EQUIPO.tienda(G.npcs.find(n => n.nombre === 'Armero'), 'armas');
+      const filas = document.querySelectorAll('#pn-cuerpo .k-fila').length;
+      const comprar = [...document.querySelectorAll('#pn-cuerpo .k-fila button')].find(b => !b.disabled); comprar.click();
+      out.filas = filas; out.mochila = pj.inventory.length;
+      PANEL.cerrar();
+      // equipar una espada: más daño
+      const antes = G.D.fis; pj.inventory.push(EQUIPO.nuevo(1101)); EQUIPO.equipar(pj.inventory.length - 1);
+      out.arma = pj.equipment.rightHand.id; out.danoArma = +(G.D.fis - antes).toFixed(3);
+      // armadura de otra clase no se puede; zapatos sí y suben la DEF
+      pj.inventory.push(EQUIPO.nuevo(2316)); out.placa = EQUIPO.equipar(pj.inventory.length - 1);
+      const d0 = G.D.def, r0 = G.D.reduc; pj.inventory.push(EQUIPO.nuevo(2403)); pj.inventory.push(EQUIPO.nuevo(2501)); EQUIPO.equipar(pj.inventory.length - 2); EQUIPO.equipar(pj.inventory.length - 1);
+      out.def = G.D.def - d0; out.reduc = +(G.D.reduc - r0).toFixed(3);
+      // un arco ocupa las dos manos: se va el escudo
+      pj.inventory.push(EQUIPO.nuevo(2101)); pj.class = 'swordman'; EQUIPO.equipar(pj.inventory.length - 1); out.escudoPuesto = !!pj.equipment.leftHand; pj.class = 'archer'; pj.inventory.push(EQUIPO.nuevo(1701)); EQUIPO.equipar(pj.inventory.length - 1); out.escudo = !!pj.equipment.leftHand; out.arco = pj.equipment.rightHand.id; pj.class = 'novice';
+      pj.inventory.push(EQUIPO.nuevo(1101)); EQUIPO.equipar(pj.inventory.length - 1);
+      // cartas: se insertan en la ranura del arma y dan su bono
+      pj.cartas.poring = 1; const w = pj.equipment.rightHand; out.insertar = EQUIPO.insertar(w, 'poring'); out.cartaGastada = !pj.cartas.poring && w.c.length === 1;
+      // refinar: de +0 a +1 y el Kafra lo ve
+      out.refinar = EQUIPO.refinar('rightHand'); out.refino = w.r; out.refinoCuenta = CUENTA.datos.refino;
+      // botín: una pieza de rAthena cae y se recoge
+      const mr = Math.random; Math.random = () => 0; EQUIPO.soltar({ spr: 'poring', x: 10, y: 10 }); Math.random = mr;
+      const b = G.botin.find(x => x.tipo === 'equipo'); out.botin = !!b; const n0 = pj.inventory.length; if (b) EQUIPO.recibir(b.id); out.recogido = pj.inventory.length - n0;
+      out.drops = Object.keys(DROPS_EQ).length;
+      // el cambio de clase devuelve a la mochila lo que ya no sirve
+      pj.class = 'mage'; EQUIPO.alCambiarClase(); out.armaMago = pj.equipment.rightHand && ITEMS_EQ[pj.equipment.rightHand.id].n; pj.class = 'novice'; EQUIPO.alCambiarClase();
+      return out;
+    });
+    console.log('   ', JSON.stringify(r));
+    if (!r.inicial || r.items < 500 || r.filas < 5 || r.mochila < 1) throw new Error('equipo/tienda mal: ' + JSON.stringify(r));
+    if (r.arma !== 1101 || !(r.danoArma > 0.03) || r.placa !== false || !(r.def >= 3) || !(r.reduc > 0) || !r.escudoPuesto || r.escudo || r.arco !== 1701) throw new Error('equipar mal: ' + JSON.stringify(r));
+    if (!r.insertar || !r.cartaGastada || r.refinar !== true || r.refino !== 1 || r.refinoCuenta !== 1) throw new Error('cartas/refinar mal: ' + JSON.stringify(r));
+    if (!r.botin || r.recogido !== 1 || r.drops < 20) throw new Error('botín de equipo mal: ' + JSON.stringify(r));
+    await page.evaluate(() => EQUIPO.abrir('equipado')); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/14-equipo.png` });
+    await page.evaluate(() => { PANEL.cerrar(); EQUIPO.abrir('mochila'); }); await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/14-mochila.png` });
+    await page.evaluate(() => { PANEL.cerrar(); EQUIPO.tienda(G.npcs.find(n => n.nombre === 'Armadurera'), 'armaduras'); }); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/14-tienda.png` });
+    await page.evaluate(() => { PANEL.cerrar(); EQUIPO.herrero(G.npcs.find(n => n.nombre === 'Hollegren')); }); await page.waitForTimeout(300);
+    const h = await page.evaluate(() => document.querySelectorAll('#pn-cuerpo .k-fila').length); if (h < 2) throw new Error('Hollegren no lista las piezas');
+    await page.evaluate(() => PANEL.cerrar());
+  });
+  await paso('servicios de Prontera: almacén, misiones, correo, subasta, chef y mercenario', async () => {
+    const r = await page.evaluate(async () => {
+      const pj = GUARDADO.pj, out = {}; pj.correo = []; pj.correoHitos = []; pj.misiones = null; pj.comida = null; pj.mercenario = null; CUENTA.datos.zeny = 100000; CUENTA.datos.inventario = {};
+      const npc = n => G.npcs.find(x => x.nombre === n);
+      for (const [nom, rol] of [['Mailbox', 'correo'], ['Bulletin Board', 'misiones'], ['Auction Hall Guide', 'subasta'], ['Chef Assistant', 'cocinero'], ['Mercenary Manager', 'mercenario']]) { const n = npc(nom); out[rol] = !!n && n.rol === rol; }
+      // correo: bienvenida + hitos de nivel; recoger da zeny y consumibles
+      SERV.revisarCorreo(); out.correos = pj.correo.length;
+      const z0 = CUENTA.datos.zeny; SERV.buzon(npc('Mailbox')); [...document.querySelectorAll('#pn-cuerpo .k-fila button')][0].click(); out.correoZeny = CUENTA.datos.zeny - z0; out.pociones = CUENTA.datos.inventario.pocion_roja || 0; PANEL.cerrar();
+      // misiones: aceptar, avanzar matando, reclamar
+      SERV.tablon(npc('Bulletin Board')); [...document.querySelectorAll('#pn-cuerpo .k-fila button')].find(b => b.textContent === 'Aceptar').click(); PANEL.cerrar();
+      const id = Object.keys(pj.misiones.activas)[0], m = SERV.MISIONES.find(x => x.id === id);
+      for (let i = 0; i < m.n; i++) SERV.alMatar({ spr: m.spr || 'poring', m: { jefe: true, mvp: true } });
+      out.progreso = pj.misiones.activas[id] >= m.n;
+      const z1 = CUENTA.datos.zeny; SERV.tablon(npc('Bulletin Board')); [...document.querySelectorAll('#pn-cuerpo .k-fila button')].find(b => b.textContent === 'Reclamar').click(); out.premio = CUENTA.datos.zeny - z1; out.hechas = pj.misiones.hechas[id]; PANEL.cerrar();
+      // subasta: comprar un lote
+      const inv0 = pj.inventory.length; SERV.subasta(npc('Auction Hall Guide')); out.lotes = document.querySelectorAll('#pn-cuerpo .k-fila').length;
+      [...document.querySelectorAll('#pn-cuerpo .k-fila button')].find(b => !b.disabled).click(); out.subasta = pj.inventory.length - inv0; PANEL.cerrar();
+      // almacén: guardar y retirar
+      SERV.almacen(npc('Kafra Employee') || G.npcs[0]); const n0 = GUARDADO.datos.sharedStorage.length; [...document.querySelectorAll('#pn-cuerpo .k-fila button')][0].click(); out.almacen = GUARDADO.datos.sharedStorage.length - n0; PANEL.cerrar();
+      // chef y mercenario: se aplican al entrar a un mundo y se gastan
+      pj.comida = 'pan_fuerza'; pj.mercenario = { id: 'espadachin', salidas: 3 };
+      return out;
+    });
+    console.log('   ', JSON.stringify(r));
+    if (!r.correo || !r.misiones || !r.subasta || !r.cocinero || !r.mercenario) throw new Error('faltan NPC con función: ' + JSON.stringify(r));
+    if (r.correos < 2 || r.correoZeny < 500 || r.pociones < 10) throw new Error('correo mal: ' + JSON.stringify(r));
+    if (!r.progreso || r.premio < 100 || r.hechas !== 1) throw new Error('misiones mal: ' + JSON.stringify(r));
+    if (r.lotes < 10 || r.subasta !== 1 || r.almacen !== 1) throw new Error('subasta/almacén mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { SERV.chef(G.npcs.find(n => n.nombre === 'Chef Assistant')); }); await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/14-chef.png` });
+    await page.evaluate(() => { PANEL.cerrar(); SERV.tablon(G.npcs.find(n => n.nombre === 'Bulletin Board')); }); await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/14-misiones.png` });
+    await page.evaluate(() => PANEL.cerrar());
+    const k = await page.evaluate(async () => {
+      const f0 = G.D.a.str; UI.irAMundo('prt_fild08', 'llegada_prontera'); await new Promise(ok => setTimeout(ok, 500));
+      const pj = GUARDADO.pj; return { comida: G.comida, merc: G.merc, str: G.D.a.str - GUARDADO.pj.stats.str, quedan: pj.mercenario && pj.mercenario.salidas, gastada: pj.comida };
+    });
+    if (k.comida !== 'pan_fuerza' || k.merc !== 'espadachin' || k.str < 4 || k.quedan !== 2 || k.gastada) throw new Error('chef/mercenario mal: ' + JSON.stringify(k));
+    await page.evaluate(() => { GUARDADO.pj.mercenario = null; GUARDADO.pj.class = 'novice'; GUARDADO.pj.baseLevel = 1; GUARDADO.pj.jobLevel = 1; });
   });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });

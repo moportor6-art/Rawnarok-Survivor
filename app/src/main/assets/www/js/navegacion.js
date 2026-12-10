@@ -130,5 +130,5 @@ const NAV = (() => {
     el.style.display = N ? 'flex' : 'none';
     if (N) { const d = MAPA.distNav(G.P.x, G.P.y); $('h-navtxt').textContent = `${N.nombre} · ${d < 0 ? '—' : Math.round(d / 19.2) + ' m'}`; }
   }
-  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos };
+  return { abrir, cancelar, recalcular, actualizar, dibujar, hud, destinos, ir };
 })();

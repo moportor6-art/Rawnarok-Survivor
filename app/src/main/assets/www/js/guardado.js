@@ -18,7 +18,7 @@ const GUARDADO = (() => {
       class: 'novice', baseLevel: 1, jobLevel: 1, exp: 0, jobExp: 0,
       stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, statPoints: 0, skills: {}, skillPoints: 0,
       equipment: { rightHand: null, leftHand: null, armor: null, garment: null, shoes: null, accessory1: null, accessory2: null, headTop: null, headMid: null, headLow: null },
-      inventory: [], location: 'prontera',
+      inventory: [], cartas: {}, location: 'prontera',
     }, extra);
   }
   // Completa lo que falte (guardados de versiones anteriores o importados a medias)
@@ -34,6 +34,7 @@ const GUARDADO = (() => {
       r.apariencia = Object.assign(base.apariencia, p.apariencia || {});
       r.cuenta = Object.assign({ zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0, inventario: {} }, p.cuenta || {});
       r.records = p.records || {};
+      r.equipment = Object.assign(base.equipment, p.equipment || {}); r.inventory = Array.isArray(p.inventory) ? p.inventory : []; r.cartas = (p.cartas && typeof p.cartas === 'object') ? p.cartas : {};
       r.stats = Object.assign({ str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, p.stats || {});
       r.baseLevel = Math.max(1, Math.min(99, +r.baseLevel || 1)); r.exp = Math.max(0, +r.exp || 0); r.statPoints = Math.max(0, +r.statPoints || 0);
       r.jobLevel = Math.max(1, Math.min(70, +r.jobLevel || 1)); r.jobExp = Math.max(0, +r.jobExp || 0); r.skillPoints = Math.max(0, +r.skillPoints || 0); r.skills = (r.skills && typeof r.skills === 'object') ? r.skills : {};

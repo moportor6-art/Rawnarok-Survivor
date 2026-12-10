@@ -29,15 +29,9 @@ const CUENTA = (() => {
 
   // Refinar el arma (+1 a +10): hasta +4 es seguro; desde +5 puede romperse y vuelve a +0, como en RO
   const PROB = [1, 1, 1, 1, 0.8, 0.6, 0.4, 0.3, 0.2, 0.1];
-  const costoRefino = () => Math.round(400 * Math.pow(c.refino + 1, 1.8));
-  function refinar() {
-    if (c.refino >= 10 || c.zeny < costoRefino()) return null;
-    c.zeny -= costoRefino();
-    const ok = Math.random() < PROB[c.refino];
-    c.refino = ok ? c.refino + 1 : 0;
-    guardar();
-    return ok;
-  }
+  // Desde la 0.12 el refinamiento es de la pieza equipada (EQUIPO): aquí quedan la tabla y los atajos que usa la Kafra
+  const costoRefino = () => EQUIPO.costoRefino('rightHand');
+  function refinar() { return EQUIPO.refinar('rightHand'); }
 
   // Mascotas: te acompañan y dan bonos (solo una a la vez)
   const MASCOTAS = {
@@ -60,7 +54,7 @@ const CUENTA = (() => {
   const puedeRenacer = () => c.renacer < 3 && MUNDOS.filter(m => (leerRecords()[m.id] || {}).gano).length >= MUNDOS_PARA_RENACER;
   function renacer() {
     if (!puedeRenacer()) return false;
-    c.renacer++; c.mejoras = {}; c.refino = 0; guardar(); return true;
+    c.renacer++; c.mejoras = {}; c.refino = 0; EQUIPO.quitarRefinoArma(); guardar(); return true;
   }
 
   // Bonos de la cuenta para la partida
@@ -68,7 +62,6 @@ const CUENTA = (() => {
     const m = {};
     const sumar = (o, k = 1) => { for (const x in o) m[x] = (m[x] || 0) + o[x] * k; };
     for (const id in c.mejoras) sumar(MEJORAS[id].mods, c.mejoras[id]);
-    if (c.refino) sumar({ dano: 0.06 }, c.refino);
     if (c.mascota && MASCOTAS[c.mascota]) sumar(MASCOTAS[c.mascota].mods);
     if (c.renacer) sumar({ vidaPct: 0.25, dano: 0.1, expPct: 0.1 }, c.renacer);
     return m;

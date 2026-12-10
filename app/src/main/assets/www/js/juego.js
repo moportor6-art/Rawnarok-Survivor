@@ -29,6 +29,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
     if (pj.class && CLASES[pj.class]) { G.P.clase = pj.class; darHabilidadesClase(G.P, pj.class); }
     for (const id in pj.skills || {}) if (HABILIDADES[id]) G.P.habs[id] = Math.max(G.P.habs[id] || 0, Math.min(HABILIDADES[id].max, pj.skills[id]));   // habilidades aprendidas con puntos de Job
   }
+  EQUIPO.asegurar(); SERV.alEmpezarSalida(mapa);
   recalcular();
   G.P.vida = G.D.vidaMax;
   G.mapa = mapa;
@@ -49,6 +50,7 @@ function entrarCiudad(id = 'prontera', llegada = null) {
   nuevaPartida(id, llegada || C.llegada);
   G.ciudad = id;
   if (id === 'prontera') NPC.construir();
+  EQUIPO.asegurar(); SERV.revisarCorreo();
   G.mundo = { id, nombre: C.nombre, bgm: C.bgm, dif: 0, mult: { vida: 1, dano: 1, exp: 1 }, oleadas: [{ desde: 0, ids: [] }], jefes: [] };
 }
 function actualizarCiudad(dt) {
@@ -94,13 +96,15 @@ function sumarMods() {
   for (const id in P.buffs) sumar(HABILIDADES[id].mods, P.habs[id]);   // mejoras temporales activas
   for (const id in P.cartas) sumar(CARTAS[id].mods, P.cartas[id]);
   for (const cb of combosActivos()) sumar(cb.mods);   // combos de cartas
-  sumar(CUENTA.mods());   // mejoras de la Kafra, refinamiento, mascota y Renacer
+  sumar(CUENTA.mods());   // mejoras de la Kafra, mascota y Renacer
+  sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
+  sumar(SERV.mods());     // comida del chef y mercenario contratado
   return m;
 }
 function recalcular() {
   const P = G.P, m = sumarMods(), a = {};
   for (const k in ATRIBUTOS) a[k] = P.attr[k] + (m[k] || 0);
-  const antes = G.D ? G.D.vidaMax : 0;
+  const antes = G.D ? G.D.vidaMax : 0, defTotal = (m.def || 0) + a.vit * 0.5;
   G.D = {
     a,
     fis: 1 + a.str * 0.03 + a.dex * 0.02 + (m.danoFis || 0) + (m.dano || 0),
@@ -109,8 +113,9 @@ function recalcular() {
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
     vidaMax: Math.round((100 + a.vit * 8 + (m.vidaMax || 0)) * (1 + (m.vidaPct || 0))),
     regen: a.vit * 0.08 + (m.hpRegen || 0),
-    reduc: Math.min(0.6, m.reduc || 0),
-    spMax: Math.round(30 + a.int * 3 + a.dex + nivelBase() * 1.5),
+    def: Math.round(defTotal), mdef: Math.round((m.mdef || 0) + a.int * 0.3 + a.vit * 0.2),   // DEF real: el equipo + VIT; baja el daño de los monstruos
+    reduc: Math.min(0.7, 1 - (1 - Math.min(0.6, m.reduc || 0)) * (1 - defTotal / (defTotal + 160))),
+    spMax: Math.round((30 + a.int * 3 + a.dex + nivelBase() * 1.5 + (m.spMax || 0)) * (1 + (m.spPct || 0))),
     spRegen: 1.4 + a.int * 0.08 + (m.spRegen || 0),
     area: 1 + a.int * 0.02 + (m.area || 0),
     velProy: 1 + a.dex * 0.03 + (m.velProy || 0),
@@ -194,6 +199,8 @@ function morir(e) {
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
+  EQUIPO.soltar(e);   // 0.12: equipo de rAthena
+  SERV.alMatar(e);    // misiones del tablón
 }
 function herirJugador(d) {
   const P = G.P;
@@ -503,7 +510,12 @@ function recoger(b) {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
   } else if (b.tipo === 'caja') G.pendientes++;
-  else if (b.tipo === 'carta') {
+  else if (b.tipo === 'equipo') {
+    const d = EQUIPO.recibir(b.id);
+    G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + EQUIPO.def(b.id).n + (d ? '' : ' (vendido)') + '!', t: 1.6, hab: true });
+    AUDIO.sfx('ef_coin.wav', 0.8);
+  } else if (b.tipo === 'carta') {
+    EQUIPO.recibirCarta(b.id);   // además del bono temporal, la carta se queda en tu bolsa para insertarla en el equipo
     const n = P.cartas[b.id] || 0;
     if (n < MAX_CARTA) { P.cartas[b.id] = n + 1; recalcular(); }
     else G.zeny += 500;   // si ya tienes 3, la vendes
@@ -649,7 +661,7 @@ function darHabilidadesClase(P, id) {
 function cambiarClase(id) {
   G.P.clase = id;
   darHabilidadesClase(G.P, id);
-  if (GUARDADO.pj) { const pj = GUARDADO.pj; pj.class = id; pj.jobLevel = 1; pj.jobExp = 0; GUARDADO.guardar(); }   // como en RO: el Job vuelve a 1 con la clase nueva (los puntos de habilidad se conservan)   // la clase es del personaje, no de la salida
+  if (GUARDADO.pj) { const pj = GUARDADO.pj; pj.class = id; pj.jobLevel = 1; pj.jobExp = 0; GUARDADO.guardar(); EQUIPO.alCambiarClase(); }   // como en RO: el Job vuelve a 1 con la clase nueva (los puntos de habilidad se conservan)   // la clase es del personaje, no de la salida
   recalcular();
   G.aviso = { txt: '¡Ahora eres ' + CLASES[id].nombre + '!', t: 3 };
   efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.8);

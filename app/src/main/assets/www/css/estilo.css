@@ -226,3 +226,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .ro-lleno.sp { filter: hue-rotate(20deg) saturate(1.4) brightness(1.1); }
 #h-bt { width: 130px; flex-wrap: wrap; justify-content: flex-end; }
 #h-skill.puntos { animation: pt 1s infinite alternate; }
+
+/* Equipo y servicios (0.12) */
+.eq-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 3px; }
+.eq-tabs button { min-width: 0; width: auto; flex: none; min-height: 26px; margin: 0; font-size: 11px; padding: 0 8px; }
+.eq-tabs button.activo { outline: 2px solid #ffd84a; }
+#h-bt { width: 170px; }

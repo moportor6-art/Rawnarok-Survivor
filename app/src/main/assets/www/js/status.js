@@ -12,6 +12,11 @@ const STATUS = (() => {
       const info = document.createElement('div'); info.className = 'k-grande'; info.style.fontSize = '15px';
       info.textContent = `Nivel base ${pj.baseLevel} · ${maxNv ? 'máximo' : `Exp ${Math.floor(pj.exp)} / ${nxt} (${(pj.exp / nxt * 100).toFixed(1)}%)`} · ${CLASES[pj.class || 'novice'].nombre} · Job ${pj.jobLevel}`;
       c.appendChild(info);
+      if (G.D) {   // 0.12: números reales del equipo
+        const t = EQUIPO.mods(), w = pj.equipment && pj.equipment.rightHand, rd = document.createElement('div'); rd.className = 'k-txt'; rd.style.cssText = 'text-align:center;margin:2px 0 6px';
+        rd.textContent = `Vida ${G.D.vidaMax} · SP ${G.D.spMax} · ATK arma ${w && EQUIPO.puede(w).ok ? EQUIPO.atkArma(w) : 0} · DEF ${G.D.def} · MDEF ${G.D.mdef} · Daño recibido −${Math.round(G.D.reduc * 100)}%`;
+        c.appendChild(rd);
+      }
       const modo = document.createElement('div'); modo.className = 'k-tabs'; modo.style.justifyContent = 'center';
       for (const [k, t] of [['auto', 'Reparto Auto'], ['manual', 'Reparto Manual']]) {
         const b = document.createElement('button'); b.textContent = t; b.classList.toggle('activo', pj.repartir === k);

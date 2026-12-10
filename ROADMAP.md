@@ -83,8 +83,8 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 **Orden de trabajo acordado (dic 2026), de lo que falta hasta cerrar todo:**
 1. **0.10.6 parte 2** · nivel base y Job permanentes (barra doble), −1% exp al morir, exp según nivel del mapa, maestros de clase.
 2. **Fase C** · 0.11.1 Job · 0.11.2 Status + Auto · 0.11.3 SP (activa la Poción Azul) · 0.11.4 Skill y pasivas.
-3. **Servicios de ciudad que ya tienen NPC** (Kafra: guardar posición, almacén, teletransporte pagado; misiones con guía; Mercenary Manager; Chef; Mailbox; Subasta) → sale justo después de C, porque usan Prontera y los recursos que ya tenemos.
-4. **Fase D** · equipo (0.12.1 → 0.13.3).
+3. ✅ (0.12.4, junto con D) **Servicios de ciudad que ya tienen NPC** (Kafra: guardar posición, almacén, teletransporte pagado; misiones con guía; Mercenary Manager; Chef; Mailbox; Subasta) → sale justo después de C, porque usan Prontera y los recursos que ya tenemos.
+4. **Fase D** · equipo (0.12.1 → 0.13.3): hecho salvo sombreros y escudos visibles (0.13.1 y 0.13.2).
 5. **Combate de RO** (elementos/tamaño/raza, estados alterados, flechas, comportamientos) → antes de los MVP, para que sus ataques usen estados y elementos.
 6. **Fase E** · MVP con ataques, logros, editor del HUD, opciones, balance.
 7. **Versión 1.0**.
@@ -359,18 +359,21 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 ## Fase D · Equipo (0.12 y 0.13)
 Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + íconos y nombres del `.grf`, convertidos con `tools/hacer_items.py` → `js/items-datos.js`.
 
-### 0.12.1 · Armas e inventario completo
+### ✅ 0.12.1 · Armas e inventario completo
+**Hecho (0.12.4, entrega junta con los servicios de ciudad):** `tools/hacer_items.py` → `js/items-datos.js` (848 piezas de rAthena pre-renewal con ATK/DEF/MDEF, ranuras, nivel y clases permitidas, y los bonos simples de su script: FUE/AGI/VIT/INT/DES/SUE, vida, SP, crítico, esquiva, vel. de ataque…; las que traen condiciones o efectos especiales solo dan lo básico) + 848 íconos originales en `assets/ui/items/eq/`. `js/equipo.js` (EQUIPO): ventana Equipo (tecla Q, botón Equip, pausa), 10 huecos, mochila de 120, arma inicial por clase (el refinamiento de antes pasó al arma), armas a dos manos quitan el escudo, al cambiar de clase lo que ya no sirve vuelve a la mochila. ATK del arma = +0.8% de daño por punto y +3% por refinamiento. Notas: los precios de rAthena van ×0.3; las cartas no tienen restricción por tipo de pieza; los nombres de ítems están en inglés (como en el cliente).
 - Ventanas originales de inventario y equipo; equipar y quitar; el arma da ATK. El refinamiento actual pasa al arma equipada.
 - ~70 armas: Knife (1201), Cutter, Main Gauche, Dirk, Dagger, Stiletto · Sword (1101), Falchion, Blade, Rapier, Scimitar, Saber · Katana, Slayer, Bastard Sword, Two-Handed Sword, Claymore · Bow (1701), Composite Bow, Great Bow, Crossbow, Arbalest · Rod, Wand, Staff, Arc Wand (1601+) · Mace, Club, Morning Star · Spear, Pike, Javelin · Axe, Battle Axe · Jur, Katar · Knuckle básicos.
 
-### 0.12.2 · Armaduras, escudos, capas y botas
+### ✅ 0.12.2 · Armaduras, escudos, capas y botas
+**Hecho:** DEF real = equipo + refinamiento + 0.5×VIT; el daño recibido baja `DEF/(DEF+160)` (junto con la reducción de pasivas, tope 70%). MDEF = equipo + INT/VIT; se muestra en Status y queda lista para los ataques mágicos de los MVP (hoy todo el daño de monstruos es físico).
 - ~90 piezas: Cotton Shirt (2301), Jacket, Adventurer's Suit, Mantle, Coat, Mink Coat, Padded Armor, Chain Mail, Full Plate, Silk Robe, Saint's Robe, Mage Coat, Thief Clothes, Tights… · Guard, Buckler, Shield, Mirror Shield · Hood, Muffler, Manteau · Sandals, Shoes, Boots, Greaves.
 - **DEF y MDEF reales** (hoy el daño de los monstruos entra completo).
 
-### 0.12.3 · Accesorios y sombreros
+### ✅ 0.12.3 · Accesorios y sombreros
 - ~90 piezas: Ring, Earring, Necklace, Glove, Brooch, Rosary, Clip, Critical Ring, Safety Ring · sombreros icónicos (~30-40): Poring Hat, Bunny Band, Raccoon Hat, Panda Hat, Straw Hat, Magician Hat, Headset, Safety Helmet…
 
-### 0.12.4 · Tiendas y botín por mapa
+### ✅ 0.12.4 · Tiendas y botín por mapa
+**Hecho:** Armero, Armadurera y Sombrerera (junto a la plaza) con ~70/35/33 artículos y venta; botín de equipo por monstruo con los drops de rAthena × 5 (49 monstruos del juego tienen botín de equipo); las cartas que caen se guardan en la bolsa del personaje además del bono temporal.
 - Vendedores de armas y armaduras en Prontera (dejan de decir "Próximamente").
 - Cada mundo suelta lo suyo según los drops de rAthena de sus monstruos.
 - ✔ (0.12.x) equipar cada tipo, ver el cambio en Status, comprar y vender.
@@ -381,7 +384,8 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 ### 0.13.2 · Escudos visibles
 - El escudo en la mano, por clase y sexo.
 
-### 0.13.3 · Slots de cartas y refinar cada pieza
+### ✅ 0.13.3 · Slots de cartas y refinar cada pieza
+**Hecho:** insertar cartas en las ranuras (para siempre) y Hollegren refina arma y armaduras (mismas probabilidades; si falla vuelve a +0, no se rompe). **Pendiente de esta etapa: 0.13.1 sombreros visibles y 0.13.2 escudos visibles.**
 - Las cartas se insertan en los slots del equipo; las que ya tiene el personaje pasan al inventario.
 - Hollegren refina cada pieza (arma con sus probabilidades actuales; armaduras con su tabla).
 - ✔ insertar carta, refinar armadura, ver sombrero y escudo en las 8 direcciones.
@@ -473,3 +477,7 @@ Lo que tiene RO y **no estaba en este plan**. Cada punto sale al final de su fas
 - **Guardado (0.10.1):** lo más delicado; va solo, con migración probada y respaldo.
 - **Cambio de clase solo en Prontera (0.10.5):** cambia el ritmo del Survivor; si se siente lento, se puede permitir en la salida con un objeto.
 - **Tamaño de la APK:** sube con Prontera y el equipo; no es prioridad para el dueño (teléfono de 16 GB de RAM), así que no se recorta contenido.
+
+## ✅ Servicios de Prontera (entregados con la 0.12.4)
+`js/servicios.js` (SERV). Kafra: **almacén** compartido entre tus personajes (equipo, cartas y consumibles) y **guardar posición**. **Tablón de misiones** (16 misiones de matar / jefes / MVP, hasta 4 activas, premios en zeny, exp, consumibles y equipo, flecha de Navegación hacia la salida). **Buzón** (bienvenida, regalos por nivel base cada 10 y arma al cambiar de clase). **Subasta** (14 lotes que cambian cada día). **Chef** (9 platos para la próxima salida). **Administrador de mercenarios** (contrato de 3 salidas con bonos).
+Simplificaciones que quedan para después: el mercenario no se dibuja ni pelea (solo da bonos); la subasta es un mercado simulado (no hay otros jugadores); el **teletransporte pagado** de la Kafra no se hizo (sigue gratis para no frenar el avance); los demás NPC de Prontera siguen diciendo "Próximamente".
