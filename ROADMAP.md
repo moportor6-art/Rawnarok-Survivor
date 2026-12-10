@@ -80,6 +80,16 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 | **D · Equipo** | 0.12.1 → 0.13.3 | ~250 ítems, equipo visible, slots |
 | **E · Cierre** | 0.14.1 → 1.0 | MVP con ataques, logros, balance final |
 
+**Orden de trabajo acordado (dic 2026), de lo que falta hasta cerrar todo:**
+1. **0.10.6 parte 2** · nivel base y Job permanentes (barra doble), −1% exp al morir, exp según nivel del mapa, maestros de clase.
+2. **Fase C** · 0.11.1 Job · 0.11.2 Status + Auto · 0.11.3 SP (activa la Poción Azul) · 0.11.4 Skill y pasivas.
+3. **Servicios de ciudad que ya tienen NPC** (Kafra: guardar posición, almacén, teletransporte pagado; misiones con guía; Mercenary Manager; Chef; Mailbox; Subasta) → sale justo después de C, porque usan Prontera y los recursos que ya tenemos.
+4. **Fase D** · equipo (0.12.1 → 0.13.3).
+5. **Combate de RO** (elementos/tamaño/raza, estados alterados, flechas, comportamientos) → antes de los MVP, para que sus ataques usen estados y elementos.
+6. **Fase E** · MVP con ataques, logros, editor del HUD, opciones, balance.
+7. **Versión 1.0**.
+8. **Después de la 1.0**, en este orden: mejoras de definición · más ciudades y Mapa Mundial · mazmorras · monturas y oficios (Forja, Alquimia, Cocina) · clases 2-2 y extra · clima · grupos de IA, Arena y ranking · enciclopedia, casino y eventos · idiomas y cámara.
+
 ---
 
 ## Fase A · Arreglos y comodidad
