@@ -35,6 +35,10 @@ const NPC = (() => {
   const EXTRA = [
     { nombre: 'Hollegren', sprite: 'npc_4_m_repair', c: [140, 194], rol: 'herrero', cat: 'Servicios', dir: 4 },
     { nombre: 'Estilista', sprite: 'npc_4_m_barber', c: [148, 194], rol: 'estilista', cat: 'Servicios', dir: 4 },
+    { nombre: 'Líder de aventureros', sprite: 'npc_4_m_job_hunter', c: [140, 202], rol: 'grupo', cat: 'Modo sin red', dir: 4 },
+    { nombre: 'Maestro de la Arena', sprite: 'npc_4_m_job_knight2', c: [148, 202], rol: 'arena', cat: 'Modo sin red', dir: 4 },
+    { nombre: 'Capitán del Emperium', sprite: 'npc_4_m_huoldarmy', c: [156, 202], rol: 'woe', cat: 'Modo sin red', dir: 4 },
+    { nombre: 'Tablero de rankings', sprite: 'npc_2_bulletin_board', c: [164, 202], rol: 'ranking', cat: 'Modo sin red', dir: 4 },
     { nombre: 'Instructor', sprite: 'npc_4_m_job_knight1', c: [164, 194], rol: 'instructor', cat: 'Servicios', dir: 4 },
     { nombre: 'Kafra de la plaza', sprite: 'npc_4_f_kafra1', c: [170, 194], rol: 'kafra', cat: 'Servicios', dir: 4 },
     { nombre: 'Criador de mascotas', sprite: 'npc_4_m_teleporter', c: [134, 194], rol: 'mascotas', cat: 'Servicios', dir: 4 },
@@ -164,6 +168,10 @@ const NPC = (() => {
           { txt: 'Tintes', fn: () => { PANEL.cerrar(); TINTES.abrir(base); } },
           { txt: 'Peluquería (peinados 24-42)', fn: () => { PANEL.cerrar(); TINTES.peluqueria(base); } },
         ] }));
+      case 'grupo': return SINRED.lider(base);
+      case 'arena': return SINRED.arena(base);
+      case 'woe': return SINRED.woe(base);
+      case 'ranking': return SINRED.ranking(base, 'arena');
       case 'instructor':
         return PANEL.abrir(Object.assign(base, { texto: 'Te ayudo a elegir tu camino. ¿Qué clase meta quieres seguir? El Auto y las recomendaciones la usarán.', opciones: [
           { txt: 'Elegir clase meta', fn: () => { PANEL.cerrar(); instructor(n); } },

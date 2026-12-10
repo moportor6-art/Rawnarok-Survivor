@@ -80,6 +80,7 @@ const RENDER = (() => {
   }
 
   function monstruo(e) {
+    if (e.duel) { duelista(e); return; }   // 0.27: jugador de IA
     if (e.oculto) { MUNDO.monton(ctx, e); return; }   // 0.25: enterrado hasta que te acercas
     const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;
     sombra(x, y + 2, t * 0.9);
@@ -174,6 +175,33 @@ const RENDER = (() => {
     PERSONAJE.dibujar(ctx, k.clase, acc, dir, t, m.x, m.y, unaVez, 0.6, cfg);
     ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#d8f0ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
     ctx.strokeText('Mercenario', m.x, m.y + 18); ctx.fillText('Mercenario', m.x, m.y + 18);
+  }
+  // 0.27: aventureros del grupo, jugadores de IA (arena y Emperium) y el cristal del Emperium
+  function grupoDib(m) {
+    const k = m.gk; sombra(m.x, m.y + 2, 10);
+    let acc = 0, t = 0, unaVez = false; const dir = dirDe(m.dx, m.dy);
+    if (m.ataca > 0) { acc = 10; t = 0.35 - m.ataca; unaVez = true; } else if (m.anda > 0) { acc = 1; t = m.anda; }
+    PERSONAJE.dibujar(ctx, k.clase, acc, dir, t, m.x, m.y, unaVez, 0.6, { sexo: k.sexo, pelo: k.pelo, colorPelo: k.colorPelo, colorRopa: -1, armaK: k.arma });
+    ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#c8ffd0'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.strokeText(k.nombre, m.x, m.y + 18); ctx.fillText(k.nombre, m.x, m.y + 18);
+  }
+  function duelista(e) {
+    const d = e.duel, x = e.x, y = e.y; sombra(x, y + 2, 11);
+    const acc = e.golpe > 0 ? 6 : e.ataca > 0 ? 10 : e.reposo ? 0 : 1, dir = dirDe(G.P.x - x, G.P.y - y);
+    PERSONAJE.dibujar(ctx, d.clase, acc, dir, acc === 1 ? e.anim : acc === 10 ? Math.max(0, 0.5 - e.ataca) : 0.12 - e.golpe, x, y, acc !== 1, 0.6, { sexo: d.sexo, pelo: d.pelo, colorPelo: d.colorPelo, colorRopa: -1, armaK: d.armaK });
+    const w = 36, p = Math.max(0, e.vida / e.vidaMax);
+    ctx.fillStyle = '#1b1b2e'; ctx.fillRect(x - w / 2 - 1, y - 40, w + 2, 6); ctx.fillStyle = '#ff6a6a'; ctx.fillRect(x - w / 2, y - 39, w * p, 4);
+    ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd0d0'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.strokeText(d.nombre, x, y - 44); ctx.fillText(d.nombre, x, y - 44);
+  }
+  function emperium(em) {
+    const x = em.x, y = em.y, p = Math.max(0, em.vida / em.vidaMax), pul = 0.75 + Math.sin(G.t * 3) * 0.25;
+    sombra(x, y + 2, 16);
+    const g = ctx.createRadialGradient(x, y - 14, 4, x, y - 14, 70 * pul); g.addColorStop(0, p > 0.3 ? 'rgba(120,190,255,0.55)' : 'rgba(255,90,70,0.55)'); g.addColorStop(1, 'rgba(120,190,255,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - 80, y - 94, 160, 160); ctx.restore();
+    sprite('emperium', 0, 0, G.t, x, y, false, false, 2.8);
+    const w = 70; ctx.fillStyle = '#1b1b2e'; ctx.fillRect(x - w / 2 - 1, y - 62, w + 2, 7); ctx.fillStyle = p > 0.3 ? '#5ab4ff' : '#ff4a4a'; ctx.fillRect(x - w / 2, y - 61, w * p, 5);
+    ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8f4ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeText('Emperium', x, y - 68); ctx.fillText('Emperium', x, y - 68);
   }
   const CARGA = [0, 1, 2, 3].map(i => { const im = new Image(); im.src = `assets/ui/carga/${i}.webp`; return im; });
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
@@ -371,10 +399,12 @@ const RENDER = (() => {
     if (G.mascota) vis.push(G.mascota);
     if (G.mercE) vis.push(G.mercE);
     if (G.compaE) vis.push(G.compaE);
+    if (G.grupoE) for (const m of G.grupoE) vis.push(m);   // 0.27
+    if (G.sinred && G.sinred.emp && G.sinred.emp.vidaMax) vis.push({ empe: G.sinred.emp, y: G.sinred.emp.y });
     if (G.npcs) for (const n of G.npcs) if (n.x > cx - 60 && n.x < cx + vw + 60 && n.y > cy - 40 && n.y < cy + vh + 120) vis.push({ npc: n, y: n.y });
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e === G.compaE ? compañero(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
+    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e === G.compaE ? compañero(e) : e.gk ? grupoDib(e) : e.empe ? emperium(e.empe) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     if (typeof EMO !== 'undefined') EMO.dibujar(ctx);   // 0.19: emoticonos sobre la cabeza
     if (G.nav && typeof NAV !== 'undefined') NAV.dibujar(ctx, P, G.t);
@@ -401,7 +431,7 @@ const RENDER = (() => {
       }
     }
     for (const f of G.fx) efecto(f);
-    if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); ctx.restore(); }   // 0.25: hora del día y clima
+    if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); if (typeof SINRED !== 'undefined') SINRED.dibujar(ctx, W, H); ctx.restore(); }   // 0.25: hora del día y clima
 
     // Números de daño estilo RO
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';

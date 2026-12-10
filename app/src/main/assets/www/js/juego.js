@@ -85,6 +85,7 @@ function actualizarCiudad(dt) {
 }
 // Portal del mundo que regresa a la ciudad: te llevas el zeny ganado (sin récord)
 function revisarRegreso() {
+  if (G.sinred) return false;
   const R = REGRESOS[G.mapa], q = R && (MAPA.datos.puntos || {})[R.punto];
   if (!q) return false;
   const d = Math.hypot(G.P.x - q[0], G.P.y - q[1]);
@@ -108,6 +109,7 @@ function sumarMods() {
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
   if (typeof DESB !== 'undefined') sumar(DESB.mods());   // 0.19: arcana de la salida
   sumar(SERV.mods());     // comida del chef y mercenario contratado
+  if (typeof SINRED !== 'undefined') sumar(SINRED.mods());   // 0.27: bendición del Sacerdote del grupo
   if (typeof MONT !== 'undefined') sumar(MONT.mods());   // 0.24: Peco Peco, carro y compañero
   sumar(BEST.mods());     // 0.18: mundos completos de la enciclopedia
   return m;
@@ -398,8 +400,8 @@ function actualizar(dt) {
   const dir = COMBATE.inmovil() ? { x: 0, y: 0 } : dirJuego();
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
-  MAPA.actualizarCampo(dt, P.x, P.y);
-  moverMascota(dt); moverMerc(dt); MONT.mover(dt); MUNDO.actualizar(dt);
+  if (G.sinred && G.sinred.emp) MAPA.actualizarCampo(dt, G.sinred.emp.x, G.sinred.emp.y); else MAPA.actualizarCampo(dt, P.x, P.y);   // 0.27: en el Emperium todos van hacia el cristal
+  moverMascota(dt); moverMerc(dt); MONT.mover(dt); MUNDO.actualizar(dt); SINRED.mover(dt); SINRED.actualizar(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }
@@ -446,6 +448,7 @@ function actualizar(dt) {
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
     if (e.m.mvp && COMBATE.mvp(e, dt)) continue;           // ataques de MVP (0.14.2)
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
+    if ((e.duel || e.sitio) && SINRED.paso(e, dt, d, dx, dy)) continue;   // 0.27: jugadores de IA y atacantes del Emperium
     if (typeof COMP !== 'undefined' && COMP.paso(e, dt, d, dx, dy)) continue;   // 0.19: pasivos, huidas, invocadores y ladrones
     const rg = COMBATE.rango(e);
     let v = (e.velX || e.m.vel) * (e.lento > 0 ? 0.5 : 1);
@@ -645,6 +648,7 @@ function recoger(b) {
 }
 
 function aparecerMonstruos(dt) {
+  if (G.sinred) return;   // 0.27: en la arena y en el Emperium los enemigos salen de SINRED
   const P = G.P;
   // Jefes a su hora
   const tc = G.t - G.ciclo * DURACION;   // tiempo dentro del ciclo
@@ -912,6 +916,7 @@ function registrarRecord(supero) {
   return nuevo;
 }
 function terminar(victoria) {
+  if (G.sinred) return SINRED.terminarModo(victoria);   // 0.27: arena y Emperium tienen su propio final
   G.fin = victoria ? 'victoria' : 'derrota';
   OPC.vibrar(victoria ? 200 : 350);
   LOGROS.contar('ciclo', G.ciclo || 0);

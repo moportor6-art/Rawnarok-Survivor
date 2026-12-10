@@ -302,6 +302,7 @@ const UI = (() => {
   }
   function fin(victoria, record) {
     ENTRADA.soltar();
+    if (G.finTxt) { $('fin-titulo').textContent = G.finTxt[0]; $('fin-info').textContent = G.finTxt[1]; ver('fin'); return; }   // 0.27: arena y Emperium
     $('fin-titulo').textContent = victoria ? '¡Sobreviviste!' : 'Has muerto (−20% del zeny de la salida)';
     $('fin-info').textContent = `${G.mundo.nombre} · ${mmss(G.t)} · Nv. ${G.P.nivel} ${CLASES[G.P.clase].nombre} · ${G.muertes} monstruos${record ? ' · ¡Nuevo récord!' : ''}`;
     $('fin-info').textContent += ` · +${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`;

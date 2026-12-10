@@ -1252,6 +1252,120 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     });
     if (!/\(1\/3\)/.test(tu.t1) || !/\(2\/3\)/.test(tu.t2) || !/\(3\/3\)/.test(tu.t3) || !tu.cerrado || !tu.marcado || !/\(1\/4\)/.test(tu.s) || !tu.salto) throw new Error('tutorial mal: ' + JSON.stringify(tu));
   });
+  await paso('0.27: modo sin red (grupo de IA, arena, Emperium y ranking)', async () => {
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const base = { titulo: 'Prueba', sprite: 'npc_4_m_job_knight2' };
+    const a = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj;
+      o.npcs = ['grupo', 'arena', 'woe', 'ranking'].map(r => !!G.npcs.find(n => n.rol === r));
+      CUENTA.datos.zeny = 50000; pj.sinred = null;
+      o.contratos = ['sacerdote', 'mago', 'caballero'].map(id => SINRED.contratar(id)); o.cuarto = SINRED.contratar('cazador');
+      o.zeny = CUENTA.datos.zeny; o.grupo = SINRED.grupoIds().join();
+      SINRED.lider({ titulo: 'Prueba' }); o.filas = document.querySelectorAll('#pn-cuerpo .k-fila').length; PANEL.cerrar();
+      return o;
+    });
+    if (a.npcs.some(x => !x) || a.contratos.some(x => !x) || a.cuarto || a.zeny !== 50000 - 4000 - 4000 - 3000 || a.grupo !== 'sacerdote,mago,caballero' || a.filas !== 6) throw new Error('0.27 grupo mal: ' + JSON.stringify(a));
+    // En la salida: te siguen, el Sacerdote bendice y la Maga pega en área
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1, null, { timeout: 60000 });
+    const g = await page.evaluate(() => {
+      const o = {}, P = G.P; G.enemigos.length = 0;
+      o.n = G.grupoE.length; o.bendicion = SINRED.mods().dano === 0.08;
+      const mago = G.grupoE.find(m => m.gid === 'mago'), en = crearMonstruo('poring'), en2 = crearMonstruo('poring');
+      for (const e of [en, en2]) { e.vida = e.vidaMax = 1e6; e.x = P.x + 60; e.y = P.y + 10; e.reposo = true; e.agro = false; }
+      en2.x += 30; mago.x = P.x + 40; mago.y = P.y + 10; mago.cd = 0;
+      const v0 = en.vida, w0 = en2.vida; P.vida = G.D.vidaMax * 0.5; const sac = G.grupoE.find(m => m.gid === 'sacerdote'); sac.hcd = 0;
+      for (let i = 0; i < 4; i++) SINRED.mover(0.6);
+      o.pega = en.vida < v0; o.area = en2.vida < w0; o.cura = P.vida > G.D.vidaMax * 0.5;
+      return o;
+    });
+    if (g.n !== 3 || !g.bendicion || !g.pega || !g.area || !g.cura) throw new Error('0.27 grupo en salida mal: ' + JSON.stringify(g));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/13-grupo.png` });
+    // Arena: 5 duelos
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    await page.evaluate(b => { CUENTA.datos.zeny = 20000; SINRED.arena(b); [...document.querySelectorAll('#pn-pie button')].find(x => /Entrar a la Arena/.test(x.textContent)).click(); }, base);
+    await page.waitForFunction(() => G && G.sinred && G.sinred.tipo === 'arena' && MAPA.listo && G.t > 0.5, null, { timeout: 60000 });
+    const ar0 = await page.evaluate(() => ({ zeny: CUENTA.datos.zeny, sinGrupo: !G.grupoE.length, jug: GUARDADO.pj.sinred.arena.jugadas }));
+    if (ar0.zeny !== 19500 || !ar0.sinGrupo || ar0.jug !== 1) throw new Error('0.27 arena entrada mal: ' + JSON.stringify(ar0));
+    for (let r = 0; r < 5; r++) {
+      if (r > 0) await page.waitForFunction(r => G.sinred.fase === 'espera' && (G.sinred.ronda || 0) === r, r, { timeout: 10000 });
+      for (let k = 0; k < 80; k++) {   // subir de nivel / cambio de clase pausan el juego: se cierran
+        const m = await page.evaluate(() => { if (G.modal === 'clase') { const b = document.getElementById('clase-build'); document.querySelector(b.style.display !== 'none' ? '#clase-build button' : '#clase-ops button').click(); } else if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); return G.modal; });
+        if (!m) break; await page.waitForTimeout(60);
+      }
+      await page.evaluate(() => { G.sinred.t = 0; });
+      await page.waitForFunction(r => G.sinred.e && G.sinred.e.duel && G.sinred.fase === 'lucha' && (G.sinred.ronda || 0) === r, r, { timeout: 20000 }).catch(async er => { throw new Error('0.27 duelo ' + r + ' no aparece: ' + await page.evaluate(() => JSON.stringify({ f: G.sinred.fase, t: G.sinred.t, ronda: G.sinred.ronda, e: !!G.sinred.e, duel: G.sinred.e && !!G.sinred.e.duel, vida: G.sinred.e && G.sinred.e.vida, n: G.enemigos.length, fin: G.fin, pausa: G.pausa, modal: G.modal, listo: MAPA.listo, gt: G.t }))); });
+      if (r === 2) { await page.waitForTimeout(700); await page.screenshot({ path: `${OUT}/13-arena.png` }); }
+      const ia = await page.evaluate(() => {   // cada clase de IA se mueve y ataca sin errores
+        const e = G.sinred.e, P = G.P, d = e.duel, o = { tipo: d.tipo, clase: d.clase, nombre: !!d.nombre };
+        if (d.tipo !== 'melee') { e.x = P.x + 250; e.y = P.y; d.cd = 0; G.proyMon = []; SINRED.paso(e, 0.1, 250, P.x - e.x, 0); o.dispara = G.proyMon.length === 1; G.proyMon = []; }
+        else { e.x = P.x + 20; e.y = P.y; d.esp = 0; P.inv = 0; const v0 = P.vida; SINRED.paso(e, 0.1, 20, P.x - e.x, 0); o.hab = P.vida < v0 || P.escudo > 0; }
+        P.vida = G.D.vidaMax; P.inv = 0; return o;
+      });
+      if ((ia.tipo !== 'melee' && !ia.dispara) || (ia.tipo === 'melee' && !ia.hab) || !ia.nombre) throw new Error('0.27 duelista mal: ' + JSON.stringify(ia));
+      await page.evaluate(() => { G.sinred.e.m = Object.assign({}, G.sinred.e.m, { exp: 0 }); golpear(G.sinred.e, 1e12, true); });
+    }
+    await page.waitForFunction(() => G.fin === 'victoria', null, { timeout: 10000 });
+    const ar1 = await page.evaluate(() => ({ t: document.getElementById('fin-titulo').textContent, i: document.getElementById('fin-info').textContent, z: CUENTA.datos.zeny, a: GUARDADO.pj.sinred.arena }));
+    if (!/Campeón/.test(ar1.t) || !/5\/5/.test(ar1.i) || ar1.a.mejor !== 5 || ar1.a.victorias !== 1 || ar1.z < 19500 + 3000) throw new Error('0.27 arena final mal: ' + JSON.stringify(ar1));
+    // Arena: perder
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    await page.evaluate(b => { CUENTA.datos.zeny = 20000; SINRED.arena(b); [...document.querySelectorAll('#pn-pie button')].find(x => /Entrar a la Arena/.test(x.textContent)).click(); }, base);
+    await page.waitForFunction(() => G && G.sinred && MAPA.listo && G.t > 0.5, null, { timeout: 60000 });
+    await page.evaluate(() => { G.revivir = 0; G.P.inv = 0; G.P.escudo = 0; herirJugador(1e9, null); });
+    const ar2 = await page.evaluate(() => ({ f: G.fin, t: document.getElementById('fin-titulo').textContent }));
+    if (ar2.f !== 'derrota' || !/Caíste/.test(ar2.t)) throw new Error('0.27 arena derrota mal: ' + JSON.stringify(ar2));
+    // Emperium
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    await page.evaluate(b => { CUENTA.datos.zeny = 20000; SINRED.woe(b); [...document.querySelectorAll('#pn-pie button')].find(x => /Defender el Emperium/.test(x.textContent)).click(); }, base);
+    await page.waitForFunction(() => G && G.sinred && G.sinred.tipo === 'woe' && G.mapa === 'payg_cas01' && MAPA.listo && G.t > 1 && G.sinred.emp.vidaMax > 0, null, { timeout: 90000 });
+    const w1 = await page.evaluate(() => {
+      const o = {}, S = G.sinred, e = S.emp, P = G.P; o.grupo = G.grupoE.length; o.cerca = Math.hypot(P.x - e.x, P.y - e.y) < 90; o.libre = MAPA.libre(P.x, P.y);
+      S.prox = 0; SINRED.actualizar(0.1); o.ola = S.ola === 1 && G.enemigos.some(x => x.sitio);
+      // un atacante junto al cristal lo daña
+      G.enemigos.length = 0; const at = crearMonstruo('ork_warrior'); at.sitio = true; at.x = e.x + 20; at.y = e.y; at.ataca = 0;
+      const v0 = e.vida; SINRED.paso(at, 1, 20, P.x - at.x, P.y - at.y); o.dana = e.vida < v0;
+      // y estar cerca lo repara
+      e.vida = e.vidaMax * 0.5; P.x = e.x + 30; P.y = e.y; SINRED.actualizar(1); o.repara = e.vida > e.vidaMax * 0.5;
+      o.hudTxt = !!document.getElementById('juego');
+      return o;
+    });
+    if (w1.grupo !== 3 || !w1.cerca || !w1.libre || !w1.ola || !w1.dana || !w1.repara) throw new Error('0.27 emperium mal: ' + JSON.stringify(w1));
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/13-emperium.png` });
+    await page.evaluate(() => { G.sinred.t = G.sinred.dur - 0.05; G.sinred.emp.vida = G.sinred.emp.vidaMax; G.P.vida = G.D.vidaMax; });
+    await page.waitForFunction(() => G.fin === 'victoria' || G.fin === 'derrota' || G.modal === 'subir' || G.modal === 'clase', null, { timeout: 10000 }).catch(async () => { throw new Error('0.27 emperium no termina: ' + await page.evaluate(() => JSON.stringify({ fin: G.fin, modal: G.modal, t: G.sinred.t, vida: G.sinred.emp.vida, pv: G.P.vida }))); });
+    for (let k = 0; k < 80 && !(await page.evaluate(() => G.fin)); k++) {
+      await page.evaluate(() => { if (G.modal === 'clase') { const b = document.getElementById('clase-build'); document.querySelector(b.style.display !== 'none' ? '#clase-build button' : '#clase-ops button').click(); } else if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); G.P.vida = G.D.vidaMax; G.sinred.emp.vida = G.sinred.emp.vidaMax; });
+      await page.waitForTimeout(80);
+    }
+    await page.waitForFunction(() => G.fin === 'victoria', null, { timeout: 10000 });
+    const w2 = await page.evaluate(() => ({ t: document.getElementById('fin-titulo').textContent, e: GUARDADO.pj.sinred.emperium }));
+    if (!/resistió/.test(w2.t) || w2.e.victorias !== 1 || w2.e.mejor < 479) throw new Error('0.27 emperium final mal: ' + JSON.stringify(w2));
+    // Emperium: cae
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    await page.evaluate(b => { CUENTA.datos.zeny = 20000; SINRED.woe(b); [...document.querySelectorAll('#pn-pie button')].find(x => /Defender el Emperium/.test(x.textContent)).click(); }, base);
+    await page.waitForFunction(() => G && G.sinred && G.sinred.tipo === 'woe' && MAPA.listo && G.t > 1 && G.sinred.emp.vidaMax > 0, null, { timeout: 90000 });
+    await page.evaluate(() => { G.sinred.emp.vida = 0; });
+    await page.waitForFunction(() => G.fin === 'derrota', null, { timeout: 10000 }).catch(async () => { throw new Error('0.27 emperium no cae: ' + await page.evaluate(() => JSON.stringify({ fin: G.fin, modal: G.modal, ev: G.sinred.emp.vida, pausa: G.pausa, rev: G.revivir }))); });
+    const w3 = await page.evaluate(() => document.getElementById('fin-titulo').textContent);
+    if (!/cayó/.test(w3)) throw new Error('0.27 emperium derrota mal: ' + w3);
+    // Ranking
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const rk = await page.evaluate(base => {
+      const o = {}; SINRED.ranking(base, 'arena'); o.arena = document.getElementById('pn-cuerpo').textContent; o.botones = document.querySelectorAll('#pn-pie button').length;
+      for (const c of ['emperium', 'nivel', 'muertes']) { PANEL.cerrar(); SINRED.ranking(base, c); o[c] = document.getElementById('pn-cuerpo').textContent; }
+      PANEL.cerrar(); return o;
+    }, base);
+    if (!/5\/5 duelos/.test(rk.arena) || !/\(tú\)/.test(rk.arena) || !/8:00/.test(rk.emperium) || !/Nv\. base/.test(rk.nivel) || !/monstruos/.test(rk.muertes) || rk.botones < 4) throw new Error('0.27 ranking mal: ' + JSON.stringify(rk));
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

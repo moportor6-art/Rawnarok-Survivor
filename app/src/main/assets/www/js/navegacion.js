@@ -2,7 +2,7 @@
 // Minimapa y Navegación (0.10.4): minimapa en el HUD con puntos, y una lista de destinos con flecha guía por el camino real.
 // Flechas, anillos e íconos originales de navigation_interface3 y minimap/ (tools/hacer_navegacion.py); la lista usa las ventanas de RO ya incluidas.
 const NAV = (() => {
-  const CAT = ['Servicios', 'Comerciantes', 'Cambio de clase', 'Salidas', 'Otros'];
+  const CAT = ['Servicios', 'Comerciantes', 'Cambio de clase', 'Modo sin red', 'Salidas', 'Otros'];
   const imgs = {};
   // El minimapa original trae el fondo en magenta: se pasa a transparente una sola vez
   const imagen = id => {
@@ -20,7 +20,7 @@ const NAV = (() => {
     }
     return o.cv;
   };
-  const COLOR = { kafra: '#5fe08a', vendedor: '#ffd84a', herrero: '#6fc6ff', estilista: '#6fc6ff', instructor: '#6fc6ff', mascotas: '#6fc6ff', montura: '#6fc6ff', alquimia: '#6fc6ff', maestro: '#c58aff', proximamente: '#9aa3b5' };
+  const COLOR = { kafra: '#5fe08a', vendedor: '#ffd84a', herrero: '#6fc6ff', estilista: '#6fc6ff', instructor: '#6fc6ff', mascotas: '#6fc6ff', montura: '#6fc6ff', alquimia: '#6fc6ff', maestro: '#c58aff', grupo: '#ff9a6a', arena: '#ff9a6a', woe: '#ff9a6a', ranking: '#ff9a6a', proximamente: '#9aa3b5' };
 
   function destinos() {   // [{ nombre, cat, x, y }]
     const l = [], pts = MAPA.datos.puntos || {};
