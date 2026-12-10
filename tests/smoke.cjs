@@ -121,7 +121,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     });
     if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0) throw new Error('animación mal: ' + JSON.stringify(r));
   });
-  await paso('pausa', async () => { await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
+  await paso('pausa', async () => { for (let i = 0; i < 6 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops .tarjeta, #subir-ops button, #subir-ops > *').catch(() => {}); await page.waitForTimeout(150); } await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' }); await page.screenshot({ path: `${OUT}/5-pausa.png` }); await page.click('#p-seguir'); });
   await paso('opciones: gráficos, FPS y sonido', async () => {
     // desde la pausa, con pestañas, y al volver regresa a la pausa
     await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' });
