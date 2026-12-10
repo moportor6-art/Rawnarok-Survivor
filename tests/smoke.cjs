@@ -1482,6 +1482,32 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     const f = await page.evaluate(() => { G.enemigos.length = 0; const n = G.enemigos.length; for (let i = 0; i < 40; i++) aparecerMonstruos(0.5); return { n: G.enemigos.length, clic: clasicoClic(10, 10) }; });
     if (!e.casilla || f.clic !== false || f.n < 3) throw new Error('0.29 modo normal roto: ' + JSON.stringify({ e, f }));
   });
+  await paso('0.33: ítems custom del servidor (equipo, íconos, botín y bonos)', async () => {
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1, null, { timeout: 60000 });
+    const a = await page.evaluate(async () => {
+      const o = {}, ids = Object.keys(ITEMS_CUSTOM); o.n = ids.length; o.fusion = ids.every(i => ITEMS_EQ[i] === ITEMS_CUSTOM[i]) && !!ITEMS_EQ[1101];
+      o.tipos = [...new Set(ids.map(i => ITEMS_CUSTOM[i].t))].sort().join();
+      o.validos = ids.every(i => { const d = ITEMS_CUSTOM[i]; return d.n && d.l && d.l.length && d.lv >= 1 && d.lv <= 99 && d.p > 0 && (d.t === 'arma' ? d.a > 0 && d.s : true); });
+      o.botin = Object.keys(DROPS_CUSTOM).length > 40 && Object.keys(DROPS_CUSTOM).every(s => DROPS_EQ[s] && DROPS_EQ[s].some(d => ITEMS_CUSTOM[d[0]]));
+      // íconos: una muestra de 60 carga
+      const muestra = ids.filter((_, k) => k % Math.ceil(ids.length / 60) === 0);
+      const oks = await Promise.all(muestra.map(i => new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth > 0); im.onerror = () => r(false); im.src = 'assets/ui/items/eq/' + i + '.png'; })));
+      o.iconos = oks.every(x => x) && oks.length >= 50;
+      // equipar un arma custom que dé daño y comprobar que suma
+      const p = GUARDADO.pj; EQUIPO.asegurar(); G.P.nivel = 99; p.baseLevel = 99; o.equipa = false; o.suma = false;
+      for (const i of ids.filter(i => ITEMS_CUSTOM[i].t === 'arma' && ITEMS_CUSTOM[i].mod && ITEMS_CUSTOM[i].mod.dano).slice(0, 120)) {
+        const m0 = EQUIPO.mods(); p.inventory.push({ id: +i, r: 0, c: [] }); EQUIPO.equipar(p.inventory.length - 1);
+        if (p.equipment.rightHand && p.equipment.rightHand.id === +i) { o.equipa = true; o.suma = (EQUIPO.mods().dano || 0) > (m0.dano || 0) || JSON.stringify(EQUIPO.mods()) !== JSON.stringify(m0); break; }
+        const k = p.inventory.findIndex(x => x.id === +i); if (k >= 0) p.inventory.splice(k, 1);
+      }
+      // el botín suelta equipo custom al matar (probabilidad forzada)
+      const spr = Object.keys(DROPS_CUSTOM)[0]; const e = crearMonstruo('poring'); e.spr = spr; const r0 = Math.random; Math.random = () => 0; const n0 = (G.botin || []).length;
+      try { EQUIPO.soltar(e); } finally { Math.random = r0; } o.suelta = (G.botin || []).length > n0;
+      return o;
+    });
+    if (a.n < 1000 || !a.fusion || !a.validos || !a.botin || !a.iconos || !a.equipa || !a.suma || !a.suelta || !/arma/.test(a.tipos) || !/sombrero/.test(a.tipos)) throw new Error('0.33 ítems custom mal: ' + JSON.stringify(a));
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

@@ -36,7 +36,7 @@
 - ⬜ **0.30 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
 - ⬜ **0.31 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
 - ⬜ **0.32 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)
-- ⬜ **0.33 · Ítems custom** (autorizados por el dueño, de su servidor privado): `item_db` custom, íconos/sprites, drops y tiendas como paquete opcional (esperando capturas de carpetas y archivos del dueño)
+- ✅ **0.33 · Ítems custom (fase 1):** 1.128 ítems equipables del servidor del dueño (464 armas, 211 armaduras, 174 sombreros, 111 accesorios, 81 zapatos, 65 capas, 22 escudos) con ícono, estadísticas leídas de la descripción y botín por nivel. **Pendiente (fase 2):** cartas custom (460), aspecto visible de sombreros/escudos/armas custom, disfraces y habilidades/bonos de set/refinamiento que otorgan (ver `tools/omitidos_custom.txt`)
 
 ### 🏁 CIERRE
 - ⬜ **0.99 · Pulido final y pruebas del dueño: balance y FPS** (celular 120 Hz y PC) con TODO el contenido ya dentro → arreglos de lo que salga

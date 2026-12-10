@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.29.0.** El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.33.0** (las 0.30-0.32 se hacen después). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -111,6 +111,7 @@ El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo e
 | `hacer_clases.py` | 0.20/0.21: cuerpos, paletas y armas de las clases nuevas → `assets/pj`, `pj-datos.js`, `armas-datos.js` (incremental) |
 | `hacer_iconos_clases.py` | íconos de las 41 habilidades nuevas y sonidos |
 | `hacer_monstruos_nuevos.py` | 0.23/0.24: sprites de monstruos y homúnculos nuevos en `sprites-datos.js` sin regenerar el resto (`... homun` para los homúnculos) |
+| `hacer_items_custom.py` | 0.33: `iteminfo_esp.lua` + `ragnarock.grf` del servidor del dueño (fuera del repo) → `js/items-custom.js` (ITEMS_CUSTOM, DROPS_CUSTOM, se fusionan con ITEMS_EQ) + íconos en `assets/ui/items/eq/`; lo que no entiende queda en `tools/omitidos_custom.txt` |
 | `hacer_emperium.py` | 0.27: sprite del Emperium (`etel_emperium`) en `sprites-datos.js` |
 | `hacer_peinados.py` | 0.26: peinados 24-42 (♂/♀, 9 colores) agregados a `pj-datos.js` sin regenerar lo demás |
 | `hacer_clima.py` | 0.25: texturas de lluvia, nieve, niebla, arena, polvo y rayo + sonidos de tormenta → `assets/ui/clima`, `assets/wav` |

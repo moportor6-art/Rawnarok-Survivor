@@ -1,0 +1,377 @@
+Líneas de estadísticas que no se interpretaron (cantidad  texto):
+118	뷭hen refined +N�
+54	Decreases Variable Casting Time by N%
+31	Decreases Variable Casting Time of all skills by N%
+29	뷚or every N refine�
+20	HIT +N
+20	Decreases After Skill Delay by N%
+18	<ITEM>[Booster Shadow Armor]<INFO>N</INFO></ITEM>
+18	<ITEM>[Booster Shadow Shield]<INFO>N</INFO></ITEM>
+18	<ITEM>[Booster Shadow Shoes]<INFO>N</INFO></ITEM>
+18	<ITEM>[Booster Shadow Earring]<INFO>N</INFO></ITEM>
+18	<ITEM>[Booster Shadow Pendant]<INFO>N</INFO></ITEM>
+13	Increases Critical Damage by N%
+13	Base level N
+12	Global cooldown -N%
+12	뷚or every N refinements�
+11	Increases After Skill Delay by N%
+11	Increases Variable Casting Time by N%
+10	뷚or Every N refinements�
+10	뷞f Garment refine rate is N or higher�
+10	N
+9	Decreases damage taken from Players by N%
+9	ID: N
+8	MRES +N
+8	Global Cooldown -N%
+8	Decreases Critical Damage by N%
+8	Increases damage of Metallic Fury by N%
+7	After Cast Delay -N%
+7	At +N refinement: Attack Speed increased (Attack Delay -N%)
+7	All element magic damage +N%
+7	Decreases Ranged Physical Damage by N%
+6	Critical -N
+6	Decreases Attack Speed (Increases After Attack Delay by N%)
+6	At +N refinement: Variable Cast Time -N%
+6	King Schmidt set N
+5	Decreases Physical Damage against Players by N%
+5	At +N refinement: P.ATK + N
+5	Variable Cast Time -N% per N refinements
+5	Fixed Cast Time -N second
+5	Reduce damage taken from Players by N%
+5	Increases damage taken from Players by N%
+5	Increases Magical Damage with Neutral element by N%
+5	Increases SP Consumption by N%
+5	Reduces damage taken from players by N%
+5	Increases damage of Severe Rainstorm by N%
+5	Increases physical damage by N%
+4	HIT Physical Damage +N%
+4	RES +N
+4	Reduces Variable Casting Time by N%
+4	At +N refinement: S.MATK + N
+4	increase long-range physical damage by N%
+4	뷚or every N refinements of Garment�
+4	Stoop cooldown -N seconds
+4	Physical and magical damage +N%
+4	Perfect Dodge +N
+4	Delay after skill is -N%
+4	Required Level: N
+4	Physical damage to all type enemies +N%
+4	SP +N%
+4	뷚or very N base level�
+4	Increases Healing effectiveness by N%
+4	Increases damage taken from ranged physical attacks by N%
+4	Increases damage of Cross Rain by N%
+4	Increases damage of Genesis Ray by N%
+4	Increases damage of Cart Tornado by N%
+4	CRI - N
+4	Decreases Melee Physical Damage by N%
+4	Decreases After Skill Delay of all skills by N%
+4	Increases damage of Metallic Sound by N%
+3	Perfect Dodge + N
+3	Reduce damage taken from Normal and Boss enemies by N%
+3	MHP - N%
+3	Ranged physical damage +N%
+3	Increases damage of Exorcism of Malicious Soul by N%
+3	Enable to use Shield Spell Lv.N
+3	Increase long-range physical damage by N%
+3	Reduce damage taken from normal and boss monsters by N%
+3	Reduce After Cast Delay by N%
+3	Physical and magical damage to all types +N%
+3	Physical and Magical damage on all races +N%
+3	Lope cooldown -N seconds
+3	ATK and MATK +N%
+3	Reduce Fixed Casting Time by N.N seconds
+3	Def: N
+3	All attribute Physical/magical damage +N%
+3	Increases damage of Framen by N%
+3	Decreases Magical Damage with every element by N%
+3	MATK -N%
+3	Increases Magical Damage with Fire and Water element by N%
+3	Decreases Magical Damage with Earth and Wind element by N%
+3	Increases Magical Damage with Earth and Wind element by N%
+3	Decreases Magical Damage with Fire and Water element by N%
+3	Increases damage of Petitio by N%
+3	Increases damage of Explosive Powder by N%
+3	Increases damage of Triple Laser by N%
+3	Increases damage of Explosion Blaster by N%
+3	Increases Melee and Ranged Physical Damage by N%
+3	Increases damage of Crescive Bolt by N%
+3	Increases damage of Deft Stab by N%
+3	Increases damage of Overbrand by N%
+3	Increases damage of Overslash by N%
+3	Increases damage of Adoramus by N%
+3	DEF -N
+3	Increases damage of Rythm Shooting by N%
+3	MDEF -N
+3	Increases damage of Rolling Cutter by N%
+3	Increases damage of Hundred Spear by N%
+3	Increase physical and magic damage against all size enemies 
+3	Increases physical damage against all size monsters by N%
+3	Reduces after skill delay by N%
+3	Reduces delay after skill by N%
+3	Refine +N or more:
+3	Increases magical damage inflicted on all elemental enemies 
+3	Increases damage of Fatal Menace by N%
+3	Increases damage of Duple Light by N%
+3	Increases damage of Wind Cutter by N%
+3	Increases damage of Arrow Storm by N%
+3	Increases damage of Triangle Shot by N%
+3	Medium and Large sized monsters by N%
+3	Reduces the damage taken from Player type enemies by N%
+2	Increases Physical Damage against monsters of every size by 
+2	ATK - N
+2	Increases ASPD by N%
+2	Decreases Magical Damage against Players by N%
+2	Physical and magic damage against all size enemies +N%
+2	<ITEM>[ID: N]<INFO>N</INFO></ITEM>
+2	뷚or every N refine level�
+2	At +N refinement: All elemental magic damage +N%
+2	Variable Cast Time -N%
+2	HIT + N
+2	At +N refinement: Additional DEF +N
+2	Melee physical damage +N%
+2	SP Consumption +N% when using skills
+2	Psychic Wave cooldown -N seconds
+2	<ITEM>[SN Booster Shadow Weapon]<INFO>N</INFO></ITEM>
+2	Increases damage of Conflagration and Lightning Land by N%
+2	Increases damage of Rhythmical Wave by N%
+2	Increases damage of Soul Vulcan Strike by N%
+2	Increases damage of Gale Storm by N%
+2	Reduces damage taken from normal and boss monsters by N%
+2	Physical damage against all attribute enemies +N%
+2	Lond range physical damage +N%
+2	Increases physical damage against boss monsters by N%
+2	Has a N% chance to increase STR
+2	LUK + N for N seconds when dealing physical damage
+2	Recover N HP and N SP when monsters are defeated by physical
+2	Increase physical damage against all property enemies by N%
+2	Increase physical damage against Boss class enemies by N%
+2	Increases ranged/melee physical damage +N%
+2	Reduce SP consumption when using skills by N%
+2	Damage received from player's Human-type and Doram-type is -
+2	Physical and magical damage to all races +N%
+2	Critical damage +N%
+2	Fixed Cast time -N
+2	Ns
+2	Healing +N%
+2	C.RATE +N
+2	Long-range physical damage +N%
+2	and Shield Chain damage +N%
+2	<ITEM>[Mastering Card]<INFO>N</INFO></ITEM>
+2	Physical and magical damage to all types will be increased b
+2	<ITEM>[Big Eggring Card]<INFO>N</INFO></ITEM>
+2	Physical and magical damage to all types will be +N%
+2	<ITEM>[Matyr Card]<INFO>N</INFO></ITEM>
+2	<ITEM>[Cutie Card]<INFO>N</INFO></ITEM>
+2	Physical/Magical damage to all races +N%
+2	<ITEM>[Khalitzburg Knight Card]<INFO>N</INFO></ITEM>
+2	Eswhoo and Falling Star damage +N%
+2	<ITEM>[Maya Card]<INFO>N</INFO></ITEM>
+2	medium and large size -N%
+2	<ITEM>[Heart Hunter Card]<INFO>N</INFO></ITEM>
+2	<ITEM>[Captain Ferlock Card]<INFO>N</INFO></ITEM>
+2	Physical damage to all races +N%
+2	Physical damage to all type +N%
+2	<ITEM>[Faceworm Larva Card]<INFO>N</INFO></ITEM>
+2	<ITEM>[Gioia Card]<INFO>N</INFO></ITEM>
+2	reduces damage taken from all property by N%
+2	<ITEM>[Assaulter Card]<INFO>N</INFO></ITEM>
+2	Increases long ranged physical damage by N%
+2	Global Cooldown -N% for N seconds when using Killing Strike
+2	<ITEM>[Samurai Specter Card]<INFO>N</INFO></ITEM>
+2	Increase magic damage against boss monsters by N%
+2	뷭hen shoes refined to +N�
+2	There's a N% chance to increase LUK
+2	DEX + N for N seconds when dealing physical or magic damage
+2	reduces variable casting time by N%
+2	Damage received from players -N%
+2	Physical and magical damage on all size +N%
+2	뷚or every N base level�
+2	<ITEM>[Limit Breaking]<INFO>N</INFO></ITEM>
+2	Damage received of All size -N%
+2	Healing Power +N%
+2	and MaxSP +N%
+2	Melee and Ranged physical damage +N%
+2	Physical damage to medium and large size +N%
+2	Resistance to all attributes -N%
+2	Magic damage to medium and large size +N%
+2	Magic damage to all type enemies +N%
+2	뷚or every N BaseLv�
+2	Damage received from all type monsters -N%
+2	Damage received from player -N%
+2	Increases Magical Damage with Holy element by N%
+2	Increases damage taken from melee physical attacks by N%
+2	HIT -N
+2	Increases damage of Noon Blast by N%
+2	Increases damage of Mayhemic Thorns by N%
+2	Increases damage of Hack and Slasher by N%
+2	Increases damage of Savage Impact by N%
+2	Increases damage of Eternal Slash by N%
+2	Increases damage of Mighty Smash by N%
+2	Increases damage of Dragonic Breath by N%
+2	Increases damage of Frenzy Shot by N%
+2	Increases damage of Hawk Rush by N%
+2	Increases damage of Rose Blossom by N%
+2	Increases damage of Mega Sonic Blow by N%
+2	Increases damage of Third Flame Bomb by N%
+2	Increases damage of Reverberation by N%
+2	ATK -N%
+2	Decreases damage taken from Normal monsters by N%
+2	MaxHP -N%
+2	Increases damage of Severe Rainstorm and Rose Blossom by N%
+2	Decreases Physical Damage by N%
+2	Increases damage of Storm Slash by N%
+2	Increases damage of Impact Crater by N%
+2	Increases damage of Madness Crusher by N%
+2	N</INFO></NAVI>
+2	Increases physical damage to all size monsters by N%
+2	Increases resistance to players by N%
+2	Casting time -N%
+2	Magical damage to all size monsters + N%
+2	Increase resistance to players by N%
+2	At base lvl N or more
+2	Refine +N or higher:
+2	Increases physical attack by N%
+2	Fire property resistance +N%
+2	Enables [Fire Wall] lvN
+2	Increases Holy elemental magic damage by N%
+2	Increases damage of Judex by N%
+2	Enables the use of Level N Cast Cancel
+2	Increases critical hit damage by N%
+2	Reduces after attack delay by N%
+2	Increases ranged physical attack by N%
+2	크리티컬 데미지 N% 증가
+2	변동 캐스팅 N% 감소
+2	Increases Magical Damage against monsters of Players by N%
+2	Increases Physical Damage against Players by N%
+2	Decreases Physical and Magical Damage taken from Players by 
+2	Increases damage of Metallic Sound and Reverberation by N%
+2	Enables the use of Level N Magnum Break
+2	medium and large size enemies target by N%
+2	Reduces the damage taken from boss type enemies by N%
+2	MaxHP/MaxSP + N%
+2	Enables to use Gloria level N
+2	Increases Neutral elemental magical damage by N%
+2	Reduces the damage taken from Player class enemies by N%
+2	Enables to use Teleport level N
+2	Reduces SP consumption of Fatal Menace by N
+2	Reduces the damage taken from player race enemies by N%
+2	Increases incoming Healing effectiveness by N%
+2	Decreases SP Consumption of all skills by N%
+2	Acidified Zone Wind and Acidified Zone Ground by N%
+2	Increases damage of Cart Cannon by N%
+2	Increases damage of Axe Boomerang by N%
+2	Reduce after cast delay by N%
+2	Increases damage of Psychic Wave by N%
+2	Increases damage of Poison Buster by N%
+2	Increases damage of Full Moon Kick by N%
+2	Increases damage of Falling Star by N%
+2	Increases damage of Eswhoo by N%
+2	Increases damage of Curse Explosion by N%
+2	Increases damage of Catnip Meteor by N%
+2	Increases damage of Picky Peck by N%
+2	Increases damage of Tiger Cannon by N%
+2	Increases damage of Rampage Blaster by N%
+2	Increases damage of Axe Stomp by N%
+2	Increases damage of Vulcan Arm by N%
+2	Increases damage of Counter Slash by N%
+2	Base STR at least N:
+2	Increases damage of Comet by N%
+2	Increases damage of Soul Expansion by N%
+2	Increases damage of Aimed Bolt by N%
+2	Increases melee and Ranged Physical Damage by N%
+2	Enables the use of Level N Teleport
+2	Increase Long Ranged Physical Damage +N%
+2	Reduces the skill delay by N%
+2	Reduce incoming damage from Boss by N%
+1	Increases Long-Range Physical Damage by N%
+1	Increases Magical Damage against monsters of every size by N
+1	SP + N
+1	Damage of Mayhemic Thorns and Explosive Powder increased by 
+1	Reduces damage from normal and boss monsters by N%
+1	Increase melee and ranged physical damage by N%
+1	Increases damage of Flame Trap and Deep Blind Trap by N%
+1	Increases damage of Chasing Break by N%
+1	Increases damage of Energy Cannonade by N%
+1	and Alpha Claw by N%
+1	Guided Attack chance +N%
+1	Increases damage of Shield Shooting by N%
+1	Increases damage of Activate Attack Device by N%
+1	Reduce After Cast-delay by N%
+1	Reduce Variable Casting Time by N%
+
+Sin ATK:
+500067 Level 1 One-Handed Sword arma sin ATK
+500068 Level 2 One-Handed Sword arma sin ATK
+500069 Level 3 One-Handed Sword arma sin ATK
+500070 Level 4 One-Handed Sword arma sin ATK
+500071 Level 5 One-Handed Sword arma sin ATK
+510096 Level 1 Dagger arma sin ATK
+510097 Level 2 Dagger arma sin ATK
+510098 Level 3 Dagger arma sin ATK
+510099 Level 4 Dagger arma sin ATK
+510100 Level 5 Dagger arma sin ATK
+530040 Level 1 One-Handed Spear arma sin ATK
+530041 Level 2 One-Handed Spear arma sin ATK
+530042 Level 3 One-Handed Spear arma sin ATK
+530043 Level 4 One-Handed Spear arma sin ATK
+530044 Level 5 One-Handed Spear arma sin ATK
+540068 Level 1 Book arma sin ATK
+540069 Level 2 Book arma sin ATK
+540071 Level 3 Book arma sin ATK
+540072 Level 4 Book arma sin ATK
+540073 Level 5 Book arma sin ATK
+550108 Level 1 Staff arma sin ATK
+550110 Level 2 Staff arma sin ATK
+550111 Level 3 Staff arma sin ATK
+550112 Level 4 Staff arma sin ATK
+550113 Level 5 Staff arma sin ATK
+560043 Level 1 Knuckles arma sin ATK
+560044 Level 2 Knuckles arma sin ATK
+560045 Level 3 Knuckles arma sin ATK
+560046 Level 4 Knuckles arma sin ATK
+560047 Level 5 Knuckles arma sin ATK
+570040 Level 1 Instrument arma sin ATK
+570041 Level 2 Instrument arma sin ATK
+570042 Level 3 Instrument arma sin ATK
+570043 Level 4 Instrument arma sin ATK
+570044 Level 5 Instrument arma sin ATK
+580041 Level 1 Whip arma sin ATK
+580042 Level 2 Whip arma sin ATK
+580043 Level 3 Whip arma sin ATK
+580044 Level 4 Whip arma sin ATK
+580045 Level 5 Whip arma sin ATK
+590056 Level 1 Mace arma sin ATK
+590057 Level 2 Mace arma sin ATK
+590058 Level 3 Mace arma sin ATK
+590059 Level 4 Mace arma sin ATK
+590060 Level 5 Mace arma sin ATK
+600035 Level 1 Two-Handed Sword arma sin ATK
+600036 Level 2 Two-Handed Sword arma sin ATK
+600037 Level 3 Two-Handed Sword arma sin ATK
+600038 Level 4 Two-Handed Sword arma sin ATK
+600039 Level 5 Two-Handed Sword arma sin ATK
+610047 Level 1 Katar arma sin ATK
+610049 Level 2 Katar arma sin ATK
+610050 Level 3 Katar arma sin ATK
+610051 Level 4 Katar arma sin ATK
+610052 Level 5 Katar arma sin ATK
+620023 Level 1 Two-Handed Axe arma sin ATK
+620024 Level 2 Two-Handed Axe arma sin ATK
+620025 Level 3 Two-Handed Axe arma sin ATK
+620026 Level 4 Two-Handed Axe arma sin ATK
+630021 Level 1 Two-Handed Spear arma sin ATK
+630022 Level 2 Two-Handed Spear arma sin ATK
+630023 Level 3 Two-Handed Spear arma sin ATK
+630024 Level 4 Two-Handed Spear arma sin ATK
+630025 Level 5 Two-Handed Spear arma sin ATK
+640041 Level 1 Two-Handed Staff arma sin ATK
+640042 Level 2 Two-Handed Staff arma sin ATK
+640043 Level 3 Two-Handed Staff arma sin ATK
+640044 Level 4 Two-Handed Staff arma sin ATK
+640045 Level 5 Two-Handed Staff arma sin ATK
+700070 Level 1 Bow arma sin ATK
+700071 Level 2 Bow arma sin ATK
+700072 Level 3 Bow arma sin ATK
+700073 Level 4 Bow arma sin ATK
+700074 Level 5 Bow arma sin ATK
