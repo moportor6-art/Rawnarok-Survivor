@@ -294,7 +294,7 @@ const UI = (() => {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-ui').value = String(OPC.datos.ui); $('op-teclas').checked = OPC.datos.teclas;
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -510,6 +510,7 @@ const UI = (() => {
   $('op-volver').onclick = volverOpciones;
   $('p-opciones').onclick = () => opciones('pausa');
   $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
+  $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
   // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto

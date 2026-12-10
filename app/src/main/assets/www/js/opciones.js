@@ -14,6 +14,7 @@ const OPC = (() => {
     meta: '',               // clase meta (perfil de build): id de METAS o '' = según tu clase
     joy: 'normal',          // tamaño del joystick: chico | normal | grande
     ui: 'auto',             // tamaño de la interfaz: auto (según la pantalla) o 1, 1.25, 1.5, 2
+    vibracion: 'normal',    // vibración (solo Android): apagada | suave | normal | fuerte
     teclas: false,          // ayuda de teclas en pantalla (PC)
   };
   let o = Object.assign({}, BASE);
@@ -31,10 +32,17 @@ const OPC = (() => {
   // Clase meta y Auto son del personaje (0.10.1): al elegir personaje se cargan; al cambiarlos se guardan en él
   function dePersonaje(pj) { o.meta = pj.meta || ''; o.auto = !!pj.auto; }
   avisos.push((k, v) => { if ((k === 'meta' || k === 'auto') && typeof GUARDADO !== 'undefined' && GUARDADO.pj) { GUARDADO.pj[k] = v; GUARDADO.guardar(); } });
+  const VIB = { suave: 0.5, normal: 1, fuerte: 1.6 };
+  let ultVib = 0;
+  function vibrar(ms) {   // 0.15.2: solo en la APK (BRNative); en PC no hace nada
+    const f = VIB[o.vibracion]; if (!f || typeof BRNative === 'undefined' || !BRNative.vibrar) return;
+    const t = Date.now(); if (t - ultVib < 80) return; ultVib = t;
+    try { BRNative.vibrar(Math.round(ms * f)); } catch (e) { /* nada */ }
+  }
   const DPR = { alta: 2, media: 1.5, baja: 1 };
   return {
     get datos() { return o; },
-    poner, dePersonaje,
+    poner, dePersonaje, vibrar,
     alCambiar: f => avisos.push(f),
     dprMax: () => DPR[o.calidad] || 2,
     maxEfectos: () => (o.efectos === 'reducidos' ? 35 : 90),

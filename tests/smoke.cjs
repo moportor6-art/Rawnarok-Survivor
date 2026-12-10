@@ -548,6 +548,15 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { PANEL.cerrar(); EQUIPO.herrero(G.npcs.find(n => n.nombre === 'Hollegren')); }); await page.waitForTimeout(300);
     const h = await page.evaluate(() => document.querySelectorAll('#pn-cuerpo .k-fila').length); if (h < 2) throw new Error('Hollegren no lista las piezas');
     await page.evaluate(() => PANEL.cerrar());
+    // 0.15.2: el arma equipada se ve en la mano (daga, club y lanza dan hojas distintas; la lanza se ve al atacar)
+    const ar = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.class = 'knight'; pj.baseLevel = 99; pj.jobLevel = 50; const o = {};
+      for (const [t, id] of [['daga', 1201], ['club', 1501], ['lanza', 1401]]) { pj.equipment = { rightHand: EQUIPO.nuevo(id) }; const a = PERSONAJE.capas('knight', PERSONAJE.actual).arma; o[t] = a && a.img; }
+      const c = document.createElement('canvas'); c.width = 200; c.height = 200; document.body.appendChild(c); const ctx = c.getContext('2d');
+      PERSONAJE.dibujar(ctx, 'knight', 10, 6, 0.2, 100, 150, false, 1); const px = ctx.getImageData(0, 0, 200, 200).data; let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++;
+      c.remove(); pj.class = 'novice'; pj.baseLevel = 30; pj.equipment = {}; pj.armaDada = false; EQUIPO.asegurar(); o.pixeles = n; return o;
+    });
+    if (!ar.daga || !ar.club || !ar.lanza || new Set([ar.daga, ar.club, ar.lanza]).size !== 3 || ar.pixeles < 200) throw new Error('armas visibles mal: ' + JSON.stringify(ar));
     // 0.13: sombrero y escudo visibles en el personaje (8 direcciones)
     const v = await page.evaluate(() => {
       const pj = GUARDADO.pj; pj.class = 'knight'; pj.baseLevel = 60; pj.equipment = { rightHand: EQUIPO.nuevo(1101), headTop: EQUIPO.nuevo(5035), leftHand: EQUIPO.nuevo(2105) };

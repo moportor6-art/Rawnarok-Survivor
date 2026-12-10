@@ -405,9 +405,10 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 ### 0.15.1 · Logros
 - Primer MVP, cada mundo, refinar +10, 2ª clase, Renacer…, con su ventana; por personaje.
 
-### 0.15.2 · Armas visibles y vibración
-- **Armas visibles:** hoy el personaje dibuja siempre el arma clásica de su clase (el Novato lleva daga aunque equipes un club o un báculo). Sacar del `.grf` el sprite de cada tipo de arma por clase y sexo (mismo método que sombreros/escudos: View de rAthena → sprite) y dibujar la equipada, con su animación de ataque; las de dos manos y el escudo coordinados.
-- Vibración (función nueva en Java). *(El joystick fijo se descartó: el dueño no lo quiere.)*
+### 0.15.2 · Armas visibles y vibración ✅
+- **Armas visibles:** `tools/hacer_armas.py` saca del `.grf` el sprite de cada tipo de arma (daga, espada, 2 manos, lanza, hacha, club, báculo, arco, katar, libro) por clase y sexo → `assets/pj/arm_*.png` + `js/armas-datos.js` (`PJ_ARM`). `personaje.js` dibuja la que llevas en la mano derecha (si tu clase puede usarla y tiene sprite de ese tipo; si no, la clásica de la clase). Las lanzas traen su ataque en la acción 11 (se copia a la 10) y el Caballero usa la lanza de la Espadachín.
+- **Vibración:** función `vibrar` en el puente de Java (`BRNative`), opción Apagada/Suave/Normal/Fuerte en Opciones (Controles); vibra al recibir golpe (más con jefes), subir de nivel y terminar la partida. En PC no hace nada.
+- *(El joystick fijo se descartó: el dueño no lo quiere.)*
 
 ### 0.15.4 · Calidad de imagen: Clásica o Mejorada (upscaling)
 - Opción en Opciones, como en el D2 del dueño: **Clásica** (texturas originales de RO, por defecto) o **Mejorada** (versión ampliada con IA a 2× o 4×). Se puede cambiar en cualquier momento y se guarda en `ro-opciones`.

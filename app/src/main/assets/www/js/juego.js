@@ -214,6 +214,7 @@ function herirJugador(d, mon, tipo) {
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
   P.vida -= d; P.inv = 0.45; P.golpe = 0.15; P.herido = 0.25;
   G.textos.push({ x: P.x, y: P.y - 26, v: d, t: 0.8, propio: true });
+  OPC.vibrar(mon && mon.m && (mon.m.mvp || mon.m.jefe) ? 70 : 35);
   if (mon) COMBATE.alGolpear(mon);
   if (P.vida <= 0) {
     if (G.revivir > 0) {   // Hoja de Yggdrasil
@@ -532,7 +533,7 @@ function recoger(b) {
     P.exp += b.v;
     if (!G.ciudad) ganarBase(b.v);
     const antes = P.nivel;
-    while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.2 + P.nivel * P.nivel * 0.07); G.pendientes++; }
+    while (P.exp >= P.expSig) { P.exp -= P.expSig; P.nivel++; P.expSig = Math.round(3 + P.nivel * 2.2 + P.nivel * P.nivel * 0.07); G.pendientes++; OPC.vibrar(120); }
     if (P.nivel > antes) { efecto('h_levelup', P.x, P.y, 0.6); AUDIO.sfx('levelup.wav', 0.8); }
   } else if (b.tipo === 'pocion') {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
@@ -785,6 +786,7 @@ function registrarRecord(supero) {
 }
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
+  OPC.vibrar(victoria ? 200 : 350);
   LOGROS.contar('ciclo', G.ciclo || 0);
   if (!victoria) { G.zeny = Math.floor(G.zeny * 0.8); morirBase(); }   // morir: pierdes el 20% del zeny ganado en la salida (los ahorros no se tocan)
   CUENTA.ganar(G.zeny);

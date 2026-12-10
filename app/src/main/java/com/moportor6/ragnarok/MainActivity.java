@@ -10,6 +10,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.View;
@@ -174,6 +176,15 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public float currentRefreshRate() { Display d = display(); return d == null ? 60 : d.getRefreshRate(); }
         @JavascriptInterface public void setRefreshRate(final float hz) { runOnUiThread(() -> applyRefreshRate(hz)); }
+        // ─── Vibración (0.15.2): golpes recibidos, subir de nivel, jefes. js/opciones.js la apaga o la suaviza ───
+        @JavascriptInterface public void vibrar(final int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator() || ms <= 0) return;
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(Math.min(ms, 600), VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(Math.min(ms, 600));
+            } catch (Exception e) { /* sin vibrador: nada */ }
+        }
         // ─── Respaldo del guardado (0.10.1): el jugador elige dónde guardar o qué archivo abrir ───
         /** Guarda el texto en un archivo que el jugador elige; responde con window.guardadoExportado(true|false). */
         @JavascriptInterface public void exportarGuardado(final String nombre, final String texto) {

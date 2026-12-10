@@ -3,6 +3,8 @@
 const PERSONAJE = (() => {
   const D = window.PJ;
   const OFF = window.PJ_EQ ? (D.paletas.push(...window.PJ_EQ.paletas), D.paletas.length - window.PJ_EQ.paletas.length) : 0;   // las paletas de sombreros y escudos se suman a las del personaje
+  const OFA = window.PJ_ARM ? (D.paletas.push(...window.PJ_ARM.paletas), D.paletas.length - window.PJ_ARM.paletas.length) : 0;   // 0.15.2: paletas de las armas visibles
+  const TRANS = { lordknight: 'knight', highwizard: 'wizard', sniper: 'hunter', highpriest: 'priest', assassincross: 'assassin', whitesmith: 'blacksmith' };
   const BASE = { nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 };   // -1: ropa con su color original
   // La apariencia es del personaje activo (ro-guardado, 0.10.1); sin personaje elegido, la de por defecto
   const confPj = () => (GUARDADO.pj ? GUARDADO.pj.apariencia : null);
@@ -38,7 +40,17 @@ const PERSONAJE = (() => {
   }
   const actual = () => confPj() || BASE;
   function capas(clase, c = actual()) {
-    return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: D.arma[clase + '_' + c.sexo] };
+    return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: armaVisible(clase, c) || D.arma[clase + '_' + c.sexo] };
+  }
+  // 0.15.2: el arma equipada se ve en la mano (si la clase tiene sprite de ese tipo); si no, la clásica de la clase
+  function armaVisible(clase, c) {
+    const pj = GUARDADO.pj, A = window.PJ_ARM;
+    if (!A || c !== confPj() || !pj || !pj.equipment || typeof ITEMS_EQ === 'undefined') return null;
+    const it = pj.equipment.rightHand, d = it && ITEMS_EQ[it.id];
+    if (!d || d.t !== 'arma' || (typeof EQUIPO !== 'undefined' && !EQUIPO.puede(it).ok)) return null;
+    const k = A.capas[(TRANS[clase] || clase) + '_' + d.s + '_' + c.sexo];
+    if (!k) return null;
+    return k.__o || (k.__o = Object.assign({}, k, { pal: k.pal + OFA }));
   }
   // 0.13: sombreros y escudo equipados (solo en tu personaje; la vista previa de crear no los lleva)
   function visibles(clase, c) {
@@ -97,5 +109,5 @@ const PERSONAJE = (() => {
     coloresPelo: 9,
     coloresRopa: clase => D.cuerpo[clase + '_' + actual().sexo].ropa.length,
   };
-  return { dibujar, guardar, opciones, visibles, get conf() { return confPj(); }, get actual() { return actual(); }, BASE };
+  return { dibujar, guardar, opciones, visibles, capas, get conf() { return confPj(); }, get actual() { return actual(); }, BASE };
 })();
