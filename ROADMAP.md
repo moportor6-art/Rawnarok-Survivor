@@ -223,7 +223,11 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 - **Dónde:** `tools/` (render de Prontera), `mapa.js` (portales), `juego.js` (modo ciudad), `datos.js` (`CIUDADES`).
 - ✔ entrar, caminar por la ciudad, salir por la puerta sur, terminar la partida y volver.
 
-### 0.10.3 · NPCs de Prontera
+### ✅ 0.10.3 · NPCs de Prontera
+**Hecho:** los 84 NPCs originales de Prontera en su sitio (posiciones de rAthena, sprite y dirección del cliente, nombre al acercarte) + servicios junto a la plaza: Kafra, Hollegren, estilista, instructor, criador de mascotas, mercader y los 6 maestros de clase. Botón **Hablar** (o tecla E) al estar cerca; ventana de diálogo propia (`PANEL`). Kafra: mejoras, renacer y teletransporte a mundos; Hollegren: refinar; criador: mascotas; estilista: nombre/peinado/colores sin salir de la ciudad; instructor: clase meta. Maestros, guardias y adorno dicen "Próximamente". Código en `npc.js`, sprites con `tools/hacer_npc.py` → `npc-datos.js`.
+**Pendiente de esta etapa:** guardar posición y almacén compartido en la Kafra; reiniciar atributos (0.11.2); diálogo con "Siguiente" y la ventana `dialog_*` original.
+
+**Plan original:**
 - Todos los NPCs de Prontera en su lugar (posiciones de rAthena), con su sprite, dirección y nombre encima. Se les habla tocándolos o con clic estando cerca; ventana de diálogo original (texto, "Siguiente", opciones).
 - **Con función ya:**
   - **Kafra:** guardar posición, almacén compartido, teletransporte a los 6 mundos, mejoras permanentes (las de hoy).
@@ -235,7 +239,11 @@ El RAR ya está descomprimido en la sesión de trabajo (no va al repo). Se saca 
 - **Dónde:** `datos.js` (`NPCS`), `npc.js` (nuevo: diálogo), `render.js`, `ui.js`.
 - ✔ hablar con cada NPC; los de "Próximamente" no rompen nada.
 
-### 0.10.4 · Minimapa y Navegación (el asistente con flecha)
+### ✅ 0.10.4 · Minimapa y Navegación (el asistente con flecha)
+**Hecho (versión provisional):** minimapa arriba a la derecha con la imagen original del mapa (fondo magenta pasado a transparente) y puntos (tú, NPCs por tipo, salidas en rojo, MVP en los mundos); botón **Nav** / tecla N con destinos por categoría (Servicios, Comerciantes, Cambio de clase, Salidas, Otros), flecha guía sobre el personaje que sigue el camino real (campo de distancias de todo el mapa en `mapa.js`), marcador saltando sobre el destino, distancia en metros y se quita al llegar. En los mundos guía al portal de regreso. Código en `navegacion.js`.
+**Provisional hasta tener el .grf otra vez:** ventanas con el estilo general en vez de `navigation_interface3`/`minimap/` originales y sin los datos de `navi_map_us.lub`; falta la sugerencia para novatos. Cambiar las piezas no toca la lógica.
+
+**Plan original:**
 Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigation_interface3`, 202 piezas; datos en `lua files/navigation/navi_map_us.lub`) y las piezas del minimapa (`유저인터페이스/minimap/`).
 - **Minimapa** arriba a la derecha (debajo del zeny), con la imagen original del mapa y puntos: tú (blanco), NPCs por tipo (Kafra, comerciantes, maestros de clase…), portales y salidas (rojo); en los mundos, el portal de regreso y el MVP cuando aparece. Tocarlo lo agranda.
 - **Botón Navegación** junto al minimapa (en PC también la tecla **N**). Abre la lista de destinos por categoría, con los íconos originales:
@@ -249,7 +257,10 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - 🗂 `navigation_interface3`, `minimap/`, `navi_map_us.lub` (están en el `.grf` entregado; se suman a `recursos/`).
 - ✔ elegir cada destino y llegar siguiendo la flecha; el punto del minimapa coincide con tu posición.
 
-### 0.10.5 · Inventario de consumibles y vendedor de herramientas
+### ✅ 0.10.5 · Inventario de consumibles y vendedor de herramientas
+**Hecho:** `inventario.js`. Poción Roja, Blanca y Azul, Ala de Mosca y Ala de Mariposa con precios de rAthena (Azul se usará con el SP, 0.11.3); comprar/vender (mitad de precio) en los mercaderes; inventario (botón **Inv** / tecla I); atajos F1–F5 y casillas táctiles abajo a la derecha en los mundos; se guarda por personaje (`cuenta.inventario`). Pociones curan lo de RO pero al menos 15% / 50% de la vida máxima. Ala de Mariposa vuelve a Prontera con tu zeny. Falta la Poción Naranja (su ícono no está en `item.zip`) y la ventana `itemwin` original.
+
+**Plan original:**
 - **Inventario** (ventana original `itemwin`), por ahora solo consumibles; se guarda por personaje.
 - **Vendedor de herramientas:** Poción Roja, Poción Azul (sirve desde la 0.11.3), Ala de Mosca, Ala de Mariposa, con precios de RO.
 - **Atajos:** la barra de abajo acepta ítems (arrastrar o tocar); teclas F1-F9 en PC.

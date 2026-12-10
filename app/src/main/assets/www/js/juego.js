@@ -42,6 +42,7 @@ function entrarCiudad(id = 'prontera', llegada = null) {
   const C = CIUDADES[id];
   nuevaPartida(id, llegada || C.llegada);
   G.ciudad = id;
+  if (id === 'prontera') NPC.construir();
   G.mundo = { id, nombre: C.nombre, bgm: C.bgm, dif: 0, mult: { vida: 1, dano: 1, exp: 1 }, oleadas: [{ desde: 0, ids: [] }], jefes: [] };
 }
 function actualizarCiudad(dt) {
@@ -49,6 +50,7 @@ function actualizarCiudad(dt) {
   const dir = ENTRADA.dir();
   MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
   moverMascota(dt);
+  NPC.actualizar();
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.vida = D.vidaMax;
   for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0);

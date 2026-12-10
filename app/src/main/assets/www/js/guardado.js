@@ -12,7 +12,7 @@ const GUARDADO = (() => {
     return Object.assign({
       id: nuevoId(), created: Date.now(),
       apariencia: Object.assign({ nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 }, apariencia),
-      cuenta: { zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0 },
+      cuenta: { zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0, inventario: {} },
       records: {}, meta: '', auto: false,
       // para las versiones que siguen (nivel permanente, Status, Skill, equipo)
       class: 'novice', baseLevel: 1, jobLevel: 1, exp: 0, jobExp: 0,
@@ -31,7 +31,7 @@ const GUARDADO = (() => {
       const base = nuevoPersonaje(p.apariencia);
       const r = Object.assign(base, p);
       r.apariencia = Object.assign(base.apariencia, p.apariencia || {});
-      r.cuenta = Object.assign({ zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0 }, p.cuenta || {});
+      r.cuenta = Object.assign({ zeny: 0, mejoras: {}, refino: 0, mascotas: [], mascota: null, renacer: 0, inventario: {} }, p.cuenta || {});
       r.records = p.records || {};
       return r;
     });

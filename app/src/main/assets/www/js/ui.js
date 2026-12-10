@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const mmss = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 const UI = (() => {
-  const VENTANAS = ['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir'];
+  const VENTANAS = ['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra', 'subir', 'clase', 'pausa', 'fin', 'salir', 'panel'];
   function ver(id) { for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }
 
   function menu() {
@@ -306,12 +306,14 @@ const UI = (() => {
   }
 
   // ---- Servicios Kafra: mejoras permanentes, refinar, mascotas y Renacer ----
-  let pestaña = 'mejoras';
+  let pestaña = 'mejoras', kafraTabs = null, kafraTitulo = 'Servicios Kafra', kafraImg = true;
   const fmt = n => Math.floor(n).toLocaleString('es-MX');
   const DICE = { mejoras: '¡Bienvenido a los Servicios Kafra! ¿Qué mejora deseas?', refinar: 'Refinar tu arma la hace más fuerte… desde +5 puede romperse.',
                  mascotas: 'Estas mascotas buscan dueño. Solo puedes llevar una.', renacer: 'Renacer te hará trascender. Empezarás de cero, pero más fuerte.' };
   function kafra(tab) {
     if (tab) pestaña = tab;
+    $('k-titulo').textContent = kafraTitulo; $('k-img').style.display = kafraImg ? '' : 'none';
+    for (const b of document.querySelectorAll('.k-tabs button')) b.style.display = !kafraTabs || kafraTabs.includes(b.dataset.tab) ? '' : 'none';
     const C = CUENTA.datos, l = $('k-lista');
     $('k-zeny').textContent = fmt(C.zeny);
     $('k-dice').textContent = DICE[pestaña];
@@ -371,6 +373,17 @@ const UI = (() => {
     (function paso() { if (RENDER.efectoEn($('k-efecto'), id, (performance.now() - t0) / 1000, 0.7)) requestAnimationFrame(paso); })();
   }
 
+  // Desde un NPC de la ciudad (0.10.3): solo las pestañas que ese NPC ofrece
+  function kafraDe(tabs, tab, titulo, img) {
+    kafraTabs = tabs; kafraTitulo = titulo; kafraImg = img; G.modal = 'kafra'; ENTRADA.soltar(); kafra(tab);
+  }
+  function cerrarKafra() { if (G && G.modal === 'kafra') { G.modal = null; ver(null); } else menu(); }
+  // El estilista cambia nombre, peinado y colores sin salir de la ciudad
+  function estilista() {
+    G.modal = 'estilista'; ENTRADA.soltar();
+    crear(() => { G.modal = null; ver(null); }, null);
+  }
+
   // Barra de atajos: íconos de las habilidades aprendidas con su recarga
   let atajosClave = '';
   function atajos(P) {
@@ -399,6 +412,10 @@ const UI = (() => {
     $('h-exp2').style.width = (P.exp / P.expSig * 100) + '%';
     $('h-exp-txt').textContent = (P.exp / P.expSig * 100).toFixed(1) + ' %';
     atajos(P);
+    if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud();
+    const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
+    hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.nombre} (E)`;
+    $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
     $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
     $('hud').classList.toggle('ciudad', !!G.ciudad);
     $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t);   // en la ciudad: su nombre
@@ -415,8 +432,10 @@ const UI = (() => {
   $('m-jugar').onclick = empezar;
   $('m-opciones').onclick = opciones;
   $('m-personaje').onclick = () => seleccion();
-  $('m-kafra').onclick = conPersonaje(() => kafra());
-  $('k-volver').onclick = menu;
+  $('m-kafra').onclick = conPersonaje(() => { kafraTabs = null; kafraTitulo = 'Servicios Kafra'; kafraImg = true; kafra('mejoras'); });
+  $('k-volver').onclick = cerrarKafra;
+  $('h-nav').onclick = () => NAV.abrir(); $('h-mini').onclick = () => NAV.abrir(); $('h-inv').onclick = () => { if (G && !G.modal) INV.abrir(); };
+  $('h-navx').onclick = () => NAV.cancelar(); $('h-hablar').onclick = () => { if (G && G.hablar) NPC.hablar(G.hablar); };
   for (const b of document.querySelectorAll('.k-tabs button')) b.onclick = () => kafra(b.dataset.tab);
   $('subir-cambiar').onclick = cambiarOpciones;
   $('c-clase-a').onclick = () => { vistaClase = ciclo(vistaClase, CLASES_VISTA.length, -1); pintarCrear(); };
@@ -433,7 +452,7 @@ const UI = (() => {
     OPC.poner('meta', $('c-meta').value);   // se guarda en el personaje
     const f = alTerminar; f();
   };
-  $('c-volver').onclick = () => seleccion(selDestino);
+  $('c-volver').onclick = () => { if (G && G.modal === 'estilista') { G.modal = null; ver(null); } else seleccion(selDestino); };
   // clase meta y Auto vienen del personaje elegido
   GUARDADO.alElegir(pj => OPC.dePersonaje(pj));
   if (GUARDADO.pj) OPC.dePersonaje(GUARDADO.pj);
@@ -487,13 +506,25 @@ const UI = (() => {
     const enCampo = /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
     if (e.code === 'Escape' || (e.code === 'KeyP' && !enCampo)) {
       if (visible('opciones')) volverOpciones();
-      else if (G && !G.fin) { if (!G.modal || G.modal === 'pausa') pausa(); }
+      else if (G && !G.fin) {
+        if (G.modal === 'panel') PANEL.cerrar();
+        else if (G.modal === 'kafra') cerrarKafra();
+        else if (G.modal === 'estilista') $('c-volver').click();
+        else if (G.modal === 'mundos') $('mundos-volver').click();
+        else if (!G.modal || G.modal === 'pausa') pausa();
+      }
       else if (G && G.fin) menu();
       else if (visible('crear')) seleccion(selDestino);
       else if (['seleccion', 'mundos', 'kafra', 'salir'].some(visible)) menu();
       return;
     }
     if (enCampo) return;
+    if (G && !G.fin && !G.modal) {   // atajos de la ciudad y de los mundos (0.10.3-0.10.5)
+      if (e.code === 'KeyE' && G.hablar) { NPC.hablar(G.hablar); e.preventDefault(); return; }
+      if (e.code === 'KeyN' && (G.ciudad || REGRESOS[G.mapa])) { NAV.abrir(); return; }
+      if (e.code === 'KeyI') { INV.abrir(); return; }
+      if (INV.tecla(e.code)) { e.preventDefault(); return; }
+    }
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {
       const v = VENTANAS.find(visible); const b = v && $(v).querySelector('[data-enter]');
       if (b && document.activeElement?.tagName !== 'BUTTON') { b.click(); e.preventDefault(); }
@@ -521,5 +552,5 @@ const UI = (() => {
   $('mundos-volver').onclick = () => { if (G && G.ciudad) { G.modal = null; G.pausa = false; ver(null); } else menu(); };
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, opciones, volverOpciones, seleccion, aCiudad, irAMundo };
+  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, kafraDe, estilista, opciones, volverOpciones, seleccion, aCiudad, irAMundo };
 })();

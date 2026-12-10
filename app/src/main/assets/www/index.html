@@ -28,6 +28,11 @@
   <div id="h-der"><span class="zeny"><b id="h-zeny">0</b> z</span><span>☠ <b id="h-muertes">0</b></span><button id="h-pausa" aria-label="Pausa">II</button></div>
   <div id="h-jefe"><span id="h-jefe-nombre"></span><div class="ro-gauge"><div id="h-jefe-vida" class="ro-lleno roja"></div></div></div>
   <div id="h-aviso"></div>
+  <canvas id="h-mini" width="120" height="120"></canvas>
+  <div id="h-bt"><button id="h-nav" aria-label="Navegación">Nav</button><button id="h-inv" aria-label="Inventario">Inv</button></div>
+  <div id="h-navinfo"><span id="h-navtxt"></span><button id="h-navx" aria-label="Quitar guía">✕</button></div>
+  <button id="h-hablar">Hablar</button>
+  <div id="h-items"></div>
 </div>
 
 <div id="menu" class="ventana">
@@ -111,9 +116,9 @@
 
 <div id="kafra" class="ventana">
   <div class="ro-ventana kafra-caja">
-    <div class="ro-titulo">Servicios Kafra</div>
+    <div class="ro-titulo" id="k-titulo">Servicios Kafra</div>
     <div class="kafra-cuerpo">
-      <div class="kafra-izq"><img src="assets/ui/kafra.png" alt=""><canvas id="k-efecto" width="200" height="200"></canvas></div>
+      <div class="kafra-izq"><img id="k-img" src="assets/ui/kafra.png" alt=""><canvas id="k-efecto" width="200" height="200"></canvas></div>
       <div class="kafra-der">
         <p id="k-dice"></p>
         <div class="k-zeny">Zeny: <b id="k-zeny"></b></div>
@@ -124,6 +129,10 @@
     </div>
   </div>
 </div>
+
+<div id="panel" class="ventana"><div class="ro-ventana panel-caja"><div class="ro-titulo" id="pn-titulo"></div><div class="ro-cuerpo col">
+  <div id="pn-top"><canvas id="pn-ret" width="80" height="110"></canvas><p id="pn-texto"></p></div>
+  <div id="pn-cuerpo"></div><div class="fila-botones" id="pn-pie"></div></div></div></div>
 
 <div id="mundos" class="ventana">
   <h2>Elige tu mundo</h2>
@@ -153,6 +162,7 @@
 <script src="js/opciones.js"></script>
 <script src="js/guardado.js"></script>
 <script src="js/sprites-datos.js"></script>
+<script src="js/npc-datos.js"></script>
 <script src="js/pj-datos.js"></script>
 <script src="js/personaje.js"></script>
 <script src="js/cuenta.js"></script>
@@ -170,6 +180,9 @@
 <script src="js/juego.js"></script>
 <script src="js/render.js"></script>
 <script src="js/entrada.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/inventario.js"></script>
+<script src="js/navegacion.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/principal.js"></script>
 </body>

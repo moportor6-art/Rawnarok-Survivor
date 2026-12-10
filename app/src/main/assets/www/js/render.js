@@ -131,6 +131,15 @@ const RENDER = (() => {
     }
   }
 
+  function npcDib(n) {   // NPC original de RO (0.10.3): quieto, mirando a su dirección, con su nombre cuando estás cerca
+    sombra(n.x, n.y + 2, 9);
+    sprite(n.sprite, 0, n.dir, 0, n.x, n.y);
+    const d = Math.hypot(n.x - G.P.x, n.y - G.P.y);
+    if (d < 170 || n === G.hablar) {
+      ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.fillStyle = n === G.hablar ? '#ffe14a' : '#fff'; ctx.strokeText(n.nombre, n.x, n.y + 16); ctx.fillText(n.nombre, n.x, n.y + 16);
+    }
+  }
   function mascota(m) {   // tu mascota: el sprite del monstruo, un poco más pequeño
     sombra(m.x, m.y + 2, 8);
     sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
@@ -253,10 +262,12 @@ const RENDER = (() => {
     if (OPC.datos.cadaveres) for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
     vis.push(P);
     if (G.mascota) vis.push(G.mascota);
+    if (G.npcs) for (const n of G.npcs) if (n.x > cx - 60 && n.x < cx + vw + 60 && n.y > cy - 40 && n.y < cy + vh + 120) vis.push({ npc: n, y: n.y });
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
+    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
+    if (G.nav && typeof NAV !== 'undefined') NAV.dibujar(ctx, P, G.t);
     for (const p of G.proyectiles) {
       if (p.sprite && sprite(p.sprite, 0, dirDe(p.vx, p.vy), p.edad, p.x, p.y + 10)) continue;   // el halcón
       if (p.vuelo && cuadroEf(p.vuelo, p.edad, p.x, p.y + 10, p.escVuelo, true)) continue;

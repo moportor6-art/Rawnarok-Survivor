@@ -108,6 +108,56 @@ const MAPA = (() => {
     if (im) ctx.drawImage(im, o[1], o[2], o[3], o[4], o[5], o[6], o[3], o[4]);
   }
 
-  return { cargar, libre, mover, rumbo, distEn, actualizarCampo, dibujarSuelo, objetosVisibles, dibujarObjeto,
+  // ---- Navegación (0.10.4): campo de distancias de todo el mapa hacia un destino, para la flecha guía ----
+  let nav = null, navId = null;
+  function celdaLibreCerca(x, y) {   // la celda caminable más cercana a (x, y) en px
+    const p = M.col.paso, cx0 = Math.floor(x / p), cy0 = Math.floor(y / p);
+    for (let r = 0; r < 40; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const cx = cx0 + dx, cy = cy0 + dy;
+      if (cx >= 0 && cy >= 0 && cx < M.col.w && cy < M.col.h && col[cx + cy * M.col.w]) return [cx, cy];
+    }
+    return null;
+  }
+  function puntoLibre(x, y) { const c = celdaLibreCerca(x, y), p = M.col.paso; return c ? [(c[0] + 0.5) * p, (c[1] + 0.5) * p] : [x, y]; }
+  function irA(x, y) {
+    const c = celdaLibreCerca(x, y); if (!c) { nav = null; return false; }
+    const W = M.col.w, H = M.col.h, d = new Int32Array(W * H).fill(-1), q = new Int32Array(W * H);
+    let ini = 0, fin = 0; d[c[0] + c[1] * W] = 0; q[fin++] = c[0] + c[1] * W;
+    while (ini < fin) {
+      const k = q[ini++], px = k % W, py = (k / W) | 0, dd = d[k] + 1;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue;
+        const nx = px + dx, ny = py + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const nk = nx + ny * W; if (d[nk] >= 0 || !col[nk]) continue;
+        if (dx && dy && (!col[px + dx + py * W] || !col[px + (py + dy) * W])) continue;
+        d[nk] = dd; q[fin++] = nk;
+      }
+    }
+    nav = d; navId = id; return true;
+  }
+  function limpiarNav() { nav = null; }
+  const hayNav = () => !!nav && navId === id;
+  function distNav(x, y) {   // distancia por el camino, en px (-1 si no hay camino)
+    if (!hayNav()) return -1;
+    const c = celdaLibreCerca(x, y); if (!c) return -1;
+    const v = nav[c[0] + c[1] * M.col.w]; return v < 0 ? -1 : v * M.col.paso;
+  }
+  function rumboNav(x, y) {   // punto unos pasos más cerca del destino siguiendo el camino real
+    if (!hayNav()) return null;
+    const W = M.col.w, H = M.col.h, p = M.col.paso, c = celdaLibreCerca(x, y); if (!c) return null;
+    let cx = c[0], cy = c[1];
+    for (let i = 0; i < 7; i++) {
+      let mejor = nav[cx + cy * W], bx = cx, by = cy;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx, ny = cy + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+        const v = nav[nx + ny * W]; if (v >= 0 && v < mejor) { mejor = v; bx = nx; by = ny; }
+      }
+      if (bx === cx && by === cy) break; cx = bx; cy = by;
+    }
+    return [(cx + 0.5) * p, (cy + 0.5) * p];
+  }
+
+  return { irA, limpiarNav, hayNav, distNav, rumboNav, puntoLibre, cargar, libre, mover, rumbo, distEn, actualizarCampo, dibujarSuelo, objetosVisibles, dibujarObjeto,
            get datos() { return M; }, get listo() { return hechos >= total; }, get progreso() { return total ? hechos / total : 1; }, get cargaIdx() { return cargaIdx; } };
 })();

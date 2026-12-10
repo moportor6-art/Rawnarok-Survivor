@@ -193,3 +193,27 @@ button:disabled { opacity: 0.45; cursor: default; }
 #hud.ciudad #h-atajos, #hud.ciudad #h-exp-barra, #hud.ciudad #h-der span:not(.zeny), #hud.ciudad #h-jefe { display: none !important; }
 #hud.ciudad #h-tiempo { font-size: 18px; }
 #h-aviso.chico { font-size: 15px; top: 22%; color: #fff; }
+
+/* NPC, inventario y Navegación (0.10.3-0.10.5) */
+#panel .panel-caja { width: min(560px, 96vw); max-height: 94vh; }
+#panel .ro-cuerpo { max-height: 80vh; overflow-y: auto; align-items: stretch; }
+#pn-top { display: flex; gap: 10px; align-items: flex-end; }
+#pn-ret { width: 80px; height: 110px; flex: none; image-rendering: pixelated; }
+#pn-texto { flex: 1; color: #1b2a55 !important; font-size: 14px; text-align: left; padding-bottom: 8px; }
+#pn-cuerpo .lista-inv, #pn-cuerpo.lista-inv { display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow-y: auto; }
+#pn-pie button { min-width: 110px; }
+.inv-ico { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+.k-fila .v { min-width: 100px; }
+#h-mini { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: 56px; width: 120px; height: 120px; border: 2px solid #8ea2cf; border-radius: 3px; background: #10131d; opacity: 0.88; pointer-events: auto; }
+#h-bt { position: absolute; right: calc(10px + env(safe-area-inset-right)); top: 182px; display: flex; gap: 6px; }
+#h-bt button { pointer-events: auto; min-width: 0; min-height: 36px; width: 56px; padding: 0; margin: 0; font-size: 13px; }
+#h-navinfo { display: none; position: absolute; left: 50%; top: 44px; transform: translateX(-50%); align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; background: rgba(10,14,28,0.7); font-size: 13px; font-weight: 700; color: #ffe14a; }
+#h-navinfo button { pointer-events: auto; min-width: 0; min-height: 26px; width: 30px; padding: 0; margin: 0; font-size: 12px; }
+#h-hablar { display: none; position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); pointer-events: auto; min-width: 190px; min-height: 48px; font-size: 16px; margin: 0; }
+#h-items { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 4px; }
+#hud.ciudad #h-items { display: none; }
+.slot-item { position: relative; width: 38px; height: 38px; pointer-events: auto; border: 1px solid #8ea2cf; border-radius: 3px; background: rgba(16,22,44,0.7); }
+.slot-item img { width: 32px; height: 32px; margin: 2px; image-rendering: pixelated; }
+.slot-item em { position: absolute; right: 2px; bottom: 0; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.slot-item small { position: absolute; left: 2px; top: 0; font-size: 8px; color: #cdd8f5; text-shadow: 0 0 2px #000; }
+.slot-item.vacio { opacity: 0.4; }
