@@ -32,7 +32,7 @@
 - ✅ **0.26 · Comodidad:** zoom de la cámara (0.7×-1.6×: rueda, teclas +/−, pellizco de dos dedos u Opciones) · tamaño del texto (pequeño/normal/grande/enorme, escala todas las reglas de fuente del CSS) · tutorial inicial en dos partes (ciudad y primera salida, adaptado a celular o PC, saltable y repetible desde Opciones; `js/tutorial.js`) · Peluquería de la Estilista con 19 peinados originales nuevos (24-42, ♂/♀, 9 colores, 1,200 z cada uno, `tools/hacer_peinados.py`) junto a los tintes de la 0.19 · **Idiomas: descartado por el dueño (el juego es solo en español)**. Emoticonos y tintes ya estaban desde la 0.19
 - ✅ **0.27 · Modo sin red:** grupos de IA (3 aventureros contratables) · Arena de 5 duelos contra jugadores de IA · defensa del Emperium en el castillo de Payon (8 min) · ranking local
 - ✅ **0.28 · Casino y eventos de temporada:** Casino de Prontera (tragamonedas, dados, ruleta, blackjack) · eventos de Halloween, Navidad y Primavera por fecha con fichas, tienda y bonos
-- ⬜ **0.29 · Modo clásico** (clic para atacar, sin oleadas)
+- ✅ **0.29 · Modo clásico:** toca/clic para caminar y atacar (solo atacas lo que tocas), población fija sin oleadas, sin Segador, +25% exp; casilla en Opciones
 - ⬜ **0.30 · Calidad Clásica / Mejorada** (Real-ESRGAN, mezcla 25 %, opción en Opciones; nunca generar contenido nuevo con IA)
 - ⬜ **0.31 · Mapas en alta definición** (re-render 2×–3×) y opción de nitidez de sprites
 - ⬜ **0.32 · Arte de menú y pantallas de carga en alta calidad** (tus 19 ilustraciones ya están en `arte-menu-hd/`)

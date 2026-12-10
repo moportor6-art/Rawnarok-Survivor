@@ -12,6 +12,8 @@ const RENDER = (() => {
   }
   window.addEventListener('resize', ajustar); ajustar();
   OPC.alCambiar(k => { if (k === 'calidad' || k === 'zoom') ajustar(); });
+  const CAM = { cx: 0, cy: 0 };
+  const aMundo = (px, py) => ({ x: CAM.cx + px / esc, y: CAM.cy + py / esc });   // pantalla → mundo (0.29)
   const radioVista = () => Math.hypot(W, H) / 2 / esc;
   const radioCorto = () => Math.min(W, H) / 2 / esc;   // hasta aquí se ve seguro en cualquier dirección
 
@@ -351,6 +353,7 @@ const RENDER = (() => {
     const P = G.P, M = MAPA.datos, vw = W / esc, vh = H / esc;
     // la cámara sigue al jugador sin salirse del mapa
     const cx = Math.max(0, Math.min(M.ancho - vw, P.x - vw / 2)), cy = Math.max(0, Math.min(M.alto - vh, P.y - vh / 2));
+    CAM.cx = cx; CAM.cy = cy;
     ctx.setTransform(dpr * esc, 0, 0, dpr * esc, -cx * esc * dpr, -cy * esc * dpr);
     MAPA.dibujarSuelo(ctx, cx, cy, vw, vh);
 
@@ -431,6 +434,12 @@ const RENDER = (() => {
       }
     }
     for (const f of G.fx) efecto(f);
+    if (G.clasico && !G.sinred) {   // 0.29: marca del destino y anillo del objetivo
+      ctx.save(); ctx.lineWidth = 1.6; const q = G.t * 4;
+      if (G.destino) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.ellipse(G.destino.x, G.destino.y, 9 + Math.sin(q) * 1.5, 5, 0, 0, 7); ctx.stroke(); }
+      const o = G.objetivo; if (o && o.vida > 0) { ctx.strokeStyle = 'rgba(255,90,90,0.95)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 4, (o.m.tam || 12) + 5 + Math.sin(q) * 1.5, ((o.m.tam || 12) + 5) * 0.5, 0, 0, 7); ctx.stroke(); }
+      ctx.restore();
+    }
     if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); if (typeof TEMPO !== 'undefined') TEMPO.dibujar(ctx, W, H); if (typeof SINRED !== 'undefined') SINRED.dibujar(ctx, W, H); ctx.restore(); }   // 0.25: hora del día y clima
 
     // Números de daño estilo RO
@@ -485,5 +494,5 @@ const RENDER = (() => {
     c.globalCompositeOperation = 'source-over';
     return true;
   }
-  return { dibujar, radioVista, radioCorto, duracion, dirDe, miniatura, efectoEn };
+  return { aMundo, dibujar, radioVista, radioCorto, duracion, dirDe, miniatura, efectoEn };
 })();

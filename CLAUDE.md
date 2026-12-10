@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.28.0.** El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.29.0.** El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -46,6 +46,7 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/sinred.js                 SINRED (0.27): grupo de IA, Arena de duelos, defensa del Emperium (payg_cas01) y ranking local
   js/casino.js                 CASINO (0.28): tragamonedas, dados, ruleta y blackjack con zeny (azar fijable con CASINO.semilla)
   js/temporada.js              TEMPO (0.28): eventos Halloween/Navidad/Primavera por fecha, fichas, tienda del Organizador y bonos
+  (0.29) El modo clásico vive en juego.js (`clasico()`, `clasicoClic`, `clasicoDir`, `rangoClasico`), entrada.js (toque corto = clic) y render.js (`RENDER.aMundo`, marcas). Opción `OPC.datos.clasico`.
   js/tutorial.js               TUTO (0.26): tutorial inicial en dos partes (ciudad y primera salida)
   js/segador.js                SEGADOR: enemigo imparable si te quedas demasiado
   js/comportamientos.js        COMP: pasivos, manadas, invocadores, ladrones, los que huyen

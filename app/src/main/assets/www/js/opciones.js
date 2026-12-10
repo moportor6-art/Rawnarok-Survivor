@@ -18,6 +18,7 @@ const OPC = (() => {
     maldicion: 0,           // 0.16.2: nivel de Maldición (0-5): más dificultad, más recompensa
     autoCamino: false,      // 0.16: la guía de Navegación hace caminar solo al personaje
     vibracion: 'normal',    // vibración (solo Android): apagada | suave | normal | fuerte
+    clasico: false,         // 0.29: modo clásico (clic para caminar y atacar, sin oleadas)
     teclas: false,          // ayuda de teclas en pantalla (PC)
     zoom: 1,                // 0.26: zoom de la cámara (0.7 lejos … 1.6 cerca): rueda, +/-, pellizco o Opciones
     texto: 'normal',        // 0.26: tamaño del texto de las ventanas: pequeno | normal | grande | enorme

@@ -314,7 +314,7 @@ const UI = (() => {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas;
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas; $('op-clasico').checked = !!OPC.datos.clasico;
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
@@ -541,6 +541,7 @@ const UI = (() => {
   $('op-zoom').oninput = e => OPC.poner('zoom', +e.target.value); $('op-texto').onchange = e => OPC.poner('texto', e.target.value);
   $('op-tuto').onclick = () => { if (typeof TUTO !== 'undefined') TUTO.reiniciar(); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
+  $('op-clasico').onchange = e => OPC.poner('clasico', e.target.checked);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
   // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto
   function escalaUI() {

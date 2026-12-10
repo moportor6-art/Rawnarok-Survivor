@@ -1436,6 +1436,52 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/14-halloween.png` });
     await page.evaluate(() => { GUARDADO.pj.temporada.forzar = ''; });
   });
+  await paso('0.29: modo clásico (clic para moverte y atacar, sin oleadas)', async () => {
+    await page.evaluate(() => { OPC.poner('clasico', true); UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1 && G.clasico, null, { timeout: 60000 });
+    const a = await page.evaluate(() => {
+      const o = {}, P = G.P; o.activo = G.clasico && /clásico/.test(G.aviso ? G.aviso.txt : 'clásico');
+      o.exp = G.D.exp >= 1.25; G.enemigos.length = 0; G.pool = null;
+      // sin oleadas: la población se mantiene fija aunque pase el tiempo
+      for (let i = 0; i < 400; i++) aparecerMonstruos(0.1);
+      o.pob = G.enemigos.length; G.jefesHechos = 99; G.t += 900; const n0 = G.enemigos.length; for (let i = 0; i < 100; i++) aparecerMonstruos(0.1); o.fija = G.enemigos.length === n0 && n0 >= 34 && n0 <= 50;
+      const e = G.enemigos[0]; o.vida = e.vida; o.sinCrecer = true;
+      return o;
+    });
+    if (!a.activo || !a.exp || !a.fija) throw new Error('0.29 clásico mal (población): ' + JSON.stringify(a));
+    // Clic en el suelo: camina hasta ahí y se detiene; sin objetivo no ataca
+    const b = await page.evaluate(async () => {
+      const o = {}, P = G.P; G.enemigos.length = 0; G.pausa = false;
+      const q = [P.x + 90, P.y]; let ok = false; for (const d of [[90, 0], [-90, 0], [0, 90], [0, -90]]) if (MAPA.libre(P.x + d[0], P.y + d[1])) { q[0] = P.x + d[0]; q[1] = P.y + d[1]; ok = true; break; }
+      o.libre = ok; o.p0 = [P.x, P.y]; clasicoClic(q[0], q[1]); o.dest = !!G.destino;
+      const w = ms => new Promise(r => setTimeout(r, ms)); await w(2500);
+      o.llego = Math.hypot(P.x - q[0], P.y - q[1]) < 14 && !G.destino;
+      // monstruo lejos: objetivo → se acerca y lo ataca; uno cercano sin tocar no recibe daño
+      G.enemigos.length = 0; const m1 = crearMonstruo('poring'), m2 = crearMonstruo('poring');
+      for (const m of [m1, m2]) { m.vida = m.vidaMax = 1e6; m.agro = false; m.reposo = true; m.lento = 1; }
+      m1.x = P.x + 150; m1.y = P.y; m2.x = P.x - 30; m2.y = P.y; if (!MAPA.libre(m1.x, m1.y)) { m1.x = P.x - 150; }
+      o.v2 = m2.vida; clasicoClic(m2.x + 500, m2.y + 500); o.objVacio = !G.objetivo && !!G.destino; G.destino = null;
+      const u0 = window.usarHabilidad; let nAt = 0; window.usarHabilidad = (id, lv) => { const r = u0(id, lv); if (r && ['cerca', 'arco', 'aura', 'proyectil', 'lluvia', 'muro', 'zona', 'trampa', 'halcon'].includes(HABILIDADES[id].tipo)) nAt++; return r; };
+      await w(1500); o.sinClic = nAt === 0; o.nAt = nAt; window.usarHabilidad = u0;
+      const v1 = m1.vida; clasicoClic(m1.x, m1.y); o.objetivo = G.objetivo === m1; await w(3500);
+      o.pego = m1.vida < v1; o.cerca = Math.hypot(m1.x - P.x, m1.y - P.y) <= rangoClasico() + (m1.m.tam || 12) + 40;
+      // morir el objetivo limpia la selección
+      m1.vida = 0; await w(400); o.limpia = !G.objetivo;
+      return o;
+    });
+    if (!b.libre || !b.dest || !b.llego || !b.objVacio || !b.sinClic || !b.objetivo || !b.pego || !b.cerca || !b.limpia) throw new Error('0.29 clásico mal (clic): ' + JSON.stringify(b));
+    // Toque real: un toque corto en pantalla llama al clic; arrastrar sigue siendo joystick
+    const c = await page.evaluate(() => { const o = {}; G.destino = null; G.objetivo = null; return o; });
+    await page.mouse.click(300, 200); await page.waitForTimeout(100);
+    const d = await page.evaluate(() => ({ dest: !!G.destino || !!G.objetivo }));
+    if (!d.dest) throw new Error('0.29 el clic del ratón no mueve');
+    await page.screenshot({ path: `${OUT}/15-clasico.png` });
+    // Opciones tiene la casilla y el modo normal sigue igual
+    const e = await page.evaluate(() => { const o = {}; o.casilla = !!document.getElementById('op-clasico'); OPC.poner('clasico', false); UI.irAMundo('prt_fild08'); return o; });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1 && !G.clasico, null, { timeout: 60000 });
+    const f = await page.evaluate(() => { G.enemigos.length = 0; const n = G.enemigos.length; for (let i = 0; i < 40; i++) aparecerMonstruos(0.5); return { n: G.enemigos.length, clic: clasicoClic(10, 10) }; });
+    if (!e.casilla || f.clic !== false || f.n < 3) throw new Error('0.29 modo normal roto: ' + JSON.stringify({ e, f }));
+  });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

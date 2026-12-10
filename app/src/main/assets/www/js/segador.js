@@ -24,7 +24,7 @@ const SEGADOR = (() => {
     return e;
   }
   function actualizar(dt) {
-    if (G.sinred) return;
+    if (G.sinred || G.clasico) return;
     if (!G || G.ciudad || G.fin || !G.mundo.jefes) return;
     const tc = G.t - (G.ciclo || 0) * DURACION, e = vivo();
     if (e) { e.velX = G.D.vel * Math.min(TOPE, 0.9 + 0.02 * Math.floor((G.t - e.t0) / CAPA)); return; }

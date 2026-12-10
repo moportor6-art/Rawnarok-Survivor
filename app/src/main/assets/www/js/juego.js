@@ -39,7 +39,10 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.arc = typeof DESB !== 'undefined' ? DESB.activa() : ''; G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
   if (typeof MUNDO !== 'undefined') MUNDO.alEmpezar();
-  if (typeof TEMPO !== 'undefined') TEMPO.alEmpezar();   // 0.28: evento de temporada (después del clima)   // 0.25: hora del día y clima de la salida
+  if (typeof TEMPO !== 'undefined') TEMPO.alEmpezar();   // 0.28: evento de temporada (después del clima)
+  G.clasico = !!OPC.datos.clasico && !G.ciudad; G.objetivo = null; G.destino = null;   // 0.29: modo clásico
+  if (G.clasico) recalcular();
+  if (G.clasico) G.aviso = { txt: 'Modo clásico: toca el suelo para caminar y toca un monstruo para atacarlo', t: 4, chico: true };   // 0.25: hora del día y clima de la salida
   if (typeof MONT !== 'undefined') MONT.alEmpezar();   // 0.24: compañero (Homúnculo o Lobo) de la salida
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -110,6 +113,7 @@ function sumarMods() {
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
   if (typeof DESB !== 'undefined') sumar(DESB.mods());   // 0.19: arcana de la salida
   sumar(SERV.mods());     // comida del chef y mercenario contratado
+  if (G.clasico && !G.sinred && !G.ciudad) m.expPct = (m.expPct || 0) + 0.25;   // 0.29: el modo clásico es más lento: +25% de experiencia
   if (typeof TEMPO !== 'undefined') sumar(TEMPO.mods());   // 0.28: bono del evento de temporada
   if (typeof SINRED !== 'undefined') sumar(SINRED.mods());   // 0.27: bendición del Sacerdote del grupo
   if (typeof MONT !== 'undefined') sumar(MONT.mods());   // 0.24: Peco Peco, carro y compañero
@@ -386,9 +390,41 @@ function usarHabilidad(id, lv) {
 
 // ---- Bucle de la partida ----
 // 0.16: dirección del jugador; si la caminata automática está activa y hay guía, camina solo por el camino real (cualquier control lo cancela)
+// ---- 0.29 · Modo clásico: clic/toque para caminar y atacar, sin oleadas ----
+const clasico = () => !!(G && G.clasico && !G.sinred && !G.ciudad && !G.fin);
+function rangoClasico() {   // a qué distancia del objetivo te detienes para atacar: el alcance de tu golpe básico
+  const P = G.P, h = P.habs && P.habs.golpe ? habEf('golpe') : null;
+  return Math.max(46, Math.min(300, ((h && h.alcance) || 60) * (G.D.area || 1) * 0.85));
+}
+function clasicoClic(x, y) {   // (x, y) en coordenadas del mundo
+  if (!clasico()) return false;
+  let mejor = null, dm = Infinity;
+  for (const e of G.enemigos) { if (e.vida <= 0 || e.oculto) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < (e.m.tam || 12) + 16 && d < dm) { dm = d; mejor = e; } }
+  if (mejor) { G.objetivo = mejor; G.destino = null; G.textos.push({ x: mejor.x, y: mejor.y - 40, v: '¡Objetivo!', t: 0.6, hab: true }); }
+  else { G.objetivo = null; G.destino = { x, y }; }
+  return true;
+}
+function clasicoApunta() { const o = G.objetivo; return !!o && o.vida > 0 && Math.hypot(o.x - G.P.x, o.y - G.P.y) <= rangoClasico() + (o.m.tam || 12) + 14; }
+function clasicoDir() {
+  const P = G.P, o = G.objetivo;
+  if (o && (o.vida <= 0 || !G.enemigos.includes(o))) G.objetivo = null;
+  if (G.objetivo) {
+    const dx = o.x - P.x, dy = o.y - P.y, d = Math.hypot(dx, dy);
+    if (d > rangoClasico() + (o.m.tam || 12)) return { x: dx / d, y: dy / d };
+    return { x: 0, y: 0 };
+  }
+  if (G.destino) {
+    const dx = G.destino.x - P.x, dy = G.destino.y - P.y, d = Math.hypot(dx, dy);
+    if (!G.dpos || Math.hypot(P.x - G.dpos.x, P.y - G.dpos.y) > 3) G.dpos = { x: P.x, y: P.y, t: G.t };
+    if (d < 8 || G.t - G.dpos.t > 0.7) { G.destino = null; G.dpos = null; return { x: 0, y: 0 }; }   // llegaste o te atoraste en una pared
+    return { x: dx / d, y: dy / d };
+  }
+  return { x: 0, y: 0 };
+}
 function dirJuego() {
   const d = ENTRADA.dir();
-  if (d.x || d.y) { if (G.nav && G.nav.auto) G.nav.auto = false; return d; }
+  if (d.x || d.y) { if (G.nav && G.nav.auto) G.nav.auto = false; G.destino = null; G.objetivo = null; return d; }
+  if (clasico() && (G.objetivo || G.destino)) return clasicoDir();
   return (G.nav && G.nav.auto) ? NAV.pasoAuto() : d;
 }
 function actualizar(dt) {
@@ -417,6 +453,7 @@ function actualizar(dt) {
     const h = habEf(id); if (h.tipo === 'pasiva') continue;
     if (COMBATE.inmovil() || (COMBATE.silenciado() && !h.fis)) continue;   // aturdido/congelado no actúa; en silencio solo la magia se corta
     P.cds[id] = (P.cds[id] || 0) - dt;
+    if (clasico() && P.cds[id] <= 0 && ['cerca', 'arco', 'aura', 'proyectil', 'lluvia', 'muro', 'zona', 'trampa', 'halcon'].includes(h.tipo) && !clasicoApunta()) continue;   // 0.29: solo atacas lo que tocaste
     const sp = costoSP(id);
     if (P.cds[id] <= 0 && sp > P.sp) { if ((G.sinSP || 0) <= G.t) { G.sinSP = G.t + 6; G.textos.push({ x: P.x, y: P.y - 50, v: 'Sin SP', t: 1, miss: true }); } continue; }
     if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
@@ -664,6 +701,12 @@ function aparecerMonstruos(dt) {
     if (jefe.m.mvp) { efecto('mvp', P.x, P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
     G.aviso = { txt: (MONSTRUOS[j.id].mvp ? '¡Apareció el MVP ' : '¡Apareció ') + MONSTRUOS[j.id].nombre + '!', t: 3.5 };
   }
+  if (clasico()) {   // 0.29: población fija del campo, sin oleadas que crezcan
+    if (!G.pool) G.pool = [...new Set(G.mundo.oleadas.flatMap(o => o.ids))];
+    const pob = 34 + Math.min(16, Math.floor((G.P.nivel || 1) / 5));
+    if (G.enemigos.length < pob && G.pool.length) { G.aparecer += dt / 0.9; while (G.aparecer >= 1) { G.aparecer--; const e = crearMonstruo(elegir(G.pool)); if (e && typeof COMP !== 'undefined') G.aparecer -= Math.min(COMP.alCrear(e), 3); } }
+    return;
+  }
   if (G.enemigos.length >= 320) return;
   G.aparecer += dt * (1.2 + G.t / 25) * (1 + 0.1 * (G.mald || 0));
   let oleada = G.mundo.oleadas[0];
@@ -690,7 +733,7 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : 1 + G.t / 300) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / 300) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
   const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };

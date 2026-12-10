@@ -31,14 +31,16 @@ const ENTRADA = (() => {
     joy.dx = dx / R; joy.dy = dy / R;
     pomo.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }
+  let toque = null;   // 0.29: toque corto = clic del modo clásico
+  const clicClasico = (x, y) => { if (typeof clasicoClic === 'function' && G && G.clasico) { const q = RENDER.aMundo(x, y); clasicoClic(q.x, q.y); } };
   function soltar() { joy.id = null; joy.dx = joy.dy = 0; base.style.display = 'none'; }
   const capa = document.getElementById('juego');
   capa.addEventListener('touchstart', e => {
-    if (enJuego() && joy.id === null) { const t = e.changedTouches[0]; joy.id = t.identifier; poner(t.clientX, t.clientY); }
+    if (enJuego() && joy.id === null) { const t = e.changedTouches[0]; joy.id = t.identifier; poner(t.clientX, t.clientY); toque = { x: t.clientX, y: t.clientY, t: performance.now(), mov: 0 }; }
     e.preventDefault();
   }, { passive: false });
-  capa.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) mover(t.clientX, t.clientY); e.preventDefault(); }, { passive: false });
-  const fin = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) soltar(); };
+  capa.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { if (toque) toque.mov = Math.max(toque.mov, Math.hypot(t.clientX - toque.x, t.clientY - toque.y)); mover(t.clientX, t.clientY); } e.preventDefault(); }, { passive: false });
+  const fin = e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { if (toque && e.type === 'touchend' && toque.mov < 14 && performance.now() - toque.t < 260) clicClasico(toque.x, toque.y); toque = null; soltar(); } };
   capa.addEventListener('touchend', fin); capa.addEventListener('touchcancel', fin);
   // 0.26: zoom de la cámara con la rueda, las teclas + / − y el pellizco de dos dedos
   const ZOOM_MIN = 0.7, ZOOM_MAX = 1.6;
@@ -56,9 +58,9 @@ const ENTRADA = (() => {
   const finPellizco = e => { if (e.touches.length < 2) pellizco = null; };
   capa.addEventListener('touchend', finPellizco); capa.addEventListener('touchcancel', finPellizco);
   let raton = false;
-  capa.addEventListener('mousedown', e => { if (!enJuego()) return; raton = true; poner(e.clientX, e.clientY); });
-  window.addEventListener('mousemove', e => { if (raton) mover(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', () => { if (raton) { raton = false; soltar(); } });
+  capa.addEventListener('mousedown', e => { if (!enJuego()) return; raton = true; poner(e.clientX, e.clientY); toque = { x: e.clientX, y: e.clientY, t: performance.now(), mov: 0 }; });
+  window.addEventListener('mousemove', e => { if (raton) { if (toque) toque.mov = Math.max(toque.mov, Math.hypot(e.clientX - toque.x, e.clientY - toque.y)); mover(e.clientX, e.clientY); } });
+  window.addEventListener('mouseup', () => { if (raton) { raton = false; if (toque && toque.mov < 8 && performance.now() - toque.t < 400) clicClasico(toque.x, toque.y); toque = null; soltar(); } });
 
   let pausaMando = false;
   function dir() {
