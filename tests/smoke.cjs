@@ -569,6 +569,36 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     });
     if (v.sombreros !== 1 || !v.escudo || !v.todas || v.pixeles < 2000) throw new Error('sombrero/escudo visibles mal: ' + JSON.stringify(v));
   });
+  await paso('mochila: equipar lo mejor, filtros y vender sobrantes', async () => {
+    const r = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.class = 'swordman'; pj.baseLevel = 60; pj.jobLevel = 30; UI.aCiudad('prontera', 'plaza');
+      return null;
+    });
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const o = await page.evaluate(() => {
+      const pj = GUARDADO.pj, out = {}; pj.class = 'swordman'; pj.baseLevel = 20; pj.jobLevel = 30; pj.equipment = {}; pj.armaDada = true; pj.inventory = []; pj.cartas = {}; EQUIPO.asegurar();
+      const n = EQUIPO.nuevo, mala = n(1101), buena = n(1107), refinada = n(1101); refinada.r = 3; const candado = n(1201); candado.k = 1; const cartada = n(1201); cartada.c = ['poring'];
+      const staff = n(1601), escudo = n(2101), futura = n(1119);   // 1601: no es de espadachín; 1119: nivel 27
+      pj.equipment.rightHand = mala; pj.inventory.push(buena, refinada, candado, cartada, staff, escudo, n(1201), n(1201), futura, n(2301));
+      out.antes = pj.inventory.length;
+      const plan = EQUIPO.planMejor(); out.cambios = plan.cambios;
+      out.cambiados = EQUIPO.equiparMejor(); out.arma = pj.equipment.rightHand.id; out.escudo = pj.equipment.leftHand && pj.equipment.leftHand.id;
+      out.idempotente = EQUIPO.planMejor().cambios === 0;
+      out.maloVuelve = pj.inventory.includes(mala);
+      const venta = EQUIPO.planVenta(); out.venta = venta.map(i => i.id + (i.r ? '+' + i.r : ''));
+      out.protegidas = [refinada, candado, cartada, futura].every(i => !venta.includes(i)) && !venta.includes(pj.equipment.rightHand);
+      const z0 = CUENTA.datos.zeny; out.zeny = EQUIPO.venderBasura() - 0; out.dz = CUENTA.datos.zeny - z0;
+      out.quedan = pj.inventory.length; out.sinSobras = EQUIPO.planVenta().length === 0;
+      PANEL.cerrar(); EQUIPO.abrir('mochila'); out.filas = document.querySelectorAll('#pn-cuerpo .k-fila').length; out.botonesBarra = document.querySelectorAll('#pn-cuerpo .eq-tabs button').length;
+      PANEL.cerrar(); EQUIPO.limpieza('todo'); out.confirmar = !!document.querySelector('#pn-pie button'); PANEL.cerrar();
+      pj.class = 'novice'; pj.baseLevel = 30; pj.equipment = {}; pj.armaDada = false; pj.inventory = []; EQUIPO.asegurar();
+      return out;
+    });
+    console.log('   ', JSON.stringify(o));
+    if (!(o.cambios > 0) || o.arma !== 1107 || o.escudo !== 2101 || !o.idempotente || !o.maloVuelve) throw new Error('equipar lo mejor mal: ' + JSON.stringify(o));
+    if (!o.protegidas || o.venta.length < 3 || !(o.dz > 0) || !o.sinSobras || o.botonesBarra < 3 || !o.confirmar) throw new Error('vender sobrantes mal: ' + JSON.stringify(o));
+    await page.screenshot({ path: `${OUT}/19-mochila.png` });
+  });
   await paso('servicios de Prontera: almacén, misiones, correo, subasta, chef y mercenario', async () => {
     const r = await page.evaluate(async () => {
       const pj = GUARDADO.pj, out = {}; pj.correo = []; pj.correoHitos = []; pj.misiones = null; pj.comida = null; pj.mercenario = null; CUENTA.datos.zeny = 100000; CUENTA.datos.inventario = {};

@@ -169,6 +169,111 @@ const EQUIPO = (() => {
     return l.join(' · ');
   }
 
+
+  // ---- Equipar lo mejor y vender lo que sobra (0.15.5) ----
+  const MAGOS = ['mage', 'wizard', 'acolyte', 'priest'];
+  const PESO_MAGO = { int: 4, spMax: 0.2, spPct: 60, spRegen: 20 }, PESO_FIS = { str: 3, dex: 3, agi: 3, danoFis: 250 };
+  const PESO = { vit: 2, luk: 1, vidaMax: 0.1, vidaPct: 120, def: 3, mdef: 1.5, aspd: 150, crit: 100, esquiva: 100, dano: 250, hpRegen: 20, spRegen: 5, expPct: 50, zenyPct: 20, botin: 30, iman: 5, spMax: 0.05, spPct: 10, int: 0.5, str: 0.5, dex: 0.5, agi: 0.5 };
+  function valorMods(m, mago) {
+    let s = 0;
+    for (const k in m) {
+      const w = (mago ? PESO_MAGO[k] : PESO_FIS[k]) ?? PESO[k] ?? (/^(raza|tam|ele)_/.test(k) ? 60 : 0);
+      s += (+m[k] || 0) * w;
+    }
+    return s;
+  }
+  // Qué tan buena es una pieza para la clase del personaje (solo sirve para comparar piezas del mismo tipo)
+  function puntaje(it) {
+    const d = def(it.id), clase = claveClase(pj().class), mago = MAGOS.includes(clase);
+    let s = 0;
+    if (d.t === 'arma') {
+      s += atkArma(it) * (mago ? 0.5 : 1);
+      if ((clase === 'archer' || clase === 'hunter') && d.s === 'Bow') s += 1000;   // sus habilidades necesitan arco
+    } else s += (d.d + it.r) * 3 + d.m * 1.5;
+    if (d.mod) s += valorMods(d.mod, mago);
+    for (const c of it.c || []) if (CARTAS[c]) s += valorMods(CARTAS[c].mods, mago);
+    return s + (d.sl - (it.c || []).length) * 2;   // las ranuras libres valen un poco
+  }
+  const mejorDe = l => l.reduce((m, it) => (!m || puntaje(it) > puntaje(m) + 1e-9 ? it : m), null);
+  function planMejor() {   // qué debería llevar puesto el personaje (no cambia nada)
+    const p = asegurar(), E = {}; for (const s of SLOTS) E[s] = null;
+    const equipadas = []; for (const s of SLOTS) { const it = p.equipment[s]; if (it && !equipadas.includes(it)) equipadas.push(it); }
+    const pool = [...equipadas, ...p.inventory].filter(it => hechos(it) && puede(it).ok);
+    const tipo = (it, t) => def(it.id).t === t;
+    const armas = pool.filter(i => tipo(i, 'arma')), w1 = mejorDe(armas.filter(i => !def(i.id).d2)), w2 = mejorDe(armas.filter(i => def(i.id).d2)), sh = mejorDe(pool.filter(i => tipo(i, 'escudo')));
+    const A = (w1 ? puntaje(w1) : 0) + (sh ? puntaje(sh) : 0), B = w2 ? puntaje(w2) : 0;
+    if (w2 && B > A + 1e-9) E.rightHand = w2; else { E.rightHand = w1; E.leftHand = sh; }
+    const acc = pool.filter(i => tipo(i, 'acc')).sort((a, b) => puntaje(b) - puntaje(a));
+    E.accessory1 = acc[0] || null; E.accessory2 = acc[1] || null;
+    const resto = pool.filter(i => !['arma', 'escudo', 'acc'].includes(def(i.id).t)).sort((a, b) => puntaje(b) / def(b.id).l.length - puntaje(a) / def(a.id).l.length);
+    for (const it of resto) { const l = def(it.id).l; if (l.every(h => !E[h])) for (const h of l) E[h] = it; }
+    let cambios = 0; for (const s of SLOTS) if (E[s] !== p.equipment[s]) cambios++;
+    return { E, cambios };
+  }
+  function equiparMejor() {   // aplica el plan: lo que ya no te sirve vuelve a la mochila
+    const p = asegurar(), plan = planMejor(); if (!plan.cambios) return 0;
+    const puestas = new Set(Object.values(plan.E).filter(Boolean)), antes = new Set(SLOTS.map(s => p.equipment[s]).filter(Boolean));
+    for (const it of antes) if (!puestas.has(it)) p.inventory.push(it);
+    p.inventory = p.inventory.filter(it => !puestas.has(it));
+    p.equipment = plan.E; terminar(); return plan.cambios;
+  }
+  // Valiosa = no se vende sola: con candado, refinada, con cartas, con efectos especiales para tu clase o muy cara
+  const VALIOSA_PRECIO = 50000;
+  function valiosa(it) {
+    const d = def(it.id), p = pj();
+    if (it.k || it.r > 0 || (it.c && it.c.length) || d.p >= VALIOSA_PRECIO) return true;
+    if (d.mod && Object.keys(d.mod).some(k => k !== 'mdef') && puedeBase(it.id, p.class, 99).ok) return true;
+    return false;
+  }
+  function futuras() {   // de tu clase pero con nivel pedido mayor: se guarda la mejor de cada tipo
+    const p = pj(), mejor = {};
+    for (const it of p.inventory) {
+      if (!hechos(it) || puede(it).ok || !puedeBase(it.id, p.class, 99).ok) continue;
+      const d = def(it.id), k = d.t === 'arma' ? 'w' + d.s : d.t === 'acc' ? 'acc' : d.l.join();
+      if (!mejor[k] || puntaje(it) > puntaje(mejor[k])) mejor[k] = it;
+    }
+    return new Set(Object.values(mejor));
+  }
+  const valorVenta = it => Math.floor(precio(it.id) / 2) + it.r * 40;
+  function planVenta(plan = planMejor()) {   // piezas de la mochila que sobran (las que el plan pondría no se tocan)
+    const p = pj(), puestas = new Set(Object.values(plan.E).filter(Boolean)), fut = futuras();
+    return p.inventory.filter(it => hechos(it) && !puestas.has(it) && !valiosa(it) && !fut.has(it));
+  }
+  function venderLista(lista) {
+    const p = pj(); let z = 0;
+    for (const it of lista) { const i = p.inventory.indexOf(it); if (i >= 0) { p.inventory.splice(i, 1); z += valorVenta(it); } }
+    CUENTA.datos.zeny += z; GUARDADO.guardar(); if (z) AUDIO.sfx('ef_coin.wav', 0.8); return z;
+  }
+  const venderBasura = () => venderLista(planVenta());
+  function textoCambios(plan) {
+    const p = pj(), l = [], vistos = new Set();
+    for (const s of SLOTS) { const it = plan.E[s]; if (it && it !== p.equipment[s] && !vistos.has(it)) { vistos.add(it); l.push(`${NOMBRE_SLOT[s]}: ${nombre(it)}`); } }
+    return l;
+  }
+  // Ventana de confirmación: modo 'equipar' | 'vender' | 'todo'
+  function limpieza(modo) {
+    const p = asegurar(), plan = planMejor(), cambios = modo === 'vender' ? [] : textoCambios(plan), lista = modo === 'equipar' ? [] : planVenta(plan);
+    const total = lista.reduce((a, it) => a + valorVenta(it), 0), ciudad = !!(G && G.ciudad);
+    PANEL.abrir({ titulo: modo === 'equipar' ? 'Equipar lo mejor' : modo === 'vender' ? 'Vender lo que sobra' : 'Equipar lo mejor y vender lo que sobra',
+      texto: (cambios.length ? `Te pondrás ${cambios.length} pieza${cambios.length > 1 ? 's' : ''}. ` : modo !== 'vender' ? 'Ya llevas lo mejor para tu clase. ' : '') + (modo !== 'equipar' ? `Se venden ${lista.length} (${fmt(total)} z). No se venden las refinadas, con cartas, con candado, las especiales ni las muy caras.` : ''),
+      cuerpo: c => {
+        c.classList.add('lista-inv');
+        for (const t of cambios) { const d = document.createElement('div'); d.className = 'k-txt'; d.style.padding = '2px 8px'; d.textContent = '⬆ ' + t; c.appendChild(d); }
+        for (const it of lista.slice().sort((a, b) => valorVenta(b) - valorVenta(a))) fila(c, it, descr(it) + ` · ${fmt(valorVenta(it))} z`, [['🔒 Conservar', () => { it.k = 1; GUARDADO.guardar(); limpieza(modo); }]]);
+        if (modo !== 'equipar' && !lista.length) { const d = document.createElement('div'); d.className = 'k-txt'; d.style.padding = '8px'; d.textContent = 'No hay nada que vender.'; c.appendChild(d); }
+      },
+      opciones: [{ txt: modo === 'equipar' ? 'Equipar' : modo === 'vender' ? `Vender ${fmt(total)} z` : 'Equipar y vender', off: (modo === 'vender' && (!lista.length || !ciudad)) || (modo === 'equipar' && !cambios.length) || (modo === 'todo' && !cambios.length && (!lista.length || !ciudad)),
+        fn: () => {
+          let n = 0, z = 0;
+          if (modo !== 'vender') n = equiparMejor();
+          if (modo !== 'equipar' && ciudad) z = venderLista(planVenta());
+          aviso([n ? `Equipaste ${n} pieza${n > 1 ? 's' : ''}` : '', z ? `vendiste por ${fmt(z)} z` : ''].filter(Boolean).join(' · ') || 'Nada que hacer', 3);
+          PANEL.cerrar();
+        } }],
+      cerrar: 'Cancelar', alCerrar: () => abrir('mochila') });
+    if (modo !== 'equipar' && !ciudad) aviso('Vender solo se puede en la ciudad', 2.5);
+  }
+
   // ---- Ventana de Equipo (tecla Q): equipado, mochila y cartas ----
   let tabSel = 'equipado';
   function abrir(tab) {
@@ -209,16 +314,31 @@ const EQUIPO = (() => {
         [['Quitar', () => { quitar(s); repintar(); }], libres > 0 ? ['Carta', () => elegirCarta(it)] : null].filter(Boolean));
     }
   }
+  let filtroMochila = 'todo';
   function pintarMochila(l, p) {
     if (!p.inventory.length) { l.innerHTML = '<div class="k-txt" style="padding:8px">La mochila está vacía. Los monstruos sueltan equipo y puedes comprar en las tiendas de Prontera.</div>'; return; }
-    p.inventory.forEach((it, i) => {
-      if (!hechos(it)) return;
-      const ck = puede(it), libres = def(it.id).sl - it.c.length, vender = Math.floor(precio(it.id) / 2) + it.r * 40;
-      const b = [['Equipar', () => { equipar(i); repintar(); }, !ck.ok]];
+    const ciudad = !!(G && G.ciudad), plan = planMejor(), sobran = new Set(planVenta(plan)), puestas = new Set(Object.values(plan.E).filter(Boolean)), fut = futuras();
+    const barra = document.createElement('div'); barra.className = 'eq-tabs';
+    const bt = (t, fn, off, tip) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !!off; if (tip) b.title = tip; b.onclick = fn; barra.appendChild(b); };
+    bt('Equipar lo mejor', () => limpieza('equipar'), !plan.cambios, 'Elige lo mejor para tu clase entre lo que llevas puesto y la mochila');
+    bt(`Vender sobrantes (${sobran.size})`, () => limpieza('vender'), !sobran.size, ciudad ? 'Vende lo que no sirve (no toca lo valioso)' : 'Solo en la ciudad');
+    bt('Equipar y vender', () => limpieza('todo'), !plan.cambios && !sobran.size);
+    const sel = document.createElement('select');
+    for (const [k, t] of [['todo', 'Todo'], ['usables', 'Puedo usar'], ['mejoras', 'Mejoran mi equipo'], ['futuras', 'Para más adelante'], ['sobran', 'Sobrantes (basura)'], ['valiosas', 'Valiosas'], ['candado', 'Con candado']]) { const o = document.createElement('option'); o.value = k; o.textContent = t; sel.appendChild(o); }
+    sel.value = filtroMochila; sel.onchange = () => { filtroMochila = sel.value; repintar(); }; barra.appendChild(sel);
+    l.appendChild(barra);
+    const pasa = it => ({ todo: () => true, usables: () => puede(it).ok, mejoras: () => puestas.has(it), futuras: () => fut.has(it), sobran: () => sobran.has(it), valiosas: () => valiosa(it), candado: () => !!it.k }[filtroMochila] || (() => true))();
+    const orden = p.inventory.map((it, i) => ({ it, i })).filter(x => hechos(x.it) && pasa(x.it)).sort((a, b) => (puede(b.it).ok - puede(a.it).ok) || (puntaje(b.it) - puntaje(a.it)));
+    if (!orden.length) { const d = document.createElement('div'); d.className = 'k-txt'; d.style.padding = '8px'; d.textContent = 'Nada con ese filtro.'; l.appendChild(d); }
+    for (const { it } of orden) {
+      const ck = puede(it), libres = def(it.id).sl - it.c.length, vender = valorVenta(it), idx = () => p.inventory.indexOf(it);
+      const b = [['Equipar', () => { equipar(idx()); repintar(); }, !ck.ok]];
+      b.push([it.k ? '🔒' : '🔓', () => { it.k = it.k ? 0 : 1; GUARDADO.guardar(); repintar(); }]);
       if (libres > 0 && Object.keys(p.cartas).length) b.push(['Carta', () => elegirCarta(it)]);
-      if (G && G.ciudad) b.push([`Vender ${fmt(vender)} z`, () => { p.inventory.splice(i, 1); CUENTA.datos.zeny += vender; GUARDADO.guardar(); AUDIO.sfx('ef_coin.wav', 0.8); repintar(); }]);
-      fila(l, it, descr(it) + (ck.ok ? '' : ' · ✖ ' + ck.motivo), b);
-    });
+      if (G && G.ciudad) b.push([`Vender ${fmt(vender)} z`, () => { p.inventory.splice(idx(), 1); CUENTA.datos.zeny += vender; GUARDADO.guardar(); AUDIO.sfx('ef_coin.wav', 0.8); repintar(); }]);
+      const marca = puestas.has(it) ? '⬆ mejora tu equipo · ' : sobran.has(it) ? '🗑 sobra · ' : valiosa(it) ? '★ valiosa · ' : fut.has(it) ? '⏳ para más adelante · ' : '';
+      fila(l, it, marca + descr(it) + (ck.ok ? '' : ' · ✖ ' + ck.motivo), b);
+    }
   }
   function pintarCartas(l, p) {
     const ids = Object.keys(p.cartas);
@@ -309,5 +429,5 @@ const EQUIPO = (() => {
   }
   function hud() { const b = $('h-eq'); if (b) b.classList.toggle('puntos', false); }
   return { SLOTS, abrir, tienda, herrero, equipar, quitar, asegurar, alCambiarClase, mods, soltar, recibir, recibirCarta, insertar, refinar, costoRefino, quitarRefinoArma,
-           nombre, icono, descr, precio, puede, piezas, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
+           nombre, icono, descr, precio, puede, piezas, puntaje, planMejor, equiparMejor, planVenta, venderBasura, valiosa, limpieza, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
 })();

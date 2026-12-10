@@ -410,6 +410,11 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - **Vibración:** función `vibrar` en el puente de Java (`BRNative`), opción Apagada/Suave/Normal/Fuerte en Opciones (Controles); vibra al recibir golpe (más con jefes), subir de nivel y terminar la partida. En PC no hace nada.
 - *(El joystick fijo se descartó: el dueño no lo quiere.)*
 
+### 0.15.5 · Equipar lo mejor y vender sobrantes ✅
+- En Equipo → Mochila: **Equipar lo mejor** (elige por clase entre lo puesto y la mochila: arma 1 mano + escudo o 2 manos, armadura, capa, zapatos, sombreros, 2 accesorios; el arquero prefiere arco), **Vender sobrantes** y **Equipar y vender**, siempre con una ventana de confirmación que lista lo que se pone y lo que se vende (con botón «Conservar»).
+- **Nunca se vende** lo valioso: con candado 🔒, refinado, con cartas, con efectos especiales para tu clase, de precio ≥ 50 000, ni lo que pondría «Equipar lo mejor». De tu clase pero con nivel mayor se guarda la mejor de cada tipo («para más adelante»). Vender solo en la ciudad.
+- Filtros de la mochila (Todo · Puedo usar · Mejoran mi equipo · Para más adelante · Sobrantes · Valiosas · Con candado), orden por lo mejor y candado por pieza.
+
 ### 0.15.4 · Calidad de imagen: Clásica o Mejorada (upscaling)
 - Opción en Opciones, como en el D2 del dueño: **Clásica** (texturas originales de RO, por defecto) o **Mejorada** (versión ampliada con IA a 2× o 4×). Se puede cambiar en cualquier momento y se guarda en `ro-opciones`.
 - Sprites (monstruos, personaje por capas, NPC, efectos, interfaz): ampliarlos con un modelo para pixel art, sin tocar los originales; los de la opción Mejorada viven en carpetas aparte (`assets/hd/…`) y se cargan solo si se elige.
