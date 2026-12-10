@@ -86,7 +86,7 @@ const NAV = (() => {
     if (!G || G.modal) return;
     const l = destinos(); if (!l.length) return;
     const cats = CAT.filter(c => l.some(d => d.cat === c)); if (!cats.includes(catSel)) catSel = cats[0];
-    PANEL.abrir({ titulo: 'Navegación', texto: 'Elige un destino: te guiará una flecha por el camino.', cuerpo: c => {
+    PANEL.abrir({ navOrig: true, titulo: 'Navegación', texto: 'Elige un destino: te guiará una flecha por el camino.', cuerpo: c => {
       const tabs = document.createElement('div'); tabs.className = 'k-tabs'; tabs.style.justifyContent = 'center';
       for (const k of cats) { const b = document.createElement('button'); b.textContent = k; b.classList.toggle('activo', k === catSel); b.onclick = () => { catSel = k; PANEL.cerrar(); abrir(); }; tabs.appendChild(b); }
       const R = destinoObjetivo();

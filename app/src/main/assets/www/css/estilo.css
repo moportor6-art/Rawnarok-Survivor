@@ -301,3 +301,15 @@ body.hud-editando #hud-panel { display: block; }
 #hud-panel .hp-ayuda { margin: 2px 0; color: #aab; font-size: 11px; }
 #hud-panel button { pointer-events: auto; min-width: 0; min-height: 28px; margin: 0; padding: 0 8px; font-size: 12px; }
 @media (max-width: 560px) { #hud-panel .hp-cuerpo { grid-template-columns: 1fr; } #hud-panel { max-height: 44vh; } }
+
+/* 0.17.0: ventana de Navegación con las piezas originales de navigation_interface3 (botones, cierre, fondo inferior) */
+#panel.nav-orig .ro-cuerpo button, #panel.nav-orig .k-fila button, #panel.nav-orig #pn-pie button {
+  background: url(../assets/ui/navegacion/btn.png) center / 100% 100% no-repeat; border: 0; color: #1b2a55; font-weight: 700; image-rendering: pixelated; min-height: 30px; text-shadow: 0 1px 0 #fff;
+}
+#panel.nav-orig .ro-cuerpo button:hover, #panel.nav-orig #pn-pie button:hover { background-image: url(../assets/ui/navegacion/btn_over.png); }
+#panel.nav-orig .ro-cuerpo button:active, #panel.nav-orig #pn-pie button:active, #panel.nav-orig .ro-cuerpo button.activo { background-image: url(../assets/ui/navegacion/btn_press.png); color: #fff; text-shadow: 0 1px 0 #1b2a55; }
+#panel.nav-orig #pn-pie { background: url(../assets/ui/navegacion/pie.png) center / 100% 100% no-repeat; padding: 6px 10px; border-radius: 3px; }
+#panel.nav-orig #pn-pie button:last-child { background: url(../assets/ui/navegacion/cerrar.png) center / contain no-repeat; flex: none; min-width: 30px; width: 34px; height: 30px; margin: 0 auto; font-size: 0; }
+#panel.nav-orig #pn-pie button:last-child:hover { background-image: url(../assets/ui/navegacion/cerrar_over.png); }
+/* icono original de MVP junto al nombre del jefe */
+#h-jefe.mvp #h-jefe-nombre::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 4px; vertical-align: middle; background: url(../assets/ui/mvp.png) center / contain no-repeat; image-rendering: pixelated; }

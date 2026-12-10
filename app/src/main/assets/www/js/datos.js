@@ -59,6 +59,8 @@ const HABILIDADES = {
   kyrie:        { nombre: 'Kyrie Eleison',      tipo: 'escudo', absorbe: 30, cd: 12, max: 5, efecto: 'kyrie', esc: 0.6, sonido: 'priest_kyrie_eleison_a.wav', desc: 'Escudo que absorbe 30 de daño por nivel.' },
   // Asesino
   sonic:        { nombre: 'Sonic Blow',         tipo: 'cerca', fis: true, dano: 85, cd: 1.5, alcance: 95, max: 5, impacto: 'sonicblow', escImp: 0.6, sonido: 'assasin_sonicblow.wav', desc: 'Ráfaga de 8 cortes con las katar.' },
+  crossimpact:  { nombre: 'Cross Impact',       tipo: 'cerca', fis: true, dano: 140, cd: 2.6, alcance: 110, max: 5, impacto: 'crossimpact_t', escImp: 0.9, sonido: 'assasin_sonicblow.wav', desc: 'Guillotine Cross: 7 tajos cruzados con una potencia enorme (efecto original del cliente).' },
+  rollingcutter: { nombre: 'Rolling Cutter',    tipo: 'aura', fis: true, dano: 30, cd: 2.2, radio: 110, color: '#9ad0ff', max: 5, efecto: 'rollingcutter', esc: 1.1, sonido: 'assasin_sonicblow.wav', desc: 'Guillotine Cross: cuchillas giratorias a tu alrededor que cortan a todos los cercanos.' },
   venomdust:    { nombre: 'Venom Dust',         tipo: 'zona', dano: 6, veneno: 8, cd: 4, radio: 90, dura: 5, max: 5, efecto: 'venomdust', esc: 1.0, sonido: 'assasin_venomdust.wav', color: '#c86bff', desc: 'Nube venenosa que envenena el área.' },
   katar:        { nombre: 'Katar Mastery',      tipo: 'pasiva', mods: { crit: 0.04, danoFis: 0.04 }, max: 5, desc: '+4% crítico y +4% daño físico por nivel.' },
   // Herrero
@@ -80,7 +82,7 @@ const EVOLUCIONES = [
   { hab: 'stormgust', pasiva: 'srecovery', nombre: 'Storm Gust Polar' }, { hab: 'meteor', pasiva: 'srecovery', nombre: 'Meteor Storm Apocalíptico' }, { hab: 'vermilion', pasiva: 'srecovery', nombre: 'Lord of Vermilion Supremo' },
   { hab: 'blitz', pasiva: 'owl', nombre: 'Blitz Beat Fénix' }, { hab: 'landmine', pasiva: 'vulture', nombre: 'Land Mine Explosiva' }, { hab: 'claymore', pasiva: 'owl', nombre: 'Claymore Devastador' },
   { hab: 'magnus', pasiva: 'divine', nombre: 'Magnus Exorcismus Sagrado' }, { hab: 'sanctuary', pasiva: 'demonbane', nombre: 'Sanctuary Eterno' },
-  { hab: 'sonic', pasiva: 'katar', nombre: 'Sonic Blow Fantasma' }, { hab: 'venomdust', pasiva: 'katar', nombre: 'Venom Dust Plaga' },
+  { hab: 'sonic', pasiva: 'katar', nombre: 'Sonic Blow Fantasma' }, { hab: 'crossimpact', pasiva: 'katar', nombre: 'Cross Impact Letal' }, { hab: 'rollingcutter', pasiva: 'katar', nombre: 'Rolling Cutter Tormenta' }, { hab: 'venomdust', pasiva: 'katar', nombre: 'Venom Dust Plaga' },
   { hab: 'hammerfall', pasiva: 'overcharge', nombre: 'Hammer Fall Titán' },
 ];
 // 0.16.1: objetos del suelo (como en RO: Carne, Lupa, Botella de fuego) y descartes por subida
@@ -107,7 +109,7 @@ const CLASES = {
   highwizard:    { nombre: 'High Wizard',    base: 'mage',     habs: ['stormgust', 'meteor', 'vermilion'], desc: 'Wizard trascendente.', mods: { vidaMax: 80, dano: 0.15 } },
   sniper:        { nombre: 'Sniper',         base: 'archer',   habs: ['blitz', 'landmine', 'claymore'], desc: 'Cazador trascendente.', mods: { vidaMax: 260, dano: 0.12 } },
   highpriest:    { nombre: 'High Priest',    base: 'acolyte',  habs: ['magnus', 'sanctuary', 'kyrie'], desc: 'Sacerdote trascendente.', mods: { vidaMax: 120, dano: 0.12 } },
-  assassincross: { nombre: 'Assassin Cross', base: 'thief',    habs: ['sonic', 'venomdust', 'katar'], desc: 'Asesino trascendente.', mods: { vidaMax: 220, vel: 0.1, dano: 0.12 } },
+  assassincross: { nombre: 'Assassin Cross', base: 'thief',    habs: ['sonic', 'venomdust', 'katar', 'crossimpact', 'rollingcutter'], desc: 'Asesino trascendente.', mods: { vidaMax: 220, vel: 0.1, dano: 0.12 } },
   whitesmith:    { nombre: 'Whitesmith',     base: 'merchant', habs: ['hammerfall', 'adrenaline', 'maximize'], desc: 'Herrero trascendente.', mods: { vidaMax: 150, dano: 0.1 } },
 };
 const NIVEL_SEGUNDA_CLASE = 40;

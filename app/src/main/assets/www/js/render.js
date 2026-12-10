@@ -59,6 +59,20 @@ const RENDER = (() => {
     return fr.length * Math.max(50, S.ms[acc] || 100) / 1000;
   }
 
+  // 0.17.0: círculo mágico original de RO (magic_ring_a.bmp, luz aditiva) teñido del color de la habilidad o del aviso
+  const RING = Object.assign(new Image(), { src: 'assets/efectos/magic_ring_a.webp' }), RING_TINTE = {};
+  function anilloTinte(color) {
+    if (RING_TINTE[color]) return RING_TINTE[color];
+    if (!RING.complete || !RING.naturalWidth) return null;
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    x.drawImage(RING, 0, 0, 256, 256); x.globalCompositeOperation = 'multiply'; x.fillStyle = color; x.fillRect(0, 0, 256, 256);
+    return (RING_TINTE[color] = c);
+  }
+  function circuloMagico(px, py, r, color, rot, alfa) {
+    const im = anilloTinte(color); if (!im) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, Math.min(1, alfa));
+    ctx.translate(px, py); ctx.scale(1, 0.55); ctx.rotate(rot); ctx.drawImage(im, -r, -r, r * 2, r * 2); ctx.restore();
+  }
   function sombra(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
   function ojos(x, y, sep, r, dx, color = '#222') {
     ctx.fillStyle = color;
@@ -144,6 +158,17 @@ const RENDER = (() => {
     sombra(m.x, m.y + 2, 8);
     sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
   }
+  // 0.17.1: el mercenario: personaje original de RO (cuerpo + cabeza + arma) con su propio aspecto
+  const MERC_CFG = { arquero: { sexo: 'f', pelo: 9, colorPelo: 3, colorRopa: -1 }, lancero: { sexo: 'm', pelo: 4, colorPelo: 1, colorRopa: -1 }, espadachin: { sexo: 'm', pelo: 12, colorPelo: 5, colorRopa: -1 } };
+  function mercenario(m) {
+    const k = MERC[m.id]; sombra(m.x, m.y + 2, 10);
+    let acc = 0, t = 0, unaVez = false, dir = dirDe(m.dx, m.dy);
+    if (m.ataca > 0) { acc = 10; t = 0.35 - m.ataca; unaVez = true; } else if (m.anda > 0) { acc = 1; t = m.anda; }
+    const cfg = Object.assign({}, MERC_CFG[m.id], { armaK: k.arma });
+    PERSONAJE.dibujar(ctx, k.clase, acc, dir, t, m.x, m.y, unaVez, 0.6, cfg);
+    ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#d8f0ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+    ctx.strokeText('Mercenario', m.x, m.y + 18); ctx.fillText('Mercenario', m.x, m.y + 18);
+  }
   const CARGA = [0, 1, 2, 3].map(i => { const im = new Image(); im.src = `assets/ui/carga/${i}.webp`; return im; });
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
   function jugador(P) {
@@ -159,6 +184,7 @@ const RENDER = (() => {
     else if (P.ataca > 0) { acc = P.atkAcc; t = 0.35 - P.ataca; unaVez = true; dir = dirDe(P.fx, P.fy); }
     else if (P.anda > 0) { acc = 1; t = P.anda; }
     else if (G.t - P.ultAtk < GUARDIA) { acc = 4; t = G.t - P.ultAtk; dir = dirDe(P.fx, P.fy); }
+    else if (P.quieto > 1.5 && G.fin !== 'derrota') { acc = 2; t = 0; }   // 0.17.1: sentado (acción 2 de RO) mientras recuperas SP
     const listoPJ = PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez);
     if (P.escudo > 0) {   // Kyrie Eleison: burbuja de luz
       ctx.globalAlpha = 0.35 + Math.sin(G.t * 6) * 0.1; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2;
@@ -232,6 +258,13 @@ const RENDER = (() => {
   function efecto(f) {
     if (f.tipo === 'ro') { cuadroEf(f.ef, f.d - f.t, f.x, f.y, f.esc, false); return; }
     const k = f.t / f.d;
+    if (f.tipo === 'circulo') {   // círculo mágico al lanzar una habilidad de área: crece y se desvanece
+      const k = 1 - f.t / f.d; circuloMagico(f.x, f.y, f.r * (0.55 + k * 0.5), f.color, G.t * 3, 0.5 * (1 - k * k)); return;
+    }
+    if (f.tipo === 'linea') {   // flecha del mercenario arquero: un trazo rápido hasta el blanco
+      const k = f.t / f.d, hx = f.x + (f.x2 - f.x) * (1 - k), hy = f.y + (f.y2 - f.y) * (1 - k), a = Math.atan2(f.y2 - f.y, f.x2 - f.x);
+      ctx.save(); ctx.strokeStyle = '#f2e6b0'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(hx - Math.cos(a) * 14, hy - Math.sin(a) * 14); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore(); return;
+    }
     if (f.tipo === 'rayos') {   // rayos de luz dorados que cruzan la pantalla al lanzar una habilidad
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
       for (let i = 0; i < f.n; i++) {
@@ -290,6 +323,7 @@ const RENDER = (() => {
         ctx.lineCap = 'round'; ctx.globalAlpha = 0.25 + k * 0.4; ctx.strokeStyle = '#ff4a3a'; ctx.lineWidth = a.w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + dx * k, a.y + dy * k); ctx.stroke();
       } else {
         ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r, a.r * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke();
+        circuloMagico(a.x, a.y, a.r * 1.05, '#ff5a40', G.t * 1.4, 0.5 + k * 0.4);   // 0.17.0: círculo mágico original girando
         ctx.fillStyle = `rgba(255,90,60,${0.18 + k * 0.3})`; ctx.beginPath(); ctx.ellipse(a.x, a.y, a.r * k, a.r * 0.55 * k, 0, 0, 7); ctx.fill();
       }
       ctx.restore();
@@ -324,10 +358,11 @@ const RENDER = (() => {
     if (OPC.datos.cadaveres) for (const c of G.cadaveres) sprite(c.id, 4, c.dir, c.t, c.x, c.y, true, false, c.esc);   // animación de muerte
     vis.push(P);
     if (G.mascota) vis.push(G.mascota);
+    if (G.mercE) vis.push(G.mercE);
     if (G.npcs) for (const n of G.npcs) if (n.x > cx - 60 && n.x < cx + vw + 60 && n.y > cy - 40 && n.y < cy + vh + 120) vis.push({ npc: n, y: n.y });
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
+    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     if (G.nav && typeof NAV !== 'undefined') NAV.dibujar(ctx, P, G.t);
     for (const p of G.proyectiles) {

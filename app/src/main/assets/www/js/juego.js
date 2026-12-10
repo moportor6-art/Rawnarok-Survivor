@@ -59,7 +59,7 @@ function actualizarCiudad(dt) {
   const P = G.P, D = G.D;
   const dir = dirJuego();
   MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
-  moverMascota(dt);
+  moverMascota(dt); moverMerc(dt);
   NPC.actualizar();
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.vida = D.vidaMax; P.sp = D.spMax;
@@ -250,6 +250,7 @@ function habEf(id) {
 const evolucionesDisponibles = () => EVOLUCIONES.filter(e => { const P = G.P; return P.habs[e.hab] >= HABILIDADES[e.hab].max && (P.habs[e.pasiva] || 0) >= EVO_PASIVA_MIN && !(P.evo && P.evo[e.hab]); });
 function usarHabilidad(id, lv) {
   const h = habEf(id), P = G.P, D = G.D;
+  if (['aura', 'lluvia', 'zona', 'muro'].includes(h.tipo) && h.radio) G.fx.push({ tipo: 'circulo', x: P.x, y: P.y + 4, r: Math.min(h.radio * D.area, 170), color: h.color || '#7ab8ff', t: 0.55, d: 0.55 });   // 0.17.0
   let dano = (h.dano || 0) * (1 + 0.3 * (lv - 1));
   const ef = { lento: h.lento, veneno: h.veneno, empuje: h.empuje, aturdir: h.aturdir, impacto: h.impacto, escImp: h.escImp, sonImp: h.sonImp, el: COMBATE.elementoHab(id),
                congelar: id === 'coldbolt' ? 0.25 : id === 'stormgust' ? 0.2 : 0 };
@@ -385,7 +386,7 @@ function actualizar(dt) {
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
-  moverMascota(dt);
+  moverMascota(dt); moverMerc(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }
@@ -897,10 +898,35 @@ function revisarCombos() {
     recalcular();
   }
 }
+// ---- 0.17.1: mercenario contratado: se dibuja con su sprite de RO, te sigue y pelea solo ----
+const MERC = {
+  arquero:    { clase: 'hunter',   sexo: 'f', arma: 'hunter_Bow_f',        rango: 340, cd: 1.0,  melee: false, mult: 1.0, snd: '_hit_arrow.wav', imp: 'hit' },
+  lancero:    { clase: 'knight',   sexo: 'm', arma: 'knight_1hSpear_m',    rango: 52,  cd: 0.95, melee: true,  mult: 1.35, snd: 'ef_hit2.wav', imp: 'hit' },
+  espadachin: { clase: 'swordman', sexo: 'm', arma: 'swordman_1hSword_m',  rango: 46,  cd: 0.7,  melee: true,  mult: 1.1, snd: 'ef_hit2.wav', imp: 'hit' },
+};
+function moverMerc(dt) {
+  const k = G.merc && MERC[G.merc]; if (!k) { G.mercE = null; return; }
+  const P = G.P;
+  const m = G.mercE || (G.mercE = { id: G.merc, x: P.x + 30, y: P.y + 14, anda: 0, dx: 0, dy: 1, cd: 0.5, ataca: 0 });
+  m.cd -= dt; m.ataca = Math.max(0, m.ataca - dt);
+  let t = null, td = 1e9;
+  for (const e of G.enemigos) { if (e.vida <= 0) continue; const d = Math.hypot(e.x - m.x, e.y - m.y); if (d < td && Math.hypot(e.x - P.x, e.y - P.y) < 300) { td = d; t = e; } }
+  if (t && Math.hypot(P.x - m.x, P.y - m.y) < 460) {
+    m.dx = t.x - m.x; m.dy = t.y - m.y;
+    if (td > k.rango * 0.9) {   // acercarse hasta tener alcance
+      const v = G.D.vel * 1.15 * dt, l = td || 1; MAPA.mover(m, m.dx / l * v, m.dy / l * v); m.anda += dt;
+    } else m.anda = 0;
+    if (td <= k.rango && m.cd <= 0) {
+      m.cd = k.cd; m.ataca = 0.35;
+      golpear(t, (10 + P.nivel * 2) * k.mult, true, { impacto: k.imp, sonImp: k.snd });
+      if (!k.melee) G.fx.push({ tipo: 'linea', x: m.x, y: m.y - 22, x2: t.x, y2: t.y - 14, t: 0.12, d: 0.12 });
+    }
+  } else moverSeguidor(m, dt, -1.7);
+}
 // ---- Mascota: como en RO, te sigue a unos pasos, pasea cerca cuando te detienes y respeta las paredes ----
-function moverMascota(dt) {
-  const m = G.mascota, P = G.P;
-  if (!m) return;
+function moverMascota(dt) { if (G.mascota) moverSeguidor(G.mascota, dt, 1); }
+function moverSeguidor(m, dt, lado) {
+  const P = G.P;
   m.pensar = (m.pensar || 0) - dt;
   const lejos = Math.hypot(P.x - m.x, P.y - m.y);
   if (lejos > 420 || (m.atasco || 0) > 1.5) {   // muy lejos o atorada: aparece a tu lado
@@ -908,16 +934,16 @@ function moverMascota(dt) {
     for (let k = 0; k < 8; k++) { const x = P.x + Math.cos(a + k) * 36, y = P.y + Math.sin(a + k) * 26; if (MAPA.libre(x, y)) { m.x = x; m.y = y; break; } }
     m.atasco = 0; m.meta = null; return;
   }
-  const andando = ENTRADA.dir().x || ENTRADA.dir().y;
+  const andando = P.anda > 0;
   if (andando) {
     // detrás de ti, un poco a un lado
     const l = Math.hypot(P.dx, P.dy) || 1;
-    m.meta = { x: P.x - P.dx / l * 40 - P.dy / l * 16, y: P.y - P.dy / l * 30 + P.dx / l * 12 };
+    m.meta = { x: P.x - P.dx / l * 40 * Math.abs(lado) - P.dy / l * 16 * lado, y: P.y - P.dy / l * 30 * Math.abs(lado) + P.dx / l * 12 * lado };
   } else if (!m.meta || m.pensar <= 0) {
     // quieto: cada pocos segundos elige un lugar cerca de ti para pasear (o se queda)
     m.pensar = 2 + Math.random() * 3;
     const a = Math.random() * Math.PI * 2, r = 28 + Math.random() * 34;
-    m.meta = Math.random() < 0.7 ? { x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r * 0.75 } : { x: m.x, y: m.y };
+    m.meta = Math.random() < 0.7 ? { x: P.x + Math.cos(a) * r * Math.abs(lado), y: P.y + Math.sin(a) * r * 0.75 * Math.abs(lado) } : { x: m.x, y: m.y };
   }
   const dx = m.meta.x - m.x, dy = m.meta.y - m.y, d = Math.hypot(dx, dy);
   if (d > 6) {

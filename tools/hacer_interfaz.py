@@ -31,6 +31,7 @@ HABS = dict(golpe='nv_basic', primeros='nv_firstaid', bash='sm_bash', magnum='sm
             vermilion='wz_vermilion', blitz='ht_blitzbeat', landmine='ht_landmine', claymore='ht_claymoretrap', magnus='pr_magnus',
             sanctuary='pr_sanctuary', kyrie='pr_kyrie', sonic='as_sonicblow', venomdust='as_venomdust', katar='as_katar',
             hammerfall='bs_hammerfall', adrenaline='bs_adrenaline', maximize='bs_maximize',
+            crossimpact='gc_crossimpact', rollingcutter='gc_rollingcutter',   # 0.17.0
             # pasivas de la 0.11.4
             recuperacion='sm_recovery', srecovery='mg_srecovery', owl='ac_owl', vulture='ac_vulture', demonbane='al_demonbane', divine='al_dp', overcharge='mc_overcharge')
 for k, v in HABS.items(): img(U + f'item/{v}.bmp').save(os.path.join(OUT, 'hab', k + '.png'))

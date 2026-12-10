@@ -112,14 +112,15 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       // qué acción se dibuja: espía a PERSONAJE.dibujar
       const orig = PERSONAJE.dibujar; let acc = null;
       PERSONAJE.dibujar = (ctx, cl, a, ...r) => { acc = a; return orig(ctx, cl, a, ...r); };
-      const P = G.P, guardado = { ataca: P.ataca, herido: P.herido, anda: P.anda, ultAtk: P.ultAtk };
+      const P = G.P, guardado = { ataca: P.ataca, herido: P.herido, anda: P.anda, ultAtk: P.ultAtk, quieto: P.quieto };
       Object.assign(P, { ataca: 0, herido: 0, anda: 0.4, ultAtk: G.t - 0.2 }); RENDER.dibujar(); const andando = acc;
       Object.assign(P, { anda: 0, ultAtk: G.t - 0.2 }); RENDER.dibujar(); const guardia = acc;
-      Object.assign(P, { anda: 0, ultAtk: G.t - 2 }); RENDER.dibujar(); const despues = acc;
+      Object.assign(P, { anda: 0, ultAtk: G.t - 2, quieto: 0.2 }); RENDER.dibujar(); const despues = acc;
+      Object.assign(P, { quieto: 3 }); RENDER.dibujar(); const sentado = acc;
       PERSONAJE.dibujar = orig; Object.assign(P, guardado);
-      return { quieto, andando, guardia, despues };
+      return { quieto, andando, guardia, despues, sentado };
     });
-    if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0) throw new Error('animación mal: ' + JSON.stringify(r));
+    if (!r.quieto || r.andando !== 1 || r.guardia !== 4 || r.despues !== 0 || r.sentado !== 2) throw new Error('animación mal: ' + JSON.stringify(r));
   });
   await paso('pausa', async () => { for (let i = 0; i < 30 && await page.isVisible('#subir'); i++) { await page.click('#subir-ops .tarjeta, #subir-ops button, #subir-ops > *').catch(() => {}); await page.waitForTimeout(150); } while (await page.isVisible('#subir')) { await page.click('#subir-ops > *').catch(() => {}); await page.waitForTimeout(150); }
     for (let i = 0; i < 30; i++) {   // cierra lo que haya abierto (subidas de nivel y el cofre del MVP) antes de pausar
@@ -354,8 +355,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (tabs.join() !== 'mejoras,renacer') throw new Error('pestañas de la Kafra: ' + tabs);
     await page.click('#k-volver');
     if (await page.evaluate(() => G.modal)) throw new Error('la Kafra no volvió a la ciudad');
-    const g = await page.evaluate(() => { const n = G.npcs.find(n => n.rol === 'proximamente'); NPC.hablar(n); return document.getElementById('pn-texto').textContent; });
-    if (!/Próximamente|próxima/i.test(g)) throw new Error('sin Próximamente: ' + g);
+    const g = await page.evaluate(() => { const n = G.npcs.find(n => n.rol === 'rumor'); NPC.hablar(n); return document.getElementById('pn-texto').textContent; });   // 0.17.1: ya nadie dice "Próximamente"
+    if (!g || /Próximamente|próxima versión/i.test(g)) throw new Error('rumor mal: ' + g);
     await page.keyboard.press('Escape');
     await page.keyboard.press('KeyN'); await page.waitForSelector('#panel', { state: 'visible' });
     await page.screenshot({ path: `${OUT}/12c-navegacion.png` });
@@ -805,6 +806,45 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (r.mald !== 3 || !r.vida || !r.recomp || r.nMvp < 6 || r.nJefe < 4 || !r.lin || !r.panel) throw new Error('cofres/maldición mal: ' + JSON.stringify(r));
     await page.screenshot({ path: `${OUT}/20-cofre.png` });
     await page.evaluate(() => { PANEL.cerrar(); OPC.poner('maldicion', 0); });
+  });
+  await paso('0.17: Cross Impact, Rolling Cutter, mercenario, sentado, círculos mágicos y NPCs con función', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const r = await page.evaluate(async () => {
+      const o = {}, P = G.P;
+      o.efectos = ['crossimpact', 'crossimpact_t', 'rollingcutter'].every(k => window.EFECTOS[k] && window.EFECTOS[k].cuadros.length > 5);
+      o.habs = CLASES.assassincross.habs.includes('crossimpact') && CLASES.assassincross.habs.includes('rollingcutter') && !!HABILIDADES.crossimpact && !!HABILIDADES.rollingcutter;
+      P.clase = 'assassincross'; for (const id of ['crossimpact', 'rollingcutter']) P.habs[id] = 3;
+      G.enemigos.length = 0; for (let i = 0; i < 3; i++) { crearMonstruo('poring'); } G.enemigos.forEach((e, i) => { e.x = P.x + 40 + i * 10; e.y = P.y + 10; e.vida = e.vidaMax = 99999; });
+      const v0 = G.enemigos.reduce((a, e) => a + e.vida, 0);
+      usarHabilidad('crossimpact', 3); usarHabilidad('rollingcutter', 3);
+      o.dano = G.enemigos.reduce((a, e) => a + e.vida, 0) < v0; o.circulo = G.fx.some(f => f.tipo === 'circulo');
+      // mercenario
+      G.enemigos.forEach(e => { e.x = P.x + 150; e.y = P.y; e.vida = e.vidaMax = 99999; });
+      G.merc = 'arquero'; const v1 = G.enemigos.reduce((a, e) => a + e.vida, 0);
+      for (let i = 0; i < 90; i++) moverMerc(1 / 30);
+      o.merc = !!G.mercE && G.enemigos.reduce((a, e) => a + e.vida, 0) < v1;
+      for (const m of ['lancero', 'espadachin']) { G.merc = m; G.mercE = null; for (let i = 0; i < 10; i++) moverMerc(1 / 30); o[m] = !!G.mercE; }
+      G.merc = 'espadachin'; P.quieto = 3; o.sentado = true;
+      return o;
+    });
+    if (!r.efectos || !r.habs || !r.dano || !r.circulo || !r.merc || !r.lancero || !r.espadachin) throw new Error('0.17 mal: ' + JSON.stringify(r));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/21-merc-circulo.png` });
+    await page.evaluate(() => { G.merc = null; G.mercE = null; G.P.quieto = 0; });
+    // NPCs: ninguno queda en "Próximamente"; el guía y el rumor abren su ventana; la ventana de Navegación usa las piezas originales
+    await page.evaluate(() => { UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => MAPA.listo && G && G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const n = await page.evaluate(() => {
+      const o = { prox: G.npcs.filter(x => x.rol === 'proximamente').length, roles: [...new Set(G.npcs.map(x => x.rol))].sort().join() };
+      const g = G.npcs.find(x => x.rol === 'guia'), ru = G.npcs.find(x => x.rol === 'rumor');
+      NPC.hablar(g); o.guia = G.modal === 'panel' && /objetivo/i.test(document.getElementById('pn-texto').textContent); PANEL.cerrar();
+      NPC.hablar(ru); o.rumor = G.modal === 'panel' && document.getElementById('pn-texto').textContent.length > 20; PANEL.cerrar();
+      NAV.abrir(); o.nav = document.getElementById('panel').classList.contains('nav-orig'); return o;
+    });
+    await page.screenshot({ path: `${OUT}/22-navegacion.png` });
+    await page.evaluate(() => PANEL.cerrar());
+    if (n.prox || !n.guia || !n.rumor || !n.nav) throw new Error('NPC/Navegación mal: ' + JSON.stringify(n));
   });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });

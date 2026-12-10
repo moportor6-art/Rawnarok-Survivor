@@ -40,7 +40,8 @@ const PERSONAJE = (() => {
   }
   const actual = () => confPj() || BASE;
   function capas(clase, c = actual()) {
-    return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: armaVisible(clase, c) || D.arma[clase + '_' + c.sexo] };
+    const ak = c.armaK && window.PJ_ARM && window.PJ_ARM.capas[c.armaK];   // 0.17.1: arma fija (mercenario)
+    return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: (ak && (ak.__o || (ak.__o = Object.assign({}, ak, { pal: ak.pal + OFA })))) || armaVisible(clase, c) || D.arma[clase + '_' + c.sexo] };
   }
   // 0.15.2: el arma equipada se ve en la mano (si la clase tiene sprite de ese tipo); si no, la clásica de la clase
   function armaVisible(clase, c) {

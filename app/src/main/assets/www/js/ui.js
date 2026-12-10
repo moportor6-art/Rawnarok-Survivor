@@ -440,6 +440,7 @@ const UI = (() => {
     $('h-aviso').classList.toggle('chico', !!(G.aviso && G.aviso.chico));
     const j = G.jefe && G.jefe.vida > 0 && G.jefe.visto ? G.jefe : null;
     $('h-jefe').style.display = j ? 'block' : 'none';
+    $('h-jefe').classList.toggle('mvp', !!(j && j.m.mvp));
     if (j) { $('h-jefe-nombre').textContent = (j.m.mvp ? 'MVP ' : '') + j.m.nombre; $('h-jefe-vida').style.width = (j.vida / j.vidaMax * 100) + '%'; }
     $('h-aviso').textContent = G.aviso ? G.aviso.txt : '';
     // Banner de zona al entrar a un mapa

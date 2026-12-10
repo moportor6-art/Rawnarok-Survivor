@@ -6,6 +6,7 @@ const PANEL = (() => {
   function abrir(o) {   // { titulo, sprite, texto, cuerpo(div), opciones: [{ txt, fn, off }], cerrar: texto del botón de salir }
     if (!G) return;
     G.modal = 'panel'; ENTRADA.soltar(); alCerrar = o.alCerrar || null;
+    $('panel').classList.toggle('nav-orig', !!o.navOrig);   // 0.17.0: ventana de Navegación con las piezas originales
     $('pn-titulo').textContent = o.titulo || '';
     const cv = $('pn-ret'); cv.style.display = o.sprite ? '' : 'none';
     if (o.sprite) RENDER.miniatura(cv, o.sprite, 0);
@@ -64,7 +65,17 @@ const NPC = (() => {
     else if (n.nombre === 'Auction Hall Guide') n.rol = 'subasta', n.cat = 'Servicios';
     else if (n.nombre === 'Chef Assistant') n.rol = 'cocinero', n.cat = 'Servicios';
     else if (n.nombre === 'Mercenary Manager') n.rol = 'mercenario', n.cat = 'Servicios';
-    else n.rol = 'proximamente', n.cat = 'Otros';
+    // 0.17.1: los que antes decían "Próximamente" ahora tienen función
+    else if (/^(Guard|Guide|Knight|Old Soldier|Chief Officer)$/.test(n.nombre)) n.rol = 'guia', n.cat = 'Servicios';
+    else if (/Gate-Guide$/.test(n.nombre)) n.rol = 'guia', n.cat = 'Servicios', n.puerta = { South: 'prt_fild08', West: 'pay_fild08', East: 'moc_fild17', North: 'glast_01' }[n.nombre.split(' ')[0]];
+    else if (/^(Milk Vendor|Vendor from Milk Ranch|Fruit Gardener|Vegetable Gardener|Butcher|Flower Girl|Flower Lady|Gift Merchant|Doll Supplier|Apprentice Craftsman)$/.test(n.nombre)) n.rol = 'vendedor', n.cat = 'Comerciantes';
+    else if (/^Mercenary (Merchant|Switch)$/.test(n.nombre)) n.rol = 'mercenario', n.cat = 'Servicios';
+    else if (/^(Peco Peco Breeder|Pet Enthusiast)$/.test(n.nombre)) n.rol = 'mascotas', n.cat = 'Servicios';
+    else if (n.nombre === 'Grand Master' || n.nombre === 'New Guild Master') n.rol = 'logros', n.cat = 'Servicios';
+    else if (n.nombre === 'Maroll Battle Recruiter') n.rol = 'records', n.cat = 'Servicios';
+    else if (n.nombre === 'Ash-Vacuum Warper') n.rol = 'viajero', n.cat = 'Servicios';
+    else if (n.nombre === 'Sign Post') n.rol = 'letrero', n.cat = 'Servicios';
+    else n.rol = 'rumor', n.cat = 'Otros';
     return n;
   }
   function construir() {
@@ -133,9 +144,51 @@ const NPC = (() => {
           { txt: 'Mi equipo', fn: () => { PANEL.cerrar(); EQUIPO.abrir(); } },
         ] }));
       case 'maestro': return maestro(n, base);
+      case 'guia': return guia(n, base);
+      case 'rumor': return rumor(n, base);
+      case 'logros':
+        return PANEL.abrir(Object.assign(base, { texto: `Los héroes dejan huella. Llevas ${LOGROS.logrados()} de ${LOGROS.total()} logros.`, opciones: [{ txt: 'Ver mis logros', fn: () => { PANEL.cerrar(); LOGROS.abrir(); } }] }));
+      case 'records': return records(n, base);
+      case 'viajero':
+        return PANEL.abrir(Object.assign(base, { texto: 'Te llevo a cualquier mundo que ya conozcas. Elige tu destino.', opciones: [{ txt: 'Elegir mundo', fn: () => { PANEL.cerrar(); G.modal = 'mundos'; UI.mundos(); } }] }));
+      case 'letrero':
+        return PANEL.abrir(Object.assign(base, { texto: 'Prontera, capital del reino de Rune-Midgard. Las puertas llevan a los campos de batalla.', opciones: [{ txt: 'Abrir Navegación', fn: () => { PANEL.cerrar(); NAV.abrir(); } }] }));
       default:
         return PANEL.abrir(Object.assign(base, { texto: PROXIMAMENTE[(n.nombre.length + Math.floor(n.x)) % PROXIMAMENTE.length] }));
     }
+  }
+  // ---- 0.17.1: guías, rumores y récords ----
+  const ELEM_ES = { Neutral: 'Neutro', Water: 'Agua', Earth: 'Tierra', Fire: 'Fuego', Wind: 'Viento', Poison: 'Veneno', Holy: 'Sagrado', Dark: 'Sombra', Ghost: 'Fantasma', Undead: 'No-muerto' };
+  const DEBIL = { Water: 'Viento', Wind: 'Tierra', Earth: 'Fuego', Fire: 'Agua', Undead: 'Sagrado o Fuego', Dark: 'Sagrado' };
+  function puertaDe(mundo) {
+    const p = CIUDADES.prontera.puertas.find(p => p.mundo === mundo), q = p && (MAPA.datos.puntos || {})[p.punto];
+    return q ? { nombre: p.nombre, x: q[0], y: q[1], puerta: true } : null;
+  }
+  function guia(n, base) {
+    const R = NAV.destinoObjetivo(), ob = R && R.ob, w = ob && MUNDOS.find(m => m.id === ob.mundo), rg = w && NIVELES_MUNDO[w.id];
+    const opciones = [];
+    let texto = n.puerta ? `Esta es la puerta que lleva a ${MUNDOS.find(m => m.id === n.puerta).nombre}. ` : '¡Saludos, aventurero! ';
+    if (ob) texto += `Tu siguiente objetivo: ${ob.nombre} (${ob.motivo.toLowerCase()})${rg ? `, nivel recomendado ${rg[0]}-${rg[1]}; tú tienes ${GUARDADO.pj.baseLevel}` : ''}.`;
+    if (n.puerta) { const d = puertaDe(n.puerta); if (d) opciones.push({ txt: 'Llévame a esta puerta', fn: () => { PANEL.cerrar(); NAV.ir(d, false); } }, { txt: 'Camina conmigo hasta ahí', fn: () => { PANEL.cerrar(); NAV.ir(d, true); } }); }
+    if (R && R.d) opciones.push({ txt: 'Guíame a mi objetivo', fn: () => { PANEL.cerrar(); NAV.irObjetivo(false); } }, { txt: 'Camina solo hacia mi objetivo', fn: () => { PANEL.cerrar(); NAV.irObjetivo(true); } });
+    PANEL.abrir(Object.assign(base, { texto, opciones }));
+  }
+  function rumor(n, base) {
+    const R = NAV.objetivo(), w = R && MUNDOS.find(m => m.id === R.mundo), L = [];
+    if (w) {
+      const ids = [...new Set(w.oleadas.flatMap(o => o.ids))].filter(i => MONSTRUOS[i]), id = ids[Math.floor(Math.random() * ids.length)], d = id && MOB_RO[id], mj = w.jefes[Math.floor(Math.random() * w.jefes.length)];
+      if (d) L.push(`Dicen que en ${w.nombre} abundan los ${MONSTRUOS[id].nombre}: elemento ${ELEM_ES[d.e] || d.e}${DEBIL[d.e] ? ', débiles contra ' + DEBIL[d.e] : ''}.`);
+      if (mj && MOB_RO[mj.id] && MONSTRUOS[mj.id]) { const j = MOB_RO[mj.id]; L.push(`Allí te espera ${MONSTRUOS[mj.id].nombre} (${ELEM_ES[j.e] || j.e}${DEBIL[j.e] ? ', débil contra ' + DEBIL[j.e] : ''}) hacia el minuto ${Math.floor(mj.t / 60)}.`); }
+      const rg = NIVELES_MUNDO[w.id]; if (rg) L.push(`Para ${w.nombre} se recomienda nivel ${rg[0]}-${rg[1]}. ${GUARDADO.pj.baseLevel >= rg[0] ? 'Ya estás en el rango.' : 'Aún te falta entrenar.'}`);
+    }
+    L.push('Un jefe suelta cofres con varios premios; la Maldición los hace más generosos.', 'Mata al jefe y recoge la Lupa: atrae todo el botín del suelo.', 'Si una habilidad llega al máximo y aprendes su pasiva, evoluciona.', 'Sentarse un rato recupera el SP más rápido.');
+    PANEL.abrir(Object.assign(base, { texto: L[(Math.floor(Math.random() * 999) + n.nombre.length) % L.length] }));
+  }
+  function records(n, base) {
+    const rec = GUARDADO.pj.records || {};
+    PANEL.abrir(Object.assign(base, { texto: 'Tus hazañas en los campos de batalla:', cuerpo: c => {
+      for (const m of MUNDOS) { const r = rec[m.id] || {}, f = document.createElement('div'); f.className = 'k-fila'; f.textContent = `${r.gano ? '✔' : '·'} ${m.nombre}: ${r.gano ? 'superado' : 'sin superar'}${r.kills ? ' · ' + r.kills + ' bajas' : ''}`; c.appendChild(f); }
+    }, cerrar: 'Listo' }));
   }
   // El Instructor devuelve tus puntos de estadística por zeny (nivel base × 100)
   function reinicio(n, base) {
