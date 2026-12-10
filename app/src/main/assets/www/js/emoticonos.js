@@ -20,7 +20,9 @@ const EMO = (() => {
   }
   function icono(cv, id) {   // miniatura centrada y reducida para caber en el botón
     const d = D(), c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
-    const f = d.acciones[id], q = cuadro(id, Math.floor(f.length * 0.45)); if (!q) return;
+    const f = d.acciones[id]; let q = null, mejor = 0;   // el cuadro más grande de la animación
+    for (let i = 0; i < f.length; i++) { const z = cuadro(id, i); if (z && z[2] * z[3] > mejor) { mejor = z[2] * z[3]; q = z; } }
+    if (!q) return;
     const e = Math.min(1, (cv.width - 4) / q[2], (cv.height - 4) / q[3]);
     c.imageSmoothingEnabled = false;
     c.drawImage(hoja, q[0], q[1], q[2], q[3], (cv.width - q[2] * e) / 2, (cv.height - q[3] * e) / 2, q[2] * e, q[3] * e);

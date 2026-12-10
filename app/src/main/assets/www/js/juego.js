@@ -35,7 +35,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   G.mapa = mapa;
   G.mundo = MUNDOS.find(m => m.id === mapa) || MUNDOS[0];
   const mc = CUENTA.mods();
-  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
+  G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.arc = typeof DESB !== 'undefined' ? DESB.activa() : ''; G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -70,7 +70,10 @@ function actualizarCiudad(dt) {
     const q = pts[p.punto]; if (!q) continue;
     const d = Math.hypot(P.x - q[0], P.y - q[1]);
     if (d < 120 && !G.aviso) G.aviso = { txt: p.nombre, t: 0.3, chico: true };
-    if (d < 30 && G.t > 1.5) return UI.irAMundo(p.mundo, p.llegada);
+    if (d < 30 && G.t > 1.5) {
+      if (typeof DESB !== 'undefined' && !DESB.mundoAbierto(p.mundo)) { if (!G.aviso || G.aviso.txt[0] !== '🔒') G.aviso = { txt: '🔒 ' + p.nombre + ': ' + DESB.requisitoMundo(p.mundo), t: 2.5, chico: true }; continue; }
+      return UI.irAMundo(p.mundo, p.llegada);
+    }
   }
   for (const p of C.cerradas) {
     const q = pts[p.punto]; if (!q) continue;
@@ -100,6 +103,7 @@ function sumarMods() {
   for (const cb of combosActivos()) sumar(cb.mods);   // combos de cartas
   sumar(CUENTA.mods());   // mejoras de la Kafra, mascota y Renacer
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
+  if (typeof DESB !== 'undefined') sumar(DESB.mods());   // 0.19: arcana de la salida
   sumar(SERV.mods());     // comida del chef y mercenario contratado
   sumar(BEST.mods());     // 0.18: mundos completos de la enciclopedia
   return m;
@@ -164,6 +168,7 @@ function masCercanos(x, y, n, maxD = 420) {
 // ---- Daño ----
 function golpear(e, base, fis, ef = {}) {
   if (e.vida <= 0) return;
+  e.agro = true;   // 0.19: un pasivo herido te persigue
   const D = G.D;
   const cb = COMBATE.golpe(e, fis, ef);
   if (cb.fallo) { G.textos.push({ x: G.P.x, y: G.P.y - 26, v: 'Miss', t: 0.6, miss: true }); return; }   // Ceguera
@@ -188,6 +193,7 @@ function golpear(e, base, fis, ef = {}) {
   if (e.vida <= 0) morir(e);
 }
 function morir(e) {
+  if (typeof COMP !== 'undefined') COMP.alMorir(e);
   G.muertes++; BEST.contar(e); LOGROS.contar('muertes'); if (e.m.mvp) LOGROS.contar('mvp', e.spr);
   AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7, 'monstruo');
   const dur = RENDER.duracion(e.spr, 4);   // el monstruo hace su animación de muerte
@@ -424,6 +430,7 @@ function actualizar(dt) {
   }
 
   aparecerMonstruos(dt);
+  if (typeof SEGADOR !== 'undefined') SEGADOR.actualizar(dt);
   armarRejilla();
 
   // Monstruos
@@ -434,8 +441,15 @@ function actualizar(dt) {
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
     if (e.m.mvp && COMBATE.mvp(e, dt)) continue;           // ataques de MVP (0.14.2)
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
+    if (typeof COMP !== 'undefined' && COMP.paso(e, dt, d, dx, dy)) continue;   // 0.19: pasivos, huidas, invocadores y ladrones
     const rg = COMBATE.rango(e);
-    let v = e.m.vel * (e.lento > 0 ? 0.5 : 1);
+    let v = (e.velX || e.m.vel) * (e.lento > 0 ? 0.5 : 1);
+    if (e.m.fantasma) {   // 0.19: el Segador atraviesa muros y nunca se atasca
+      e.x += dx / d * v * dt; e.y += dy / d * v * dt; e.dx = Math.sign(dx) || e.dx;
+      if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano, e); }
+      if (e.m.jefe && !e.visto && d < RENDER.radioCorto() + e.m.tam) e.visto = true;
+      continue;
+    }
     if (rg && d < rg.rango && !G.fin) {   // arqueros y magos: se detienen a distancia y disparan
       e.tiro = (e.tiro === undefined ? rg.cd * Math.random() : e.tiro) - dt;
       if (e.tiro <= 0) { COMBATE.disparar(e, rg); e.tiro = rg.cd; }
@@ -450,7 +464,7 @@ function actualizar(dt) {
       const sx = e.x - o.x, sy = e.y - o.y, s = Math.hypot(sx, sy), min = (e.m.tam + o.m.tam) * 0.8;
       if (s > 0 && s < min) { const f = (min - s) / s * 0.5; MAPA.mover(e, sx * f, sy * f); }
     });
-    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano, e); }
+    if (d < e.m.tam + 12) { if (e.ataca <= 0) { e.ataca = 0.6; AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.5, 'monstruo'); } herirJugador(e.dano, e); if (typeof COMP !== 'undefined') COMP.alTocar(e); }
     if (e.m.jefe && !e.visto && d < RENDER.radioCorto() + e.m.tam) e.visto = true;   // la barra del jefe sale cuando entra en pantalla
     if (d > 900) { reubicar(e); continue; }   // los rezagados vuelven cerca (jefes incluidos)
     // Atascos: sin camino hasta ti (se le acaba el campo o quedó en un rincón) o fuera de la vista sin acercarse → se reubica
@@ -625,7 +639,7 @@ function aparecerMonstruos(dt) {
   G.aparecer += dt * (1.2 + G.t / 25) * (1 + 0.1 * (G.mald || 0));
   let oleada = G.mundo.oleadas[0];
   for (const o of G.mundo.oleadas) if (tc >= o.desde) oleada = o;
-  while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
+  while (G.aparecer >= 1) { G.aparecer--; const e = crearMonstruo(elegir(oleada.ids)); if (e && typeof COMP !== 'undefined') G.aparecer -= COMP.alCrear(e); }   // 0.19: las manadas cuentan por todas sus crías
 }
 // Punto para aparecer: justo fuera de la vista (o a la distancia r), en suelo pisable y con camino hasta el jugador
 function puntoAparicion(r) {

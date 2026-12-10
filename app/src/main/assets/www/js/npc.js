@@ -131,6 +131,7 @@ const NPC = (() => {
       case 'estilista':
         return PANEL.abrir(Object.assign(base, { texto: '¿Quieres cambiar de look? Puedo cambiarte el nombre, el peinado y los colores.', opciones: [
           { txt: 'Cambiar mi aspecto', fn: () => { PANEL.cerrar(); UI.estilista(); } },
+          { txt: 'Tintes', fn: () => { PANEL.cerrar(); TINTES.abrir(base); } },
         ] }));
       case 'instructor':
         return PANEL.abrir(Object.assign(base, { texto: 'Te ayudo a elegir tu camino. ¿Qué clase meta quieres seguir? El Auto y las recomendaciones la usarán.', opciones: [

@@ -14,6 +14,7 @@ const OPC = (() => {
     meta: '',               // clase meta (perfil de build): id de METAS o '' = según tu clase
     joy: 'normal',          // tamaño del joystick: chico | normal | grande
     ui: 'auto',             // tamaño de la interfaz: auto (según la pantalla) o 1, 1.25, 1.5, 2
+    arcana: '',             // 0.19: arcana elegida para la salida
     maldicion: 0,           // 0.16.2: nivel de Maldición (0-5): más dificultad, más recompensa
     autoCamino: false,      // 0.16: la guía de Navegación hace caminar solo al personaje
     vibracion: 'normal',    // vibración (solo Android): apagada | suave | normal | fuerte

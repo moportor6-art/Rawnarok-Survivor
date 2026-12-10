@@ -51,7 +51,8 @@ const UI = (() => {
         b.append(cv);
         b.insertAdjacentHTML('beforeend', `<b></b><small>${p.meta ? 'Meta: ' + CLASES[p.meta].nombre : 'Sin clase meta'} · ${sup}/${MUNDOS.length} mundos</small>`);
         b.querySelector('b').textContent = p.apariencia.nombre;
-      } else b.innerHTML = '<span>Ranura vacía</span><small>Crear personaje</small>';
+      } else if (!DESB.ranuraAbierta(i)) { b.className += ' bloqueada'; b.innerHTML = '<span>🔒 Ranura bloqueada</span><small></small>'; b.querySelector('small').textContent = DESB.requisitoRanura(i); }
+      else b.innerHTML = '<span>Ranura vacía</span><small>Crear personaje</small>';
       b.onclick = () => { if (selIdx === i) return jugarSel(); selIdx = i; $('s-confirmar').style.display = 'none'; pintarSel(); };
       l.appendChild(b);
     }
@@ -66,7 +67,7 @@ const UI = (() => {
     $('s-borrar').disabled = !p;
   }
   function jugarSel() {
-    if (!GUARDADO.datos.characters[selIdx]) return crear(() => selDestino(), selIdx);
+    if (!GUARDADO.datos.characters[selIdx]) { if (!DESB.ranuraAbierta(selIdx)) return; return crear(() => selDestino(), selIdx); }
     GUARDADO.elegir(selIdx); selDestino();
   }
   $('s-ant').onclick = () => { selIdx = (Math.floor(selIdx / 3) + 2) % 3 * 3; pintarSel(); };
@@ -93,14 +94,20 @@ const UI = (() => {
     const recs = leerRecords(), l = $('mundos-ops'); l.innerHTML = '';
     for (const m of MUNDOS) {
       const r = recs[m.id], mvp = MONSTRUOS[m.jefes[m.jefes.length - 1].id].nombre;
-      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `Nivel recomendado ${NIVELES_MUNDO[m.id] ? NIVELES_MUNDO[m.id].join('-') : '—'}${factorExpMapa(m.id, nivelBase()) < 1 ? ' (exp reducida)' : ''} · MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
+      const abierto = DESB.mundoAbierto(m.id);
+      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `Nivel recomendado ${NIVELES_MUNDO[m.id] ? NIVELES_MUNDO[m.id].join('-') : '—'}${factorExpMapa(m.id, nivelBase()) < 1 ? ' (exp reducida)' : ''} · MVP: ${mvp}`, () => { if (!abierto) return aviso('🔒 ' + DESB.requisitoMundo(m.id)); jugarEn(m.id); }, img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
+      if (!abierto) { t.classList.add('bloqueada'); t.querySelector('span').textContent = '🔒 Bloqueado · ' + DESB.requisitoMundo(m.id); }
       t.querySelector('small').className = 'estrellas';
       if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}${r.mvps ? ' · MVP: ' + r.mvps : ''}</span>`);
       l.appendChild(t);
     }
+    { const s = $('mundos-arcana'), ok = DESB.disponibles(), sel = DESB.activa(); s.innerHTML = '<option value="">Sin arcana</option>';
+      for (const k in DESB.ARCANAS) { const a = DESB.ARCANAS[k], o = document.createElement('option'); o.value = k; o.disabled = !ok.includes(k); o.textContent = a.nombre + ' · ' + (o.disabled ? '🔒 logro «' + DESB.nombreLogro(a.logro) + '»' : a.desc); s.appendChild(o); }
+      s.value = sel; }
     $('mundos-mald').value = String(OPC.datos.maldicion || 0);
     ver('mundos');
   }
+  const aviso = txt => { const a = $('mundos-aviso'); a.textContent = txt; a.style.display = 'block'; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = 'none', 3500); };
   function jugarEn(id) {
     ultimoMapa = id;
     nuevaPartida(id); ver(null); AUDIO.tema(G.mundo.bgm);   // la música original de ese mapa
@@ -524,6 +531,7 @@ const UI = (() => {
   $('op-hud').onclick = () => HUDED.abrir();
   $('op-joy').onchange = e => OPC.poner('joy', e.target.value);
   $('mundos-mald').onchange = e => OPC.poner('maldicion', +e.target.value);
+  $('mundos-arcana').onchange = e => OPC.poner('arcana', e.target.value);
   $('op-autocamino').onchange = e => OPC.poner('autoCamino', e.target.checked);
   $('op-vib').onchange = e => { OPC.poner('vibracion', e.target.value); OPC.vibrar(60); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
@@ -556,6 +564,7 @@ const UI = (() => {
     if (G && !G.fin && !G.modal) {   // atajos de la ciudad y de los mundos (0.10.3-0.10.5)
       if (e.code === 'KeyE' && G.hablar) { NPC.hablar(G.hablar); e.preventDefault(); return; }
       if (e.code === 'KeyN' && (G.ciudad || REGRESOS[G.mapa])) { NAV.abrir(); return; }
+      if (e.code === 'KeyM' && !G.modal) { MUNDI.abrir(); return; }
       if (e.code === 'KeyG' && !G.modal) { if (G.nav) G.nav.auto = !G.nav.auto; else NAV.irObjetivo(); return; }   // 0.16: guía al siguiente objetivo / alternar caminata automática
       if (e.code === 'KeyI') { INV.abrir(); return; }
       if (e.code === 'KeyQ') { EQUIPO.abrir(); return; }

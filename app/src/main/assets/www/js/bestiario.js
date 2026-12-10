@@ -13,7 +13,7 @@ const BEST = (() => {
   const TAM_ES = { Small: 'Pequeño', Medium: 'Mediano', Large: 'Grande' };
   const kills = id => (pj() && reg()[id]) || 0;
   const nivel = id => { const m = MONSTRUOS[id], k = kills(id); return m ? umbral(m).filter(u => k >= u).length : 0; };
-  const lista = () => Object.keys(MONSTRUOS).filter(id => MONSTRUOS[id].nombre);
+  const lista = () => Object.keys(MONSTRUOS).filter(id => MONSTRUOS[id].nombre && !MONSTRUOS[id].oculto);
   const idsMundo = w => [...new Set(w.oleadas.flatMap(o => o.ids).concat(w.jefes.map(j => j.id)))].filter(i => MONSTRUOS[i]);
   const mundoCompleto = w => idsMundo(w).every(i => nivel(i) >= 3);
   function contar(e) {
@@ -47,6 +47,7 @@ const BEST = (() => {
         const f = document.createElement('div'); f.className = 'k-fila' + (n ? ' logro ok' : ''); f.innerHTML = '<canvas width="50" height="56"></canvas><div class="k-txt"><b></b><br><span></span></div><em></em>';
         f.querySelector('b').textContent = k ? `${m.nombre}${m.mvp ? ' (MVP)' : m.jefe ? ' (jefe)' : ''}` : '???';
         let t = k ? '' : 'Derrótalo para abrir su ficha.';
+        if (k && typeof COMP !== 'undefined' && COMP.etiquetas(id).length) t += 'Conducta: ' + COMP.etiquetas(id).join(', ') + '. ';
         if (k && d) t += `Elemento ${ELEM_ES[d.e] || d.e} · ${RAZA_ES[d.r] || d.r} · ${TAM_ES[d.t] || d.t} · Nv ${d.l}. `;
         if (n >= 2) {
           const dr = (typeof DROPS_EQ !== 'undefined' && DROPS_EQ[m.spr || id]) || [];

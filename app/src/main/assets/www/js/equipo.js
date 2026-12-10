@@ -54,7 +54,11 @@ const EQUIPO = (() => {
   }
   const puede = it => { const p = pj(); return puedeBase(it.id, p ? p.class : 'novice', nivelBase()); };
   const hechos = it => !!def(it.id);
-  const nombre = it => `${it.r ? '+' + it.r + ' ' : ''}${def(it.id).n}${def(it.id).sl ? ` [${def(it.id).sl}]` : ''}`;
+  // 0.19: prefijo (1ª carta) y sufijo (2ª carta) según las cartas insertadas
+  const nombre = it => {
+    const c = (it.c || []).map(k => CARTAS[k]).filter(Boolean);
+    return `${it.r ? '+' + it.r + ' ' : ''}${c[0] ? c[0].pref + ' ' : ''}${def(it.id).n}${def(it.id).sl ? ` [${def(it.id).sl}]` : ''}${c[1] ? ' ' + c[1].suf : ''}`;
+  };
   const icono = id => `assets/ui/items/eq/${id}.png`;
   function huecosDe(it) {   // en qué huecos ocupa
     const d = def(it.id), p = pj();

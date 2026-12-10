@@ -186,6 +186,14 @@ const CARTAS = {
   marc:     { nombre: 'Carta Marc',     mods: { iman: 0.3 },                desc: '+30% radio para recoger', clases: null },
   smokie:   { nombre: 'Carta Smokie',   mods: { area: 0.1 },                desc: '+10% área de habilidades', clases: ['mage', 'acolyte'] },
 };
+// 0.19: prefijo y sufijo de las cartas insertadas en una pieza: 1ª carta → prefijo, 2ª carta → sufijo («Brutal Knife [3] de Vitalidad»)
+const CARTA_NOMBRE = {
+  poring: ['Afortunado', 'de la Suerte'], fabre: ['Robusto', 'de Vitalidad'], lunatic: ['Certero', 'del Crítico'], andre: ['Brutal', 'de Fuerza'],
+  hydra: ['Venenoso', 'de la Hidra'], chonchon: ['Veloz', 'del Viento'], pupa: ['Vital', 'de Vida'], whisper: ['Espectral', 'del Espectro'],
+  drops: ['Preciso', 'de Destreza'], rocker: ['Rítmico', 'del Rocker'], zerom: ['Hábil', 'de Pericia'], mantis: ['Feroz', 'de la Mantis'],
+  marc: ['Magnético', 'del Imán'], smokie: ['Astuto', 'del Mapache'],
+};
+for (const k in CARTA_NOMBRE) if (CARTAS[k]) { CARTAS[k].pref = CARTA_NOMBRE[k][0]; CARTAS[k].suf = CARTA_NOMBRE[k][1]; }
 const MAX_CARTA = 3;
 
 // Monstruos. forma: dibujo de relleno hasta tener los sprites reales.
@@ -259,6 +267,7 @@ const MONSTRUOS = {
   khalitzburg:      { nombre: 'Khalitzburg',   vida: 380, vel: 60, dano: 26, exp: 11, tam: 19, color: '#d8d0c0', forma: 'demonio' },
   bloody_knight:    { nombre: 'Bloody Knight', vida: 6000, vel: 65, dano: 38, exp: 200, tam: 34, color: '#8a1a1a', forma: 'demonio', jefe: true },
   raydric_j:        { spr: 'raydric', nombre: 'Raydric gigante', vida: 8000, vel: 62, dano: 40, exp: 240, tam: 34, escala: 1.8, color: '#3a3a4a', forma: 'demonio', jefe: true },
+  segador:          { nombre: 'El Segador', vida: 150000, vel: 100, dano: 60, exp: 0, tam: 34, escala: 1.7, color: '#101018', forma: 'demonio', jefe: true, oculto: true, fantasma: true },   // 0.19: no sale en oleadas; llega si te quedas demasiado
   dark_lord:        { nombre: 'Dark Lord',     vida: 24000, vel: 66, dano: 58, exp: 700, tam: 46, color: '#2a1a2a', forma: 'demonio', jefe: true, mvp: true },
 };
 

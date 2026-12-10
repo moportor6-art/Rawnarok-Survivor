@@ -48,10 +48,10 @@ const NAV = (() => {
     const act = (pj.misiones && pj.misiones.activas) || {};
     for (const id in act) {
       const m = SERV.MISIONES.find(x => x.id === id);
-      if (m && m.mundo && act[id] < m.n) { const w = MUNDOS.find(w => w.id === m.mundo); if (w) return { mundo: w.id, nombre: w.nombre, motivo: 'Misión: ' + m.nombre }; }
+      if (m && m.mundo && act[id] < m.n && DESB.mundoAbierto(m.mundo)) { const w = MUNDOS.find(w => w.id === m.mundo); if (w) return { mundo: w.id, nombre: w.nombre, motivo: 'Misión: ' + m.nombre }; }
     }
     const rec = pj.records || {}, o = ordenMundos();
-    const w = o.find(w => !(rec[w.id] && rec[w.id].gano));
+    const w = o.find(w => !(rec[w.id] && rec[w.id].gano) && DESB.mundoAbierto(w.id));
     if (w) return { mundo: w.id, nombre: w.nombre, motivo: 'Siguiente mundo por dificultad' };
     const u = o[o.length - 1]; return { mundo: u.id, nombre: u.nombre, motivo: 'Todos superados: repite el más difícil' };
   }
@@ -102,6 +102,7 @@ const NAV = (() => {
         f.querySelector('b').textContent = '★ Siguiente objetivo: ' + R.ob.nombre; f.querySelector('span').textContent = R.ob.motivo + (R.d ? '' : ' · ' + R.txt);
         const [b1, b2] = f.querySelectorAll('button'); b1.onclick = () => irObjetivo(false); b2.onclick = () => irObjetivo(true); c.appendChild(f);
       }
+      { const mm = document.createElement('button'); mm.className = 'k-mm'; mm.innerHTML = '<img src="assets/ui/navegacion/btn_worldmap_normal.png" alt=""> Mapa Mundial (M)'; mm.onclick = () => { PANEL.cerrar(); MUNDI.abrir(); }; c.appendChild(mm); }
       c.appendChild(tabs);
       const caja = document.createElement('div'); caja.className = 'lista-inv';
       const pos = G.P;

@@ -16,8 +16,17 @@ const PERSONAJE = (() => {
     return pals[i];
   }
   // Hoja de una capa pintada con una paleta (se hace una vez y se guarda)
-  function hoja(capa, pal) {
-    const k = capa.img + '|' + pal;
+  // 0.19 · Tintes: pinta solo los índices de la paleta que cambian entre variantes (la ropa o el pelo; la piel no), conservando las sombras
+  const mascaras = {};
+  function mascara(capa, lista) {
+    let m = mascaras[capa.img]; if (m) return m;
+    m = mascaras[capa.img] = new Uint8Array(256); const b = paleta(capa.pal);
+    for (const p of lista || []) { const a = paleta(p); for (let i = 0; i < 256; i++) if (a[i * 3] !== b[i * 3] || a[i * 3 + 1] !== b[i * 3 + 1] || a[i * 3 + 2] !== b[i * 3 + 2]) m[i] = 1; }
+    return m;
+  }
+  const tinteDe = (hex, capa, lista) => /^#[0-9a-f]{6}$/i.test(hex || '') ? { hex, m: mascara(capa, lista) } : null;
+  function hoja(capa, pal, tinte) {
+    const k = capa.img + '|' + pal + (tinte ? '|' + tinte.hex : '');
     let c = pintadas.get(k);
     if (c) return c;
     let g = grises[capa.img];
@@ -28,11 +37,12 @@ const PERSONAJE = (() => {
     x.drawImage(g, 0, 0);
     let px;
     try { px = x.getImageData(0, 0, c.width, c.height); } catch (e) { falla = true; return null; }
-    const d = px.data, p = paleta(pal);
+    const d = px.data, p = paleta(pal), tn = tinte ? parseInt(tinte.hex.slice(1), 16) : 0, tr = tn >> 16, tg = (tn >> 8) & 255, tb = tn & 255;
     for (let i = 0; i < d.length; i += 4) {
       const v = d[i];
       if (!v) { d[i + 3] = 0; continue; }
       d[i] = p[v * 3]; d[i + 1] = p[v * 3 + 1]; d[i + 2] = p[v * 3 + 2]; d[i + 3] = 255;
+      if (tinte && tinte.m[v]) { const f = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 105; d[i] = Math.min(255, tr * f) * 0.9 + d[i] * 0.1; d[i + 1] = Math.min(255, tg * f) * 0.9 + d[i + 1] * 0.1; d[i + 2] = Math.min(255, tb * f) * 0.9 + d[i + 2] * 0.1; }
     }
     x.putImageData(px, 0, 0);
     pintadas.set(k, c);
@@ -71,7 +81,7 @@ const PERSONAJE = (() => {
     const C = capas(clase, c);
     if (!C.cuerpo || !C.cabeza) return false;
     const palC = c.colorRopa >= 0 && C.cuerpo.ropa[c.colorRopa] !== undefined ? C.cuerpo.ropa[c.colorRopa] : C.cuerpo.pal;
-    const hc = hoja(C.cuerpo, palC), hh = hoja(C.cabeza, C.cabeza.pelo[c.colorPelo] ?? C.cabeza.pal), ha = C.arma && hoja(C.arma, C.arma.pal);
+    const hc = hoja(C.cuerpo, palC, tinteDe(c.tinteRopa, C.cuerpo, C.cuerpo.ropa)), hh = hoja(C.cabeza, C.cabeza.pelo[c.colorPelo] ?? C.cabeza.pal, tinteDe(c.tintePelo, C.cabeza, C.cabeza.pelo)), ha = C.arma && hoja(C.arma, C.arma.pal);
     if (!hc || !hh) return false;
     const fila = (C.cuerpo.acciones[acc] || C.cuerpo.acciones[0])[dir];
     if (!fila || !fila.length) return true;

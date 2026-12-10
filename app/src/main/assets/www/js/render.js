@@ -83,7 +83,7 @@ const RENDER = (() => {
     const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;
     sombra(x, y + 2, t * 0.9);
     // Acciones de monstruo en RO: 0 quieto, 1 andar, 2 atacar, 3 recibir daño, 4 morir
-    const acc = e.golpe > 0 ? 3 : e.ataca > 0 ? 2 : 1;
+    const acc = e.golpe > 0 ? 3 : e.ataca > 0 ? 2 : e.reposo ? 0 : 1;
     if (sprite(e.spr, acc, dirDe(G.P.x - e.x, G.P.y - e.y), acc === 1 ? e.anim : acc === 2 ? 0.6 - e.ataca : 0.12 - e.golpe, x, y, acc !== 1, e.golpe > 0, m.escala || 1)) { extras(e); return; }
     const bote = Math.abs(Math.sin(e.anim * 6)) * t * 0.25;
     if (m.alas) {

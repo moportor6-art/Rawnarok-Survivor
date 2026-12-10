@@ -326,3 +326,30 @@ body.hud-editando #hud-panel { display: block; }
 #emo-btn canvas, #emo-barra canvas { image-rendering: pixelated; width: 34px; height: 34px; display: block; margin: auto; }
 #emo-barra { display: none; grid-template-columns: repeat(6, 42px); gap: 3px; padding: 5px; background: rgba(20,28,52,.82); border: 1px solid #7b88aa; border-radius: 6px; max-height: 40vh; overflow-y: auto; }
 body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }
+
+/* 0.19: bloqueos de mundos y ranuras */
+.tarjeta.bloqueada, .sel-ranura.bloqueada { filter: grayscale(0.85) brightness(0.7); }
+#mundos-aviso { text-align: center; color: #ffd84a; font-weight: bold; margin: 4px 0; }
+
+/* 0.19: Mapa Mundial */
+.mm-caja { position: relative; width: 100%; max-width: 560px; margin: 0 auto 6px; border: 2px solid #8a6a2a; border-radius: 4px; overflow: hidden; line-height: 0; }
+.mm-img { width: 100%; display: block; }
+.mm-pin { position: absolute; transform: translate(-50%, -50%); box-sizing: border-box; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid #3a2a0a; background: #ffd84a; color: #3a2a0a; font-size: 15px; font-weight: bold; line-height: 24px; cursor: pointer; box-shadow: 0 0 6px #000; }
+.mm-pin.hecho { background: #5fe08a; } .mm-pin.bloq { background: #777; color: #fff; }
+.mm-pin.sel { outline: 3px solid #fff; animation: mmlat 0.9s infinite alternate; }
+@keyframes mmlat { to { transform: translate(-50%, -50%) scale(1.2); } }
+.mm-ciudad { position: absolute; transform: translate(-50%, -50%); font-size: 11px; line-height: 1.2; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; white-space: nowrap; }
+.k-mm { display: block; margin: 4px auto; } .k-mm img { vertical-align: middle; height: 18px; image-rendering: pixelated; }
+
+/* 0.19: tintes */
+.tn-fila { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 10px; }
+.tn-c, .tn-q { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #3a2a0a; padding: 0; cursor: pointer; }
+.tn-q { background: #ddd; color: #333; font-weight: bold; }
+.tn-c.nuevo { border-style: dashed; opacity: 0.75; } .tn-c.sel { outline: 3px solid #fff; }
+.tn-vista { display: block; margin: 0 auto; }
+
+/* 0.19: los botones redondos/cuadrados propios no usan la pieza ancha de RO */
+#emo-btn, #emo-barra button, .mm-pin, .tn-c, .tn-q { border-image: none; min-width: 0; min-height: 0; }
+#emo-btn, #emo-barra button { border: 1px solid #7b88aa; }
+.mm-pin, .tn-c, .tn-q { border: 2px solid #3a2a0a; box-sizing: border-box; }
+.tn-c.nuevo { border-style: dashed; }

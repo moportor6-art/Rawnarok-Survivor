@@ -886,6 +886,102 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (!/Plaga de Poring 12\/40/.test(q.resumen) || !q.guia || !q.sinMundo) throw new Error('misiones/guía mal: ' + JSON.stringify(q));
     await page.evaluate(() => { GUARDADO.pj.misiones = { activas: {}, hechas: {} }; });
   });
+  await paso('0.19: emoticonos, desbloqueos, arcanas, Segador, Mapa Mundial, prefijos, tintes y comportamientos', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    // Emoticonos
+    const em = await page.evaluate(() => {
+      const o = {}; o.n = window.EMOS.acciones.length; o.btn = !!document.getElementById('emo-btn') && !!document.getElementById('h-emo');
+      o.botones = document.querySelectorAll('#emo-barra button').length;
+      const bar = document.getElementById('emo-barra'); o.cerrada = getComputedStyle(bar).display === 'none';
+      document.getElementById('emo-btn').click(); o.abierta = getComputedStyle(bar).display !== 'none' && EMO.abierta;
+      return o;
+    });
+    if (em.n !== 48 || !em.btn || em.botones !== 48 || !em.cerrada || !em.abierta) throw new Error('emoticonos mal: ' + JSON.stringify(em));
+    await page.screenshot({ path: `${OUT}/24-emoticonos-barra.png` });
+    const em2 = await page.evaluate(() => { document.querySelectorAll('#emo-barra button')[5].click(); return { emo: !!G.P.emo && G.P.emo.id === 5, plegada: !EMO.abierta, merc: true }; });
+    if (!em2.emo || !em2.plegada) throw new Error('emoticono no se lanzó/plegó: ' + JSON.stringify(em2));
+    await simular(1); await page.screenshot({ path: `${OUT}/24-emoticono.png` });
+    // Desbloqueos y arcanas
+    const de = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj, rec0 = pj.records, lg0 = pj.logros, ar0 = OPC.datos.arcana;
+      pj.records = {};
+      o.cerr = !DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('glast_01') && DESB.mundoAbierto('prt_fild08') && DESB.mundoAbierto('prt_sewb4');
+      pj.records = { prt_fild08: { gano: true } }; o.abre = DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('gef_fild10');
+      pj.records = { gef_fild10: { t: 5 } }; o.previo = DESB.mundoAbierto('gef_fild10');   // un récord viejo no se bloquea
+      o.ranura = DESB.ranuraAbierta(0) && (DESB.logrosCuenta() >= 5 || !DESB.ranuraAbierta(GUARDADO.datos.characters.findIndex((p, i) => i > 2 && !p)));
+      pj.logros = {}; OPC.datos.arcana = 'sol'; o.sinLogro = DESB.activa() === '';
+      pj.logros = { muertes1000: Date.now() }; o.disp = DESB.disponibles().join() === 'sol' && DESB.activa() === 'sol';
+      recalcular(); const f0 = G.D.fis; G.arc = 'sol'; recalcular(); o.efecto = G.D.fis > f0 * 1.1; G.arc = '';
+      pj.records = rec0; pj.logros = lg0; OPC.datos.arcana = ar0 || ''; recalcular();
+      return o;
+    });
+    if (!de.cerr || !de.abre || !de.previo || !de.sinLogro || !de.disp || !de.efecto) throw new Error('desbloqueos/arcanas mal: ' + JSON.stringify(de));
+    // Segador
+    const sg = await page.evaluate(() => {
+      const o = {}; o.c0 = SEGADOR.inicio() === Infinity;
+      G.ciclo = 1; G.t = DURACION + 130; G.segadorCiclo = undefined; SEGADOR.actualizar(0.1);
+      const s = SEGADOR.vivo(); o.vivo = !!s && s.m.fantasma && s.m.jefe && G.jefe === s && s.dano > 0; o.vel = s && s.velX > 0;
+      if (s) { s.x = G.P.x + 5000; s.y = G.P.y; } SEGADOR.actualizar(0.1); o.una = G.enemigos.filter(e => e.m.fantasma).length === 1;
+      G.mald = 3; G.ciclo = 0; o.mald = SEGADOR.inicio() === 660; G.mald = 0;
+      G.enemigos = G.enemigos.filter(e => !e.m.fantasma); G.jefe = null; G.ciclo = 0; G.t = 2;
+      return o;
+    });
+    if (!sg.c0 || !sg.vivo || !sg.vel || !sg.una || !sg.mald) throw new Error('Segador mal: ' + JSON.stringify(sg));
+    // Prefijo y sufijo de cartas
+    const pf = await page.evaluate(() => {
+      const id = Object.keys(ITEMS_EQ).find(k => ITEMS_EQ[k].sl >= 2) || Object.keys(ITEMS_EQ).find(k => ITEMS_EQ[k].sl);
+      const a = EQUIPO.nombre({ id, r: 0, c: [] }), b = EQUIPO.nombre({ id, r: 0, c: ['andre'] }), c = EQUIPO.nombre({ id, r: 4, c: ['andre', 'fabre'] });
+      return { a, b, c, ok: b.startsWith('Brutal ') && c.startsWith('+4 Brutal ') && c.endsWith(' de Vitalidad') && !/Brutal|Vitalidad/.test(a) };
+    });
+    if (!pf.ok) throw new Error('prefijo/sufijo mal: ' + JSON.stringify(pf));
+    // Comportamientos
+    const cp = await page.evaluate(() => {
+      const o = {}, P = G.P; G.enemigos = [];
+      const po = crearMonstruo('poring'); po.x = P.x + 400; po.y = P.y; const x0 = po.x;
+      COMP.paso(po, 0.1, 400, -400, 0); o.reposo = po.reposo === true;
+      golpear(po, 1, true); o.agro = po.agro === true && COMP.paso(po, 0.1, 400, -400, 0) === false;
+      const lobo = crearMonstruo('wolf'); o.manada = COMP.alCrear(lobo) === 3 && G.enemigos.filter(e => e.id === 'wolf').length === 4;
+      const ds = crearMonstruo('orc_lady'); ds.x = P.x + 200; ds.y = P.y; ds.invT = 0.01; const n0 = G.enemigos.length; COMP.paso(ds, 0.1, 200, -200, 0); o.invoca = G.enemigos.filter(e => e.cria).length >= 1 && G.enemigos.length > n0;
+      G.zeny = 1000; const l = crearMonstruo('thief_bug'); COMP.alTocar(l); o.roba = l.robado === 60 && G.zeny === 940;
+      l.vida = 0; COMP.alMorir(l); o.recupera = G.zeny === 1000;
+      const h = crearMonstruo('lunatic'); h.vida = h.vidaMax * 0.1; h.x = P.x + 100; h.y = P.y; o.huye = (COMP.paso(h, 0.1, 100, -100, 0) === true && h.huyo === true && h.huidaT > 0);
+      G.enemigos = []; return o;
+    });
+    if (Object.values(cp).some(v => v !== true)) throw new Error('comportamientos mal: ' + JSON.stringify(cp));
+    // Tintes
+    const tn = await page.evaluate(() => {
+      const o = {}, ap = GUARDADO.pj.apariencia, c = CUENTA.datos; const z0 = c.zeny, t0 = (c.tintes || []).slice();
+      c.zeny = 5000; o.pone = TINTES.poner('Ropa', 'rojo') && ap.tinteRopa === '#d83030' && c.zeny === 3500 && TINTES.duenos().includes('rojo');
+      TINTES.poner('Ropa', 'rojo'); o.gratis = c.zeny === 3500;   // ya es tuyo: no cobra otra vez
+      c.zeny = 10; o.sinZeny = TINTES.poner('Pelo', 'azul') === false && !ap.tintePelo;
+      c.zeny = 5000; TINTES.poner('Pelo', 'azul');
+      const cv = document.createElement('canvas'); cv.width = 90; cv.height = 120; RENDER.miniatura(cv, GUARDADO.pj.class || 'novice', 0.1, ap, 0, 0);
+      o.pinta = cv.getContext('2d').getImageData(0, 0, 90, 120).data.some((v, i) => i % 4 === 3 && v > 0);
+      o.zeny0 = z0; o.t0 = t0; return o;
+    });
+    if (!tn.pone || !tn.gratis || !tn.sinZeny || !tn.pinta) throw new Error('tintes mal: ' + JSON.stringify(tn));
+    // Mapa Mundial y tintes en Prontera
+    await page.evaluate(() => { UI.aCiudad('prontera', 'plaza'); });
+    await page.waitForFunction(() => MAPA.listo && G && G.ciudad && G.t > 0.2, null, { timeout: 60000 });
+    const mm = await page.evaluate(() => {
+      const o = {}; MUNDI.abrir(); const pines = document.querySelectorAll('.mm-pin'); o.pines = pines.length; o.img = !!document.querySelector('.mm-img');
+      o.bloq = document.querySelectorAll('.mm-pin.bloq').length;
+      return o;
+    });
+    if (mm.pines !== 6 || !mm.img) throw new Error('Mapa Mundial mal: ' + JSON.stringify(mm));
+    await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/24-mapa-mundial.png` });
+    const mm2 = await page.evaluate(() => {
+      const o = {}; document.querySelector('.mm-pin').click();   // el primer mundo (abierto) → Guiar
+      const b = document.querySelectorAll('.mm-info button'); o.botones = b.length && !b[0].disabled; b[0].click();
+      o.guia = !!G.nav && G.nav.puerta === true && G.modal !== 'panel'; NAV.cancelar();
+      return o;
+    });
+    if (!mm2.botones || !mm2.guia) throw new Error('Mapa Mundial/guía mal: ' + JSON.stringify(mm2));
+    await page.evaluate(() => { CUENTA.datos.zeny = 5000; TINTES.abrir({}); });
+    await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/24-tintes.png` });
+    await page.evaluate(() => { PANEL.cerrar(); const ap = GUARDADO.pj.apariencia; ap.tinteRopa = ''; ap.tintePelo = ''; });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
@@ -894,7 +990,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     const c1 = await page.evaluate(() => ({ fin: G.fin, ciclo: G.ciclo, gano: leerRecords().prt_fild08.gano, jefes: G.jefesHechos }));
     if (c1.fin || c1.ciclo !== 1 || !c1.gano) throw new Error('el ciclo no avanzó: ' + JSON.stringify(c1));
     // en el ciclo 2 el MVP vuelve a salir a su hora
-    await page.evaluate(() => { G.t = DURACION + 721; });
+    await page.evaluate(() => { G.t = DURACION + 721; G.segadorCiclo = G.ciclo; });   // sin Segador en esta prueba
     await simular(3);
     const c2 = await page.evaluate(() => ({ mvp: G.enemigos.some(e => e.m.mvp), vida: Math.round(Math.max(0, ...G.enemigos.filter(e => e.m.mvp).map(e => e.vidaMax))), base: MONSTRUOS[G.mundo.jefes[2].id].vida }));
     if (!c2.mvp || c2.vida < c2.base * 1.3) throw new Error('el MVP no reapareció más fuerte: ' + JSON.stringify(c2));
