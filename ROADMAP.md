@@ -405,8 +405,16 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 ### 0.15.1 · Logros
 - Primer MVP, cada mundo, refinar +10, 2ª clase, Renacer…, con su ventana; por personaje.
 
-### 0.15.2 · Opciones que faltan
-- Vibración (función nueva en Java) y joystick fijo (en un lugar elegido, además del que aparece donde tocas).
+### 0.15.2 · Armas visibles y vibración
+- **Armas visibles:** hoy el personaje dibuja siempre el arma clásica de su clase (el Novato lleva daga aunque equipes un club o un báculo). Sacar del `.grf` el sprite de cada tipo de arma por clase y sexo (mismo método que sombreros/escudos: View de rAthena → sprite) y dibujar la equipada, con su animación de ataque; las de dos manos y el escudo coordinados.
+- Vibración (función nueva en Java). *(El joystick fijo se descartó: el dueño no lo quiere.)*
+
+### 0.15.4 · Calidad de imagen: Clásica o Mejorada (upscaling)
+- Opción en Opciones, como en el D2 del dueño: **Clásica** (texturas originales de RO, por defecto) o **Mejorada** (versión ampliada con IA a 2× o 4×). Se puede cambiar en cualquier momento y se guarda en `ro-opciones`.
+- Sprites (monstruos, personaje por capas, NPC, efectos, interfaz): ampliarlos con un modelo para pixel art, sin tocar los originales; los de la opción Mejorada viven en carpetas aparte (`assets/hd/…`) y se cargan solo si se elige.
+- Mapas: en vez de IA, volver a renderizar el suelo y los objetos a mayor resolución desde el .rsw/.gnd/.rsm (la cámara RO a 45° ya existe), que da más nitidez real.
+- Ojo: duplica o cuadruplica el tamaño de los recursos y la memoria en el teléfono; hay que medir rendimiento (el dueño ya dijo que el tamaño de la APK no es prioridad).
+- *Excepción a la regla de "solo recursos originales":* es una versión ampliada del propio arte de RO, opcional, y pedida por el dueño.
 
 ### 0.15.3 · Editar el HUD a tu gusto
 Va al final de la fase E porque para entonces ya existen todas las piezas del HUD (minimapa y Navegación 0.10.4, atajos de ítems 0.10.5, barras de Job y SP 0.11, equipo 0.12).

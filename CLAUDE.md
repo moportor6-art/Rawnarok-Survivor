@@ -6,7 +6,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
-- Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
+- Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Única excepción (pedida por el dueño, 0.15.4):** una opción "Calidad Mejorada" con el arte original de RO ampliado por IA, que es opcional; la "Clásica" (original) sigue siendo la de por defecto.
 - La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.15.1.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
