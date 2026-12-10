@@ -493,3 +493,6 @@ Inspirado en el RO actual (videos del dueño). **Dígitos de daño originales** 
 
 ### 0.14.2 · Ataques de los 9 MVP ✅
 (Adelantó las dos tandas de ataques de MVP en una sola entrega.) `COMBATE.ATQ` en `combate.js`: 3 ataques por MVP (Baphomet, Golden Thief Bug, Moonlight Flower, Eddga, Orc Lord, Orc Hero, Osiris, Phreeoni, Dark Lord) con sus efectos y sonidos originales. Tipos: **meteoros** (círculos en tu zona), **anillo** (alrededor del jefe), **orbes** (disparo radial), **carga** (embestida en línea) e **invocar** (esbirros del mapa). Todos **avisan** con un círculo o línea roja en el suelo (`G.avisos`) y se esquivan caminando; aplican estados (aturdir, maldición, ceguera, veneno, silencio). Más rápidos en cada ciclo. Prueba nueva en `smoke.cjs`.
+
+### 0.15.1 · Logros ✅
+`js/logros.js` (LOGROS): 39 logros por personaje (`pj.logros`, `pj.contadores`): monstruos derrotados (1/100/1.000/10.000), MVP (primero, 10, 50 y uno por cada MVP), cada mundo conquistado, ciclos, niveles base/Job, 2ª clase, Renacer, refinado +4/+7/+10, cartas, zeny y misiones. Se revisan solos cada ~3 s con aviso de "Logro" y sonido; ventana con progreso (tecla **L** o botón *Logros* del menú de pausa). Además: números de daño más grandes y círculo de hechizo (`spell`) al lanzar magia.

@@ -662,6 +662,19 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (r.mvps !== 9 || r.ataques < 26 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
     await page.screenshot({ path: `${OUT}/16-mvp-ataques.png` });
   });
+  await paso('logros: contadores, desbloqueo, aviso y ventana', async () => {
+    const r = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.logros = {}; pj.contadores = {};
+      const o = { total: LOGROS.total() };
+      LOGROS.contar('muertes'); LOGROS.contar('mvp', 'baphomet');
+      o.nuevos = LOGROS.revisar(); o.tiene = ['muertes1', 'mvp1', 'mvp_baphomet'].every(id => pj.logros[id]); o.aviso = (G.obtenidos || []).length;
+      o.noRepite = LOGROS.revisar() || 0;
+      PANEL.cerrar(); LOGROS.abrir(); o.filas = document.querySelectorAll('#pn-cuerpo .logro').length; o.ok = document.querySelectorAll('#pn-cuerpo .logro.ok').length;
+      PANEL.cerrar(); return o;
+    });
+    if (r.total < 35 || r.nuevos < 3 || !r.tiene || !r.aviso || r.noRepite || r.filas !== r.total || r.ok < 3) throw new Error('logros mal: ' + JSON.stringify(r));
+    await page.screenshot({ path: `${OUT}/17-logros.png` });
+  });
   await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });

@@ -250,3 +250,8 @@ button:disabled { opacity: 0.45; cursor: default; }
 #h-items .slot-item { width: 34px; height: 34px; }
 #h-items { flex-wrap: wrap; justify-content: flex-end; width: calc(4 * 34px + 3 * 4px); }   /* 8 atajos en 2 filas: ya no pisan la barra de habilidades */
 #h-items .slot-item img { width: 28px; height: 28px; margin: 2px; }
+
+.lista-logros .logro { opacity: .62; }
+.lista-logros .logro.ok { opacity: 1; }
+.lista-logros .logro.ok b { color: #b8860b; }
+.lista-logros .logro em { font-style: normal; font-weight: 800; margin-left: auto; white-space: nowrap; }

@@ -363,7 +363,7 @@ const RENDER = (() => {
       if (typeof x.v === 'number') {   // daño con la fuente original: más grande cuanto más pega, con "salto" al aparecer
         const col = x.cura ? '#8dff9f' : x.propio ? '#ff6a6a' : x.crit ? '#ffe14a' : x.deb ? '#ffb04a' : x.res ? '#a8c4e8' : x.hab ? '#fff3a0' : '#ffffff';
         const nace = Math.max(0, x.t - (x.d0 || 0.8) + 0.18) / 0.18, pop = 1 + nace * 0.7;
-        const esc = (x.propio ? 1.6 : 1.5 + Math.min(1.4, Math.max(0, Math.log10(Math.max(1, x.v)) - 1) * 0.4) + (x.crit ? 0.6 : 0)) * pop;
+        const esc = (x.propio ? 1.8 : 1.9 + Math.min(2.2, Math.max(0, Math.log10(Math.max(1, x.v)) - 1) * 0.55) + (x.crit ? 0.9 : 0)) * pop;
         if (numero(x.v, x.x, x.y, esc, col)) continue;
       }
       if (x.hab && typeof x.v === 'string') {   // nombre de la habilidad: cajita oscura como en RO

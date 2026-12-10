@@ -185,7 +185,7 @@ function golpear(e, base, fis, ef = {}) {
   if (e.vida <= 0) morir(e);
 }
 function morir(e) {
-  G.muertes++;
+  G.muertes++; LOGROS.contar('muertes'); if (e.m.mvp) LOGROS.contar('mvp', e.spr);
   AUDIO.sfx(AUDIO.sonidoDe(e.spr, 4), 0.7, 'monstruo');
   const dur = RENDER.duracion(e.spr, 4);   // el monstruo hace su animación de muerte
   if (G.cadaveres.length > 80) G.cadaveres.shift();
@@ -352,6 +352,7 @@ function actualizar(dt) {
 
   // Jugador
   COMBATE.actualizar(dt);
+  if (!(G.t % 3 > dt)) LOGROS.revisar();   // cada ~3 s
   const dir = COMBATE.inmovil() ? { x: 0, y: 0 } : ENTRADA.dir();
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
@@ -382,6 +383,7 @@ function actualizar(dt) {
         G.fx.push({ tipo: 'rayos', x: o2 ? o2.x : P.x, y: o2 ? o2.y : P.y, ang: a2 + 1.2, n: h.fis ? 4 : 7, t: 0.32, d: 0.32 });
       }
       if (h.tipo !== 'curar') {   // animación de ataque o de lanzar magia mirando al objetivo
+        if (!h.fis && h.tipo !== 'buff') efecto('spell', P.x, P.y, 0.5);   // círculo de hechizo al lanzar magia
         P.ataca = 0.35; P.atkAcc = h.fis ? 10 : 12; P.ultAtk = G.t;   // 10: ataque con arma, 12: lanzar magia
         const [o] = masCercanos(P.x, P.y, 1, 500);
         if (o) { P.fx = o.x - P.x; P.fy = o.y - P.y; }
@@ -783,6 +785,7 @@ function registrarRecord(supero) {
 }
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
+  LOGROS.contar('ciclo', G.ciclo || 0);
   if (!victoria) { G.zeny = Math.floor(G.zeny * 0.8); morirBase(); }   // morir: pierdes el 20% del zeny ganado en la salida (los ahorros no se tocan)
   CUENTA.ganar(G.zeny);
   const nuevo = registrarRecord(victoria || G.ciclo > 0);

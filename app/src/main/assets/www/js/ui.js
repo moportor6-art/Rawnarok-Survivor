@@ -449,6 +449,7 @@ const UI = (() => {
   $('m-kafra').onclick = conPersonaje(() => { kafraTabs = null; kafraTitulo = 'Servicios Kafra'; kafraImg = true; kafra('mejoras'); });
   $('k-volver').onclick = cerrarKafra;
   $('h-nav').onclick = () => NAV.abrir(); $('h-mini').onclick = () => NAV.abrir(); $('h-inv').onclick = () => { if (G && !G.modal) INV.abrir(); };
+  $('p-logros').onclick = () => LOGROS.abrir();
   $('h-eq').onclick = () => { if (G && !G.modal) EQUIPO.abrir(); }; $('p-eq').onclick = () => EQUIPO.abrir();
   $('h-status').onclick = () => { if (G && !G.modal) STATUS.abrir(); }; $('p-status').onclick = () => STATUS.abrir(); $('h-skill').onclick = () => { if (G && !G.modal) SKILL.abrir(); }; $('p-skill').onclick = () => SKILL.abrir();
   $('clase-tarde').onclick = () => { G.modal = null; ver(null); };
@@ -543,6 +544,7 @@ const UI = (() => {
       if (e.code === 'KeyQ') { EQUIPO.abrir(); return; }
       if (e.code === 'KeyT') { STATUS.abrir(); return; }
       if (e.code === 'KeyK') { SKILL.abrir(); return; }
+      if (e.code === 'KeyL') { LOGROS.abrir(); return; }
       if (INV.tecla(e.code)) { e.preventDefault(); return; }
     }
     if (e.code === 'Enter' || e.code === 'NumpadEnter') {
