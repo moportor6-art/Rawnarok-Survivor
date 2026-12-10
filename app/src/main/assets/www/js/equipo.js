@@ -234,7 +234,17 @@ const EQUIPO = (() => {
   function valiosa(it) {
     const d = def(it.id), p = pj();
     if (it.k || it.r > 0 || (it.c && it.c.length) || d.p >= VALIOSA_PRECIO) return true;
-    if (d.mod && Object.keys(d.mod).some(k => k !== 'mdef') && puedeBase(it.id, p.class, 99).ok) return true;
+    // con efectos especiales: solo si compite con lo mejor de su tipo (si no, casi todo con bonos de estadística sería "valioso")
+    if (d.mod && Object.keys(d.mod).some(k => k !== 'mdef' && k !== 'def') && puedeBase(it.id, p.class, 99).ok) {
+      const k = d.t === 'arma' ? 'w' + d.s : d.t === 'acc' ? 'acc' : d.l.join(), s = puntaje(it);
+      let mejor = 0;
+      for (const o of [...p.inventory, ...SLOTS.map(h => p.equipment[h])]) {
+        if (!o || o === it || !hechos(o) || !puedeBase(o.id, p.class, 99).ok) continue;
+        const e = def(o.id), ko = e.t === 'arma' ? 'w' + e.s : e.t === 'acc' ? 'acc' : e.l.join();
+        if (ko === k) mejor = Math.max(mejor, puntaje(o));
+      }
+      if (s >= mejor * 0.9) return true;
+    }
     return false;
   }
   function futuras() {   // de tu clase pero con nivel pedido mayor: se guarda la mejor de cada tipo

@@ -604,11 +604,16 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       out.quedan = pj.inventory.length; out.sinSobras = EQUIPO.planVenta().length === 0;
       PANEL.cerrar(); EQUIPO.abrir('mochila'); out.filas = document.querySelectorAll('#pn-cuerpo .k-fila').length; out.botonesBarra = document.querySelectorAll('#pn-cuerpo .eq-tabs button').length;
       PANEL.cerrar(); EQUIPO.limpieza('todo'); out.confirmar = !!document.querySelector('#pn-pie button'); PANEL.cerrar();
+      pj.equipment = {}; pj.inventory = [];
+      const ids = Object.keys(ITEMS_EQ).filter(k => ITEMS_EQ[k].mod && EQUIPO.puede({ id: +k, r: 0, c: [] }).ok).slice(0, 60);
+      for (const k of ids) pj.inventory.push(n(+k));
+      EQUIPO.equiparMejor(); out.real = ids.length; out.realVende = EQUIPO.planVenta().length;
       pj.class = 'novice'; pj.baseLevel = 30; pj.equipment = {}; pj.armaDada = false; pj.inventory = []; EQUIPO.asegurar();
       return out;
     });
     console.log('   ', JSON.stringify(o));
     if (!(o.cambios > 0) || o.arma !== 1107 || o.escudo !== 2101 || !o.idempotente || !o.maloVuelve) throw new Error('equipar lo mejor mal: ' + JSON.stringify(o));
+    if (o.real > 20 && o.realVende < o.real * 0.3) throw new Error('casi nada se vende: ' + JSON.stringify(o));
     if (!o.protegidas || o.venta.length < 3 || !(o.dz > 0) || !o.sinSobras || o.botonesBarra < 3 || !o.confirmar) throw new Error('vender sobrantes mal: ' + JSON.stringify(o));
     await page.screenshot({ path: `${OUT}/19-mochila.png` });
   });

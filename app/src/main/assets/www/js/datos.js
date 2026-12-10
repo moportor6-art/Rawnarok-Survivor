@@ -7,7 +7,7 @@
 //  proyectil: dispara a los más cercanos · lluvia: área sobre un enemigo · muro: zona fija que daña
 //  curar: recupera vida · pasiva: solo modificadores
 const HABILIDADES = {
-  golpe:        { nombre: 'Ataque básico',      tipo: 'cerca', fis: true, dano: 20, cd: 0.7, alcance: 70, max: 5, impacto: 'hit', escImp: 0.45, sonImp: 'ef_hit2.wav', desc: 'Golpea al enemigo más cercano.' },
+  golpe:        { nombre: 'Ataque básico',      tipo: 'cerca', fis: true, dano: 20, cd: 0.7, alcance: 70, max: 5, impacto: 'hit', escImp: 1.0, sonImp: 'ef_hit2.wav', desc: 'Golpea al enemigo más cercano.' },
   primeros:     { nombre: 'Primeros auxilios',  tipo: 'curar', cura: 4, cd: 6, max: 5, efecto: 'cure', esc: 0.6, sonido: '_heal_effect.wav', desc: 'Recupera vida cada pocos segundos.' },
   // Espadachín
   bash:         { nombre: 'Bash',               tipo: 'arco', fis: true, dano: 22, cd: 1.1, alcance: 85, angulo: 1.6, max: 5, impacto: 'hit', escImp: 0.8, sonido: 'ef_bash.wav', desc: 'Golpe fuerte en abanico al frente.' },
