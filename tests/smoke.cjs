@@ -861,8 +861,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       o.vistos = BEST.vistos(); BEST.abrir(); o.ventana = G.modal === 'panel' && document.getElementById('pn-cuerpo').children.length > 5 && /★/.test(document.getElementById('pn-cuerpo').textContent);
       PANEL.cerrar();
       // golpear aplica el bono
-      pj.contadores.bestiario.poring = 0; const en = crearMonstruo('poring'); en.vida = en.vidaMax = 1e9; golpear(en, 1000, true); const d0 = 1e9 - en.vida;
-      pj.contadores.bestiario.poring = 1000; en.vida = 1e9; let t = 0, n = 0; for (let i = 0; i < 40; i++) { en.vida = 1e9; golpear(en, 1000, true); t += 1e9 - en.vida; n++; } o.bonoGolpe = t / n > d0 * 0.95;
+      pj.contadores.bestiario.poring = 0; const en = crearMonstruo('poring'); en.vida = en.vidaMax = 1e9; let s0 = 0; for (let i = 0; i < 200; i++) { en.vida = 1e9; golpear(en, 1000, true); s0 += 1e9 - en.vida; } const d0 = s0 / 200;
+      pj.contadores.bestiario.poring = 1000; en.vida = 1e9; let t = 0, n = 0; for (let i = 0; i < 200; i++) { en.vida = 1e9; golpear(en, 1000, true); t += 1e9 - en.vida; n++; } o.bonoGolpe = t / n > d0 * 1.01;
       // títulos
       pj.logros.muertes1 = Date.now(); LOGROS.usarTitulo('muertes1'); PANEL.cerrar();
       o.titulo = LOGROS.titulo();
