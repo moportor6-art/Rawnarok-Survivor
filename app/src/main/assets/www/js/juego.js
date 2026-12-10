@@ -713,7 +713,7 @@ function aparecerMonstruos(dt) {
     return;
   }
   if (G.enemigos.length >= 320) return;
-  G.aparecer += dt * (1.2 + G.t / 25) * (1 + 0.1 * (G.mald || 0));
+  G.aparecer += dt * (1.2 + G.t / (25 * ESC_TIEMPO)) * (1 + 0.1 * (G.mald || 0));
   let oleada = G.mundo.oleadas[0];
   for (const o of G.mundo.oleadas) if (tc >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; const e = crearMonstruo(elegir(oleada.ids)); if (e && typeof COMP !== 'undefined') G.aparecer -= COMP.alCrear(e); }   // 0.19: las manadas cuentan por todas sus crías
@@ -738,7 +738,7 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / 300) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / (300 * ESC_TIEMPO)) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
   const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };

@@ -67,7 +67,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     for (let i = 0; i < segs * 30 && !G.fin; i++) {
       cerrar();
       G.P.vida = G.D.vidaMax;   // inmortal para llegar al final
-      actualizar(1 / 30);
+      actualizar(ESC_TIEMPO / 30);   // 0.37: las salidas duran el doble; el tiempo de prueba avanza al mismo ritmo relativo
     }
     cerrar();   // no dejar una ventana de mejora abierta al terminar
     return { t: G.t, nivel: G.P.nivel, clase: G.P.clase, enemigos: G.enemigos.length, habs: Object.keys(G.P.habs).length };
@@ -86,7 +86,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/3b-segunda.png` });
   });
   await paso('jefe Baphomet', async () => {
-    await page.evaluate(() => { G.t = 719; });
+    await page.evaluate(() => { G.t = 719 * ESC_TIEMPO; });
     await simular(3);
     if (!(await page.evaluate(() => G.jefe && G.jefe.id === 'baphomet'))) throw new Error('no apareció el MVP');
     await page.evaluate(() => { G.jefe.x = G.P.x + 60; G.jefe.y = G.P.y; });
@@ -908,7 +908,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     const de = await page.evaluate(() => {
       const o = {}, pj = GUARDADO.pj, rec0 = pj.records, lg0 = pj.logros, ar0 = OPC.datos.arcana;
       pj.records = {};
-      o.cerr = !DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('glast_01') && DESB.mundoAbierto('prt_fild08') && DESB.mundoAbierto('prt_sewb4');
+      o.cerr = !DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('glast_01') && DESB.mundoAbierto('prt_fild08') && !DESB.mundoAbierto('prt_sewb4');
       pj.records = { prt_fild08: { gano: true } }; o.abre = DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('gef_fild10');
       pj.records = { gef_fild10: { t: 5 } }; o.previo = DESB.mundoAbierto('gef_fild10');   // un récord viejo no se bloquea
       o.ranura = DESB.ranuraAbierta(0) && (DESB.logrosCuenta() >= 5 || !DESB.ranuraAbierta(GUARDADO.datos.characters.findIndex((p, i) => i > 2 && !p)));
@@ -925,7 +925,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       G.ciclo = 1; G.t = DURACION + 130; G.segadorCiclo = undefined; SEGADOR.actualizar(0.1);
       const s = SEGADOR.vivo(); o.vivo = !!s && s.m.fantasma && s.m.jefe && G.jefe === s && s.dano > 0; o.vel = s && s.velX > 0;
       if (s) { s.x = G.P.x + 5000; s.y = G.P.y; } SEGADOR.actualizar(0.1); o.una = G.enemigos.filter(e => e.m.fantasma).length === 1;
-      G.mald = 3; G.ciclo = 0; o.mald = SEGADOR.inicio() === 660; G.mald = 0;
+      G.mald = 3; G.ciclo = 0; o.mald = SEGADOR.inicio() === 660 * ESC_TIEMPO; G.mald = 0;
       G.enemigos = G.enemigos.filter(e => !e.m.fantasma); G.jefe = null; G.ciclo = 0; G.t = 2;
       return o;
     });
@@ -992,7 +992,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     const c1 = await page.evaluate(() => ({ fin: G.fin, ciclo: G.ciclo, gano: leerRecords().prt_fild08.gano, jefes: G.jefesHechos }));
     if (c1.fin || c1.ciclo !== 1 || !c1.gano) throw new Error('el ciclo no avanzó: ' + JSON.stringify(c1));
     // en el ciclo 2 el MVP vuelve a salir a su hora
-    await page.evaluate(() => { G.t = DURACION + 721; G.segadorCiclo = G.ciclo; });   // sin Segador en esta prueba
+    await page.evaluate(() => { G.t = DURACION + 721 * ESC_TIEMPO; G.segadorCiclo = G.ciclo; });   // sin Segador en esta prueba
     await simular(3);
     const c2 = await page.evaluate(() => ({ mvp: G.enemigos.some(e => e.m.mvp), vida: Math.round(Math.max(0, ...G.enemigos.filter(e => e.m.mvp).map(e => e.vidaMax))), base: MONSTRUOS[G.mundo.jefes[2].id].vida }));
     if (!c2.mvp || c2.vida < c2.base * 1.3) throw new Error('el MVP no reapareció más fuerte: ' + JSON.stringify(c2));
@@ -1066,7 +1066,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       });
       if (!w.libre || w.falta) throw new Error('mundo ' + id + ' mal: ' + JSON.stringify(w));
       if (w.pisos) {   // bajar de piso: otro mapa, el jugador queda en lugar pisable
-        const a = await page.evaluate(() => { const A = MAPA.datos.ancho; G.t = 200; return A; });
+        const a = await page.evaluate(() => { const A = MAPA.datos.ancho; G.t = 200 * ESC_TIEMPO; return A; });
         await page.waitForFunction(() => G.piso === 1 && MAPA.listo, null, { timeout: 90000 });
         const b = await page.evaluate(() => ({ libre: MAPA.libre(G.P.x, G.P.y), aviso: G.aviso && G.aviso.txt }));
         if (!b.libre) throw new Error('piso 2 de ' + id + ': jugador en lugar no pisable');
@@ -1560,6 +1560,27 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return o;
     });
     if (a.n !== 12 || !a.clases || !a.cuerpos || a.nHabs !== 48 || !a.iconos || !a.sonidos || !a.modal || !a.cambia || !a.lanza) throw new Error('0.36 terceras clases mal: ' + JSON.stringify(a));
+  });
+  await paso('0.37: Guardián de los Mundos, mundos bloqueados en cadena y salidas de 30 min', async () => {
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const a = await page.evaluate(() => {
+      const o = {}, pj = GUARDADO.pj; o.dur = DURACION === 1800 && ESC_TIEMPO === 2;
+      o.jefes = MUNDOS.every(m => m.jefes.every((j, i) => j.t >= 300 * (i + 1)) && m.oleadas[0].desde === 0) && MUNDOS[0].jefes[0].t === 480;
+      const g = G.npcs.find(n => n.rol === 'guardian'); o.npc = !!g && g.aura && g.esc > 1;
+      const rec0 = pj.records; pj.records = {};
+      o.solo1 = MUNDOS.filter(m => DESB.mundoAbierto(m.id)).map(m => m.id).join() === 'prt_fild08';
+      o.cadena = !DESB.mundoAbierto('prt_sewb4') && !DESB.mundoAbierto('gef_fild10');
+      pj.records = { prt_fild08: { gano: true } }; o.abre = DESB.mundoAbierto('prt_sewb4') && DESB.mundoAbierto('pay_fild08') && !DESB.mundoAbierto('gef_fild10');
+      // el Guardián abre su panel, muestra todos los mundos y paga el premio una sola vez
+      const z0 = CUENTA.datos.zeny; pj.guardian = null; NPC.hablar(g);
+      o.panel = document.querySelectorAll('#panel .k-fila').length >= MUNDOS.length || document.body.innerText.includes('Guardián de los Mundos');
+      const btn = [...document.querySelectorAll('button')].find(b => /Cobrar premios/.test(b.textContent)); o.cobra = !!btn;
+      if (btn) { btn.click(); o.pagado = CUENTA.datos.zeny - z0 === 4000 && pj.guardian.cobrado.prt_fild08 === true; }
+      PANEL.cerrar(); pj.records = rec0;
+      return o;
+    });
+    if (!a.dur || !a.jefes || !a.npc || !a.solo1 || !a.cadena || !a.abre || !a.panel || !a.cobra || !a.pagado) throw new Error('0.37 Guardián mal: ' + JSON.stringify(a));
   });
   await paso('0.30-0.32: calidad Mejorada, mapas HD, sprites nítidos y arte de menú', async () => {
     // 0.32: fondo del menú con ilustraciones oficiales

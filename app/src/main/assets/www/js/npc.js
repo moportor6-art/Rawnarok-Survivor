@@ -38,6 +38,7 @@ const NPC = (() => {
     { nombre: 'Líder de aventureros', sprite: 'npc_4_m_job_hunter', c: [140, 202], rol: 'grupo', cat: 'Modo sin red', dir: 4 },
     { nombre: 'Maestro de la Arena', sprite: 'npc_4_m_job_knight2', c: [148, 202], rol: 'arena', cat: 'Modo sin red', dir: 4 },
     { nombre: 'Capitán del Emperium', sprite: 'npc_4_m_huoldarmy', c: [156, 202], rol: 'woe', cat: 'Modo sin red', dir: 4 },
+    { nombre: 'Guardián de los Mundos', sprite: 'npc_4_m_job_wizard', c: [156, 194], rol: 'guardian', cat: 'Modo Survivor', dir: 4, esc: 1.45, aura: true },
     { nombre: 'Crupier del Casino', sprite: 'npc_4_f_02', c: [172, 202], rol: 'casino', cat: 'Casino y eventos', dir: 4 },
     { nombre: 'Organizador de eventos', sprite: 'npc_4_f_03', c: [180, 202], rol: 'eventos', cat: 'Casino y eventos', dir: 4 },
     { nombre: 'Tablero de rankings', sprite: 'npc_2_bulletin_board', c: [164, 202], rol: 'ranking', cat: 'Modo sin red', dir: 4 },
@@ -174,6 +175,7 @@ const NPC = (() => {
       case 'arena': return SINRED.arena(base);
       case 'woe': return SINRED.woe(base);
       case 'ranking': return SINRED.ranking(base, 'arena');
+      case 'guardian': return guardian(n, base);
       case 'casino': return CASINO.menu(base);
       case 'eventos': return TEMPO.organizador(base);
       case 'instructor':
@@ -227,6 +229,31 @@ const NPC = (() => {
     }
     L.push('Un jefe suelta cofres con varios premios; la Maldición los hace más generosos.', 'Mata al jefe y recoge la Lupa: atrae todo el botín del suelo.', 'Si una habilidad llega al máximo y aprendes su pasiva, evoluciona.', 'Sentarse un rato recupera el SP más rápido.');
     PANEL.abrir(Object.assign(base, { texto: L[(Math.floor(Math.random() * 999) + n.nombre.length) % L.length] }));
+  }
+  // 0.37 · Guardián de los Mundos: cada mundo se abre al superar el anterior (30 min de supervivencia); el primer triunfo da un premio
+  function guardian(n, base) {
+    const pj = GUARDADO.pj, rec = pj.records || {}, g = pj.guardian = pj.guardian || { cobrado: {} };
+    const premio = m => m.dif * 4000;
+    const hechos = MUNDOS.filter(m => rec[m.id] && rec[m.id].gano).length, pend = MUNDOS.filter(m => rec[m.id] && rec[m.id].gano && !g.cobrado[m.id]);
+    PANEL.cerrar();
+    PANEL.abrir(Object.assign({}, base, {
+      texto: `Soy el Guardián de los Mundos. Solo el Campo de Prontera está abierto desde el inicio: cada mundo se abre al superar el que lo precede (sobrevivir ${DURACION / 60} minutos). Mundos superados: ${hechos} / ${MUNDOS.length}.`,
+      cuerpo: c => {
+        for (const m of MUNDOS) {
+          const r = rec[m.id] || {}, ab = DESB.mundoAbierto(m.id), f = document.createElement('div'); f.className = 'k-fila';
+          f.innerHTML = '<div class="k-txt"><b></b><br><span></span></div><button></button>';
+          f.querySelector('b').textContent = `${r.gano ? '✔' : ab ? '★' : '🔒'} ${m.nombre}  ${'★'.repeat(m.dif)}`;
+          f.querySelector('span').textContent = r.gano ? `Superado${g.cobrado[m.id] ? ' · premio cobrado' : ' · premio disponible'}` : ab ? 'Abierto: ¡sobrevive 30 minutos!' : DESB.requisitoMundo(m.id);
+          const b = f.querySelector('button'); b.textContent = ab ? 'Ir' : '🔒'; b.disabled = !ab;
+          b.onclick = () => { PANEL.cerrar(); UI.irAMundo(m.id); };
+          c.appendChild(f);
+        }
+      },
+      opciones: [{ txt: pend.length ? `Cobrar premios (${pend.length}) · +${pend.reduce((s, m) => s + premio(m), 0).toLocaleString('es-MX')} z` : 'Sin premios por cobrar', off: !pend.length, fn: () => {
+        const tot = pend.reduce((s, m) => s + premio(m), 0); for (const m of pend) g.cobrado[m.id] = true;
+        CUENTA.datos.zeny += tot; GUARDADO.guardar(); if (typeof AUDIO !== 'undefined') AUDIO.sfx('ef_coin.wav', 0.9);
+        PANEL.cerrar(); guardian(n, base);
+      } }], cerrar: 'Cerrar' }));
   }
   function records(n, base) {
     const rec = GUARDADO.pj.records || {};

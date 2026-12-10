@@ -1,6 +1,6 @@
 'use strict';
 // El Segador (0.19.0): si te quedas demasiado, llega una presencia imparable.
-//  · Sale 2 min después de empezar el siguiente ciclo (tras la victoria), o a los 11 min con Maldición ≥ 3.
+//  · Sale 2 min después de empezar el siguiente ciclo (tras la victoria), o a los 22 min con Maldición ≥ 3.
 //  · Atraviesa muros, no se atasca y nunca se detiene; empieza algo más lento que tú y cada 20 s se acelera.
 //  · Pega fuerte (35% de tu vida máxima antes de defensa). Tiene 150 000 de vida: se puede, pero no conviene.
 //  · Con la arcana «La Muerte» llega 4 minutos antes.
@@ -9,7 +9,7 @@ const SEGADOR = (() => {
   function inicio() {
     const ciclo = G.ciclo || 0, adel = typeof DESB !== 'undefined' ? DESB.segadorAdelanto() : 0;
     if (ciclo > 0) return Math.max(5, 120 + adel);
-    return G.mald >= 3 || adel ? Math.max(5, 660 + adel) : Infinity;
+    return G.mald >= 3 || adel ? Math.max(5, 660 * ESC_TIEMPO + adel) : Infinity;
   }
   const vivo = () => G.enemigos.find(e => e.m.fantasma && e.vida > 0);
   function aparecer() {

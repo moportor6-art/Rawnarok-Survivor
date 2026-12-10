@@ -399,4 +399,6 @@ const CIUDADES = {
 };
 // En cada mundo, el portal que regresa a la ciudad (y por dónde vuelves a entrar a ella)
 const REGRESOS = { prt_fild08: { punto: 'portal_prontera', ciudad: 'prontera', llegada: 'llegada_sur', nombre: 'Norte: Prontera' } };
-const DURACION = 900;   // sobrevivir 15 minutos = victoria
+const DURACION = 1800;   // 0.37: cada salida dura 30 minutos (antes 15); sobrevivir un ciclo = victoria
+const ESC_TIEMPO = DURACION / 900;   // las oleadas, jefes y el crecimiento de la dificultad se estiran a este ritmo
+for (const m of MUNDOS) { for (const o of m.oleadas) o.desde = Math.round(o.desde * ESC_TIEMPO); for (const j of m.jefes) j.t = Math.round(j.t * ESC_TIEMPO); for (const p of m.pisos || []) p.desde = Math.round(p.desde * ESC_TIEMPO); }

@@ -159,10 +159,23 @@ const RENDER = (() => {
   }
 
   function npcDib(n) {   // NPC original de RO (0.10.3): quieto, mirando a su dirección, con su nombre cuando estás cerca
-    sombra(n.x, n.y + 2, 9);
-    sprite(n.sprite, 0, n.dir, 0, n.x, n.y);
+    sombra(n.x, n.y + 2, 9 * (n.esc || 1));
+    if (n.aura) {   // 0.37: NPC llamativo (Guardián de los Mundos): aura dorada que pulsa y estrella flotante
+      const p = 0.5 + 0.5 * Math.sin(G.t * 3), r = 34 + p * 6;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const gr = ctx.createRadialGradient(n.x, n.y + 2, 4, n.x, n.y + 2, r * 1.5); gr.addColorStop(0, 'rgba(255,220,90,0.55)'); gr.addColorStop(1, 'rgba(255,160,40,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(n.x, n.y + 4, r * 1.5, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,230,120,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(n.x, n.y + 4, r, r * 0.45, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 6; i++) { const a = G.t * 1.2 + i * Math.PI / 3; ctx.fillStyle = 'rgba(255,240,160,0.9)'; ctx.beginPath(); ctx.arc(n.x + Math.cos(a) * r, n.y + 4 + Math.sin(a) * r * 0.45, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+    sprite(n.sprite, 0, n.dir, 0, n.x, n.y, false, false, n.esc || 1);
+    if (n.aura) {
+      ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#ffe14a';
+      const yy = n.y - 62 * (n.esc || 1) + Math.sin(G.t * 4) * 3; ctx.strokeText('★', n.x, yy); ctx.fillText('★', n.x, yy);
+    }
     const d = Math.hypot(n.x - G.P.x, n.y - G.P.y);
-    if (d < 170 || n === G.hablar) {
+    if (d < 170 || n === G.hablar || n.aura) {
       ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
       ctx.fillStyle = n === G.hablar ? '#ffe14a' : '#fff'; ctx.strokeText(n.nombre, n.x, n.y + 16); ctx.fillText(n.nombre, n.x, n.y + 16);
     }

@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.36.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.37.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -31,7 +31,7 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/personaje.js              tu personaje por capas (cuerpo + cabeza + arma) recoloreado con las paletas originales
   js/guardado.js               GUARDADO: 9 personajes en 'ro-guardado' (apariencia, cuenta, récords, meta, auto…), migración desde la 0.9, exportar/importar
   js/cuenta.js                 CUENTA: zeny, mejoras Kafra, refinamiento, mascotas, Renacer del personaje activo
-  js/npc.js                    NPCs de Prontera (roles, diálogo) y PANEL (ventana genérica)
+  js/npc.js                    NPCs de Prontera (roles, diálogo, Guardián de los Mundos 0.37) y PANEL (ventana genérica)
   js/skill.js                  SKILL: ventana de habilidades y puntos de Job
   js/status.js                 STATUS: ventana de puntos de estadística (Auto/Manual)
   js/inventario.js             INV: consumibles, vendedor, atajos F1-F6
