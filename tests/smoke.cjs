@@ -11,7 +11,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, hasTouch: true });
   const errores = [];
-  page.on('pageerror', e => errores.push('error: ' + e.message));
+  page.on('pageerror', e => { errores.push('error: ' + e.message); console.error('! error: ' + e.message.slice(0, 300)); });
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
   await page.route('**/*', r => {
@@ -1112,6 +1112,72 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${OUT}/10-montura.png` });
     await page.evaluate(() => { GUARDADO.pj.class = 'hunter'; G.P.clase = 'hunter'; recalcular(); });
+  });
+  await paso('0.25: mundo vivo (hora del día, clima, elemento del mapa y conductas nuevas)', async () => {
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const r = await page.evaluate(() => {
+      const o = {}, P = G.P;
+      o.mv = !!G.mv && typeof MUNDO.estado().noche === 'number';
+      // Noche cerrada + tormenta: modificadores de elementos, no-muertos más fuertes, texto del HUD
+      G.mv.hora0 = ((0.95 - G.t / MUNDO.DIA) % 1 + 1) % 1; MUNDO.fijar('tormenta');
+      const s = MUNDO.estado(); o.noche = s.noche; o.clima = s.clima;
+      o.oscuro = MUNDO.modElem('Dark'); o.sagrado = MUNDO.modElem('Holy'); o.viento = MUNDO.modElem('Wind'); o.fuego = MUNDO.modElem('Fire'); o.neutro = MUNDO.modElem('Neutral');
+      const gh = crearMonstruo('ghoul'), po = crearMonstruo('poring');
+      o.dGh = MUNDO.danoMon(gh); o.dPo = MUNDO.danoMon(po); o.xGh = MUNDO.expMon(gh);
+      o.hud = MUNDO.hudTxt(); o.hudCombate = COMBATE.hudTxt();
+      // el clima y la hora se calculan y se dibujan sin errores en todos los climas
+      for (const c of ['lluvia', 'tormenta', 'niebla', 'arena', 'nieve', 'despejado']) { MUNDO.fijar(c); for (let i = 0; i < 120; i++) MUNDO.actualizar(0.1); }
+      // la tormenta suelta rayos que dañan al monstruo
+      MUNDO.fijar('tormenta'); const v0 = po.vida; po.x = P.x + 60; po.y = P.y; G.mv.sRayo = 0; MUNDO.actualizar(0.1);
+      o.rayo = G.mv.rayos.length >= 1 && po.vida < v0;
+      // cambio automático de clima
+      MUNDO.fijar('despejado'); G.mv.cambio = 1; const nf = Object.keys(MUNDO.NOM_CLIMA).length; o.climas = nf;
+      return o;
+    });
+    if (!r.mv || r.noche < 0.9 || r.clima !== 'tormenta' || !(r.oscuro > 1.1) || !(r.sagrado < 0.95) || !(r.viento > 1.2) || !(r.fuego < 0.8) || r.neutro !== 1
+        || Math.abs(r.dGh - 1.15) > 1e-9 || r.dPo !== 1 || Math.abs(r.xGh - 1.1) > 1e-9 || !/Noche/.test(r.hud) || !/Tormenta/.test(r.hud) || !/Noche/.test(r.hudCombate) || !r.rayo)
+      throw new Error('0.25 clima mal: ' + JSON.stringify(r));
+    await page.evaluate(() => { MUNDO.fijar('tormenta'); G.mv.sRayo = 0; });
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${OUT}/11-tormenta-noche.png` });
+    await page.evaluate(() => { G.mv.hora0 = ((0.5 - G.t / MUNDO.DIA) % 1 + 1) % 1; MUNDO.fijar('arena'); });
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/11-arena-dia.png` });
+    await page.evaluate(() => { MUNDO.fijar('niebla'); });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `${OUT}/11-niebla.png` });
+    // Conductas nuevas
+    const c = await page.evaluate(() => {
+      const o = {}, P = G.P; P.inv = 0; G.fin = false;
+      const lugar = (e, dx, dy) => { e.x = P.x + dx; e.y = P.y + dy; };
+      const paso = e => { const dx = P.x - e.x, dy = P.y - e.y; return COMP.paso(e, 0.1, Math.hypot(dx, dy) || 1, dx, dy); };
+      // Embosca
+      const sm = crearMonstruo('sand_man'); lugar(sm, 650, 0); paso(sm); o.oculto = sm.oculto === true;
+      lugar(sm, 100, 0); paso(sm); o.sale = sm.oculto === false && sm.sale > 0;
+      // Embiste
+      const lo = crearMonstruo('savage'); lugar(lo, 250, 0); lo.cargaT = 0; paso(lo); o.tele = !!lo.carga && lo.carga.fase === 0;
+      for (let i = 0; i < 8; i++) paso(lo); const x0 = lo.x; for (let i = 0; i < 3; i++) paso(lo); o.carga = !!lo.carga ? lo.carga.fase === 1 && lo.x !== x0 : true;
+      // Estalla
+      const sp = crearMonstruo('spore'); lugar(sp, 30, 0); const v0 = P.vida; COMP.alMorir(sp); o.estalla = P.vida < v0 && G.textos.some(t => t.v === '¡Estalló!');
+      // Regenera
+      const go = crearMonstruo('golem'); lugar(go, 900, 0); go.vida = go.vidaMax * 0.5; paso(go); const h0 = go.vida; for (let i = 0; i < 60; i++) paso(go); o.regen = go.vida > h0 * 1.1;
+      // Etiquetas del bestiario
+      o.etq = COMP.etiquetas('sand_man').concat(COMP.etiquetas('savage'), COMP.etiquetas('spore'), COMP.etiquetas('golem')).join('|');
+      return o;
+    });
+    if (!c.oculto || !c.sale || !c.tele || !c.carga || !c.estalla || !c.regen || !/Embosca/.test(c.etq) || !/Embiste/.test(c.etq) || !/Estalla/.test(c.etq) || !/regenera/.test(c.etq))
+      throw new Error('0.25 conductas mal: ' + JSON.stringify(c));
+    // Mazmorra: interior (luz fija) y elemento del mapa (Agua en la Cueva de Payon)
+    await page.evaluate(() => UI.irAMundo('pay_dun00'));
+    await page.waitForFunction(() => G && G.mapa === 'pay_dun00' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const d = await page.evaluate(() => {
+      MUNDO.fijar('despejado'); const o = { int: MUNDO.interior(), agua: MUNDO.modElem('Water'), viento: MUNDO.modElem('Wind'), hud: MUNDO.hudTxt() };
+      return o;
+    });
+    if (!d.int || !(d.agua < 0.9) || !(d.viento > 1.1) || !/Agua/.test(d.hud) || !/Interior/.test(d.hud)) throw new Error('0.25 mazmorra mal: ' + JSON.stringify(d));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/11-interior.png` });
   });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }

@@ -38,6 +38,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   const mc = CUENTA.mods();
   G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.arc = typeof DESB !== 'undefined' ? DESB.activa() : ''; G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
+  if (typeof MUNDO !== 'undefined') MUNDO.alEmpezar();   // 0.25: hora del día y clima de la salida
   if (typeof MONT !== 'undefined') MONT.alEmpezar();   // 0.24: compañero (Homúnculo o Lobo) de la salida
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
@@ -209,7 +210,7 @@ function morir(e) {
     if (e.m.mvp) G.mvps++;
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
-  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp * recompMald() });
+  G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp * recompMald() * (typeof MUNDO !== 'undefined' ? MUNDO.expMon(e) : 1) });
   G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 600 : e.m.jefe ? 100 : 0)) * G.mundo.mult.exp * D.zeny * recompMald();   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02) * recompMald()) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
@@ -227,6 +228,7 @@ function herirJugador(d, mon, tipo) {
   const red = tipo === 'mag' ? Math.min(0.7, (G.D.mdef || 0) / ((G.D.mdef || 0) + 120)) : G.D.reduc;
   if (red) d = Math.max(1, Math.round(d * (1 - red)));
   if (mon && BEST.reduc(mon)) d = Math.max(1, Math.round(d * (1 - BEST.reduc(mon))));   // 0.18: bono de la enciclopedia
+  if (mon && typeof MUNDO !== 'undefined') d = Math.max(1, Math.round(d * MUNDO.danoMon(mon)));   // 0.25: de noche los no-muertos pegan más
   if (P.inv > 0 || G.fin) return;
   if (Math.random() < G.D.esquiva) { G.textos.push({ x: P.x, y: P.y - 26, v: 'Miss', t: 0.7, miss: true }); P.inv = 0.25; return; }
   if (P.escudo > 0) { const a = Math.min(P.escudo, d); P.escudo -= a; d -= a; if (!d) { P.inv = 0.3; G.textos.push({ x: P.x, y: P.y - 26, v: 'Kyrie', t: 0.6, miss: true }); return; } }
@@ -397,7 +399,7 @@ function actualizar(dt) {
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
-  moverMascota(dt); moverMerc(dt); MONT.mover(dt);
+  moverMascota(dt); moverMerc(dt); MONT.mover(dt); MUNDO.actualizar(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }

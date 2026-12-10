@@ -80,6 +80,7 @@ const RENDER = (() => {
   }
 
   function monstruo(e) {
+    if (e.oculto) { MUNDO.monton(ctx, e); return; }   // 0.25: enterrado hasta que te acercas
     const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;
     sombra(x, y + 2, t * 0.9);
     // Acciones de monstruo en RO: 0 quieto, 1 andar, 2 atacar, 3 recibir daño, 4 morir
@@ -400,6 +401,7 @@ const RENDER = (() => {
       }
     }
     for (const f of G.fx) efecto(f);
+    if (typeof MUNDO !== 'undefined') { ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); MUNDO.dibujar(ctx, W, H, (P.x - cx) * esc, (P.y - cy) * esc, cx, cy, esc); ctx.restore(); }   // 0.25: hora del día y clima
 
     // Números de daño estilo RO
     ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000';

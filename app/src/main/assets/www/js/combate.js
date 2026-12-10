@@ -42,7 +42,7 @@ const COMBATE = (() => {
     const r = ro(e), D = G.D, m = D.mod || {};
     if (G.P.est && G.P.est.ceguera > 0 && Math.random() < 0.3) return { fallo: true };
     const rel = porElemento(ef.el || 'Neutral', r.e, r.l);
-    let mult = rel;
+    let mult = rel * (typeof MUNDO !== 'undefined' ? MUNDO.modElem(ef.el) : 1);   // 0.25: hora, clima y elemento del mapa
     if (fis) {
       const w = armaActiva(), t = w && TAM_ARMA[ITEMS_EQ[w.id].s];
       if (t) mult *= t[TAM_IDX[r.t] || 1] / 100;
@@ -100,6 +100,7 @@ const COMBATE = (() => {
     for (const t in s) if (s[t] > 0) l.push(`<span style="color:${ESTADOS[t].color}">${ESTADOS[t].nombre} ${Math.ceil(s[t])}</span>`);
     const a = flechaActiva();
     if (usaArco()) l.push(`<span style="color:#ffe9a0">Flechas ${a ? a.n : 0}</span>`);
+    if (typeof MUNDO !== 'undefined') { const w = MUNDO.hudTxt(); if (w) l.push(w); }
     return l.join(' · ');
   }
 
