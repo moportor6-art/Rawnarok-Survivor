@@ -139,6 +139,18 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.click('#h-pausa'); await page.waitForSelector('#pausa', { state: 'visible' });
     await page.click('#p-opciones'); await page.waitForSelector('#opciones', { state: 'visible' });
     await page.selectOption('#op-calidad', 'baja'); await page.selectOption('#op-fps', '30'); await page.selectOption('#op-efx', 'reducidos');
+    const pre = await page.evaluate(async () => {   // 0.39: presets de calidad
+      const sel = document.getElementById('op-preset'), r = {}; r.descs = document.querySelectorAll('#opciones [data-pag="graficos"] .op-desc').length;
+      r.ini = sel.value; sel.value = 'maxima'; sel.dispatchEvent(new Event('change'));
+      r.max = [OPC.datos.calidadImg, OPC.datos.mapas, OPC.datos.calidad].join(); r.maxSel = document.getElementById('op-calimg').value;
+      sel.value = 'rendimiento'; sel.dispatchEvent(new Event('change')); r.ren = [OPC.datos.calidad, OPC.datos.fps, OPC.datos.efectos, OPC.datos.calidadImg].join();
+      return r;
+    });
+    await page.selectOption('#op-fps', '60');
+    pre.pers = await page.evaluate(() => document.getElementById('op-preset').value);
+    console.log('   ', JSON.stringify(pre));
+    if (pre.descs < 9 || pre.max !== 'mejorada,alta,alta' || pre.maxSel !== 'mejorada' || pre.ren !== 'baja,30,reducidos,clasica' || pre.pers !== 'personalizado') throw new Error('presets de calidad mal: ' + JSON.stringify(pre));
+    await page.selectOption('#op-calidad', 'baja'); await page.selectOption('#op-fps', '30'); await page.selectOption('#op-efx', 'reducidos');
     await page.check('#op-verfps'); await page.uncheck('#op-numeros'); await page.uncheck('#op-cadaveres');
     await page.screenshot({ path: `${OUT}/5b-opciones.png` });
     await page.click('.op-tabs button[data-op="sonido"]');

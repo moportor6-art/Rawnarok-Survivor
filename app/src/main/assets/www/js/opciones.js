@@ -9,7 +9,7 @@ const OPC = (() => {
     verFps: false,          // contador de FPS en pantalla
     fps: 0,                 // 0 = sin límite (la frecuencia de la pantalla), 30 o 60
     musica: 0.6, efectosVol: 0.8, monstruosVol: 0.8,
-    fondo: false,           // seguir sonando al minimizar la app
+    fondoApp: false,        // seguir sonando al minimizar la app
     auto: false,            // elegir solo las mejoras al subir de nivel (sin pausar)
     meta: '',               // clase meta (perfil de build): id de METAS o '' = según tu clase
     joy: 'normal',          // tamaño del joystick: chico | normal | grande
@@ -33,6 +33,7 @@ const OPC = (() => {
     if (viejo) { if (viejo.musica !== undefined) o.musica = viejo.musica; if (viejo.efectos !== undefined) o.efectosVol = o.monstruosVol = viejo.efectos; }
     Object.assign(o, JSON.parse(localStorage.getItem('ro-opciones') || '{}'));
   } catch (e) { /* nada */ }
+  if (typeof o.fondo === 'boolean') { o.fondoApp = o.fondo; o.fondo = 'azar'; }   // 0.39: antes compartían nombre el sonido en segundo plano y el fondo del menú
   const avisos = [];
   function poner(k, v) {
     o[k] = v;
@@ -49,10 +50,19 @@ const OPC = (() => {
     const t = Date.now(); if (t - ultVib < 80) return; ultVib = t;
     try { BRNative.vibrar(Math.round(ms * f)); } catch (e) { /* nada */ }
   }
+  // 0.39: presets de calidad gráfica; «personalizado» = ningún preset coincide con los ajustes sueltos
+  const PRESETS = {
+    rendimiento: { calidad: 'baja', efectos: 'reducidos', fps: 30, calidadImg: 'clasica', mapas: 'normal', nitidez: 'suave', desc: 'Para celulares modestos o para ahorrar batería: resolución baja, pocos efectos, 30 FPS y recursos originales.' },
+    equilibrado: { calidad: 'alta', efectos: 'todos', fps: 0, calidadImg: 'clasica', mapas: 'normal', nitidez: 'suave', desc: 'Lo recomendado para empezar: resolución alta, todos los efectos y recursos originales de RO.' },
+    mejorada: { calidad: 'alta', efectos: 'todos', fps: 0, calidadImg: 'mejorada', mapas: 'normal', nitidez: 'suave', desc: 'Sprites, íconos y cartas ampliados 2× con IA. Se ve más nítido; carga un poco más.' },
+    maxima: { calidad: 'alta', efectos: 'todos', fps: 0, calidadImg: 'mejorada', mapas: 'alta', nitidez: 'suave', desc: 'Todo en lo más alto: imágenes mejoradas y mapas a 1.5×. Pide un celular potente.' },
+  };
+  const presetActual = () => Object.keys(PRESETS).find(k => ['calidad', 'efectos', 'fps', 'calidadImg', 'mapas', 'nitidez'].every(c => o[c] === PRESETS[k][c])) || 'personalizado';
+  function aplicarPreset(k) { const p = PRESETS[k]; if (!p) return; for (const c of ['calidad', 'efectos', 'fps', 'calidadImg', 'mapas', 'nitidez']) poner(c, p[c]); }
   const DPR = { alta: 2, media: 1.5, baja: 1 };
   return {
     get datos() { return o; },
-    poner, dePersonaje, vibrar,
+    poner, dePersonaje, vibrar, PRESETS, presetActual, aplicarPreset,
     alCambiar: f => avisos.push(f),
     dprMax: () => DPR[o.calidad] || 2,
     maxEfectos: () => (o.efectos === 'reducidos' ? 35 : 90),

@@ -60,12 +60,19 @@
 <div id="opciones" class="ventana"><div class="ro-ventana"><div class="ro-titulo">Opciones</div><div class="ro-cuerpo col">
   <div class="op-tabs"><button data-op="graficos" class="activo">Gráficos</button><button data-op="sonido">Sonido</button><button data-op="controles">Controles</button><button data-op="guardado">Guardado</button><button data-op="actualizador">Actualizador</button></div>
   <div class="op-pag" data-pag="graficos">
-    <label class="op-fila">Calidad <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label>
-    <label class="op-fila">Efectos <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label>
-    <label class="op-fila">FPS <select id="op-fps"><option value="0">Sin límite</option><option value="60">60</option><option value="30">30</option></select></label>
-    <label class="op-fila">Mostrar FPS <input id="op-verfps" type="checkbox"></label>
-    <label class="op-fila">Monstruos al morir <input id="op-cadaveres" type="checkbox"></label>
-    <label class="op-fila">Números de daño <input id="op-numeros" type="checkbox"></label>
+    <div class="op-bloque op-preset"><label class="op-fila"><b>Calidad gráfica</b> <select id="op-preset"><option value="rendimiento">Rendimiento</option><option value="equilibrado">Equilibrado</option><option value="mejorada">Mejorada</option><option value="maxima">Máxima</option><option value="personalizado">Personalizado</option></select></label><p class="op-desc" id="op-preset-desc"></p></div>
+    <p class="op-sub">Imagen</p>
+    <div class="op-bloque"><label class="op-fila">Imagen de sprites e íconos <select id="op-calimg"><option value="clasica">Clásica</option><option value="mejorada">Mejorada 2×</option></select></label><p class="op-desc">Clásica: los recursos originales de RO tal cual. Mejorada: los mismos recursos ampliados al doble con IA (monstruos, NPC, ítems, habilidades, cartas): más nítidos al hacer zoom, pero la app pesa y carga un poco más.</p></div>
+    <div class="op-bloque"><label class="op-fila">Calidad de los mapas <select id="op-mapas"><option value="normal">Normal</option><option value="alta">Alta 1.5×</option></select></label><p class="op-desc">Alta usa los mapas dibujados de nuevo a 1.5× de resolución (suelo y objetos con más detalle). Usa más memoria; en celulares modestos puede bajar los FPS.</p></div>
+    <div class="op-bloque"><label class="op-fila">Estilo de los sprites <select id="op-nitidez"><option value="suave">Suaves</option><option value="nitida">Nítidos (píxel)</option></select></label><p class="op-desc">Suaves: los bordes se difuminan al escalar. Nítidos: se ven los píxeles como en el cliente original de RO.</p></div>
+    <p class="op-sub">Rendimiento</p>
+    <div class="op-bloque"><label class="op-fila">Resolución del lienzo <select id="op-calidad"><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select></label><p class="op-desc">Cuántos píxeles dibuja el juego. Alta usa toda la resolución de tu pantalla (hasta 2×), Media 1.5× y Baja 1×. Bájala si el juego va lento o el celular se calienta.</p></div>
+    <div class="op-bloque"><label class="op-fila">Efectos de habilidades <select id="op-efx"><option value="todos">Todos</option><option value="reducidos">Reducidos</option></select></label><p class="op-desc">Reducidos limita a 35 los efectos visuales a la vez (en vez de 90): menos destellos cuando hay muchos enemigos y más FPS.</p></div>
+    <div class="op-bloque"><label class="op-fila">Límite de FPS <select id="op-fps"><option value="0">Sin límite</option><option value="60">60</option><option value="30">30</option></select></label><p class="op-desc">Sin límite sigue la frecuencia de tu pantalla (por ejemplo 120 Hz): más fluido pero gasta más batería. 30 ahorra batería y calor.</p></div>
+    <p class="op-sub">Pantalla</p>
+    <div class="op-bloque"><label class="op-fila">Mostrar FPS <input id="op-verfps" type="checkbox"></label><p class="op-desc">Pone un contador de fotogramas por segundo arriba de la pantalla, útil para probar el rendimiento.</p></div>
+    <div class="op-bloque"><label class="op-fila">Monstruos al morir <input id="op-cadaveres" type="checkbox"></label><p class="op-desc">Muestra la animación de muerte de cada monstruo. Apagarlo ahorra dibujo cuando hay hordas enormes.</p></div>
+    <div class="op-bloque"><label class="op-fila">Números de daño <input id="op-numeros" type="checkbox"></label><p class="op-desc">Muestra el daño que haces sobre los monstruos con los dígitos originales de RO.</p></div>
   </div>
   <div class="op-pag" data-pag="sonido">
     <label class="op-fila">Música <input id="op-musica" type="range" min="0" max="1" step="0.05"></label>
@@ -80,10 +87,7 @@
     <label class="op-fila">Tamaño de la interfaz <select id="op-ui"><option value="auto">Automático</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
     <label class="op-fila">Zoom de la cámara <input id="op-zoom" type="range" min="0.7" max="1.6" step="0.05"></label>
     <label class="op-fila">Tamaño del texto <select id="op-texto"><option value="pequeno">Pequeño</option><option value="normal">Normal</option><option value="grande">Grande</option><option value="enorme">Enorme</option></select></label>
-    <label class="op-fila">Calidad de imagen <select id="op-calimg"><option value="clasica">Clásica (originales de RO)</option><option value="mejorada">Mejorada (ampliada 2×)</option></select></label>
-    <label class="op-fila">Calidad de mapas <select id="op-mapas"><option value="normal">Normal</option><option value="alta">Alta (re-render 1.5×)</option></select></label>
-    <label class="op-fila">Sprites <select id="op-nitidez"><option value="suave">Suaves</option><option value="nitida">Nítidos (píxel)</option></select></label>
-    <label class="op-fila">Fondo del menú <select id="op-fondo"><option value="azar">Ilustración al azar</option><option value="original">Pantalla de título original</option></select></label>
+    <label class="op-fila">Fondo del menú <select id="op-fondomenu"><option value="azar">Ilustración al azar</option><option value="original">Pantalla de título original</option></select></label>
     <label class="op-fila">Modo clásico (toca para moverte y atacar, sin oleadas) <input id="op-clasico" type="checkbox"></label>
     <label class="op-fila">Ver teclas (PC) <input id="op-teclas" type="checkbox"></label>
     <button id="op-tuto">Ver el tutorial otra vez</button>

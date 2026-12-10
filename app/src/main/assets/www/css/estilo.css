@@ -358,3 +358,10 @@ body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }
 .ventana.fondo-arte { overflow: hidden; }
 .ventana.fondo-arte::before { content: ''; position: absolute; inset: -30px; background: var(--fondo) center / cover no-repeat; filter: blur(22px) brightness(0.85); z-index: -1; pointer-events: none; }
 .ventana.fondo-arte::after { content: ''; position: absolute; inset: 0; background: var(--fondo) center / contain no-repeat; z-index: -1; pointer-events: none; }
+
+/* 0.39: página de gráficos con presets y explicación de cada ajuste */
+.op-bloque { display: flex; flex-direction: column; gap: 2px; width: 100%; padding-bottom: 6px; border-bottom: 1px dotted #b8c4e2; }
+.op-preset { background: #e8eefb; padding: 6px; border: 1px solid #8ea2cf; border-radius: 2px; }
+.op-desc { font-size: 11px; line-height: 1.3; color: #3f4a6a; text-align: left; margin: 0; }
+.op-sub { font-size: 12px; font-weight: bold; color: #1b2a55; text-align: left; margin: 4px 0 0; border-bottom: 1px solid #8ea2cf; }
+#opciones .op-pag[data-pag="graficos"] { max-height: 62vh; overflow-y: auto; }

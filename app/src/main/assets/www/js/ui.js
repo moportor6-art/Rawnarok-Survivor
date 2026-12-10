@@ -321,18 +321,23 @@ const UI = (() => {
     ver('fin');
   }
 
+  function actualizarPreset() {   // 0.39: el preset de calidad refleja los ajustes sueltos
+    const O = OPC.datos, k = OPC.presetActual(), P = OPC.PRESETS[k];
+    $('op-preset').value = k; $('op-preset-desc').textContent = P ? P.desc : 'Combinación propia: cambiaste algún ajuste por separado.';
+    $('op-calidad').value = O.calidad; $('op-efx').value = O.efectos; $('op-fps').value = String(O.fps); $('op-calimg').value = O.calidadImg || 'clasica'; $('op-mapas').value = O.mapas || 'normal'; $('op-nitidez').value = O.nitidez || 'suave';
+  }
   let origenOpc = 'menu';
   function opciones(origen = 'menu') {
     origenOpc = G && origen === 'pausa' ? 'pausa' : 'menu';
     if (origenOpc === 'pausa') G.modal = 'opciones';
     pestanaOpc('graficos');
-    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas; $('op-clasico').checked = !!OPC.datos.clasico; $('op-fondo').value = OPC.datos.fondo || 'azar'; $('op-calimg').value = OPC.datos.calidadImg || 'clasica'; $('op-mapas').value = OPC.datos.mapas || 'normal'; $('op-nitidez').value = OPC.datos.nitidez || 'suave';
+    $('op-joy').value = OPC.datos.joy; $('op-vib').value = OPC.datos.vibracion; $('op-autocamino').checked = !!OPC.datos.autoCamino; $('op-ui').value = String(OPC.datos.ui); $('op-zoom').value = OPC.datos.zoom; $('op-texto').value = OPC.datos.texto; $('op-teclas').checked = OPC.datos.teclas; $('op-clasico').checked = !!OPC.datos.clasico; $('op-fondomenu').value = OPC.datos.fondo || 'azar'; $('op-calimg').value = OPC.datos.calidadImg || 'clasica'; $('op-mapas').value = OPC.datos.mapas || 'normal'; $('op-nitidez').value = OPC.datos.nitidez || 'suave';
     let info = {};
     try { info = NATIVO ? JSON.parse(NATIVO.updInfo()) : {}; } catch (e) { info = {}; }
     $('op-version').textContent = NATIVO ? `App build ${info.app || '?'} · contenido ${info.active || info.base || '?'}` : 'Versión web';
     const O = OPC.datos;
     $('op-calidad').value = O.calidad; $('op-efx').value = O.efectos; $('op-fps').value = String(O.fps);
-    $('op-verfps').checked = O.verFps; $('op-cadaveres').checked = O.cadaveres; $('op-numeros').checked = O.numeros; $('op-fondo').checked = O.fondo;
+    $('op-verfps').checked = O.verFps; $('op-cadaveres').checked = O.cadaveres; $('op-numeros').checked = O.numeros; $('op-fondo').checked = !!O.fondoApp; actualizarPreset();
     $('op-musica').value = O.musica; $('op-efectos').value = O.efectosVol; $('op-monstruos').value = O.monstruosVol;
     $('op-upd').style.display = NATIVO && info.enabled !== false ? '' : 'none';
     ver('opciones');
@@ -553,10 +558,12 @@ const UI = (() => {
   $('op-zoom').oninput = e => OPC.poner('zoom', +e.target.value); $('op-texto').onchange = e => OPC.poner('texto', e.target.value);
   $('op-tuto').onclick = () => { if (typeof TUTO !== 'undefined') TUTO.reiniciar(); };
   $('op-ui').onchange = e => OPC.poner('ui', e.target.value === 'auto' ? 'auto' : +e.target.value);
+  $('op-preset').onchange = e => { if (e.target.value !== 'personalizado') OPC.aplicarPreset(e.target.value); actualizarPreset(); };
+  OPC.alCambiar(k => { if (['calidad', 'efectos', 'fps', 'calidadImg', 'mapas', 'nitidez'].includes(k)) actualizarPreset(); });
   $('op-calimg').onchange = e => OPC.poner('calidadImg', e.target.value);
   $('op-mapas').onchange = e => OPC.poner('mapas', e.target.value);
   $('op-nitidez').onchange = e => OPC.poner('nitidez', e.target.value);
-  $('op-fondo').onchange = e => { OPC.poner('fondo', e.target.value); fondoMenu(true); };
+  $('op-fondomenu').onchange = e => { OPC.poner('fondo', e.target.value); fondoMenu(true); };
   $('op-clasico').onchange = e => OPC.poner('clasico', e.target.checked);
   $('op-teclas').onchange = e => OPC.poner('teclas', e.target.checked);
   // Tamaño de la interfaz: en pantallas grandes (PC) todo crece para no verse diminuto
@@ -633,7 +640,7 @@ const UI = (() => {
   $('op-calidad').onchange = e => OPC.poner('calidad', e.target.value);
   $('op-efx').onchange = e => OPC.poner('efectos', e.target.value);
   $('op-fps').onchange = e => OPC.poner('fps', +e.target.value);
-  for (const [id, k] of [['op-verfps', 'verFps'], ['op-cadaveres', 'cadaveres'], ['op-numeros', 'numeros'], ['op-fondo', 'fondo']]) $(id).onchange = e => OPC.poner(k, e.target.checked);
+  for (const [id, k] of [['op-verfps', 'verFps'], ['op-cadaveres', 'cadaveres'], ['op-numeros', 'numeros'], ['op-fondo', 'fondoApp']]) $(id).onchange = e => OPC.poner(k, e.target.checked);
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;
