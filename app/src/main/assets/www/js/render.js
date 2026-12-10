@@ -364,6 +364,7 @@ const RENDER = (() => {
     vis.sort((a, b) => a.y - b.y);
     for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
+    if (typeof EMO !== 'undefined') EMO.dibujar(ctx);   // 0.19: emoticonos sobre la cabeza
     if (G.nav && typeof NAV !== 'undefined') NAV.dibujar(ctx, P, G.t);
     for (const p of G.proyectiles) {
       if (p.sprite && sprite(p.sprite, 0, dirDe(p.vx, p.vy), p.edad, p.x, p.y + 10)) continue;   // el halcón

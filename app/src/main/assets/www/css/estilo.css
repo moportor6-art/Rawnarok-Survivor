@@ -318,3 +318,11 @@ body.hud-editando #hud-panel { display: block; }
 #h-mision { position: absolute; left: 8px; top: calc(150px + env(safe-area-inset-top)); white-space: pre; font: 600 11px/1.35 sans-serif; color: #ffe9a8; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; max-width: 46vw; overflow: hidden; }
 #h-mision:empty { display: none; }
 #hud.ciudad #h-mision { display: none; }
+
+/* 0.19: botón de emoticonos (un solo icono que despliega la barra) */
+#h-emo { position: absolute; left: 8px; bottom: calc(104px + env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 4px; pointer-events: auto; z-index: 3; }
+#emo-btn, #emo-barra button { background: linear-gradient(#fdfdff, #c9d3ea); border: 1px solid #7b88aa; border-radius: 6px; padding: 2px; width: 42px; height: 42px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+#emo-btn:active, #emo-barra button:active { background: #aebbe0; }
+#emo-btn canvas, #emo-barra canvas { image-rendering: pixelated; width: 34px; height: 34px; display: block; margin: auto; }
+#emo-barra { display: none; grid-template-columns: repeat(6, 42px); gap: 3px; padding: 5px; background: rgba(20,28,52,.82); border: 1px solid #7b88aa; border-radius: 6px; max-height: 40vh; overflow-y: auto; }
+body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }

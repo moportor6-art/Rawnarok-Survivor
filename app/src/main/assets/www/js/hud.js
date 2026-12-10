@@ -7,7 +7,7 @@ const HUDED = (() => {
   const ELEMS = [
     ['h-izq', 'Estado (HP, SP, Exp)'], ['h-atajos', 'Habilidades'], ['h-items', 'Ítems F1-F8'], ['h-tiempo', 'Tiempo'], ['h-der', 'Zeny, muertes y pausa'],
     ['h-mini', 'Minimapa'], ['h-bt', 'Botones (Nav, Inv, Equip…)'], ['h-jefe', 'Barra del jefe'], ['h-exp-barra', 'Barra de experiencia'], ['h-hablar', 'Botón Hablar'],
-    ['h-navinfo', 'Guía de Navegación'], ['h-est', 'Estados alterados'], ['h-mision', 'Misiones activas'], ['h-aviso', 'Avisos'], ['h-banner', 'Banner de zona'], ['h-obtenido', 'Objetos obtenidos'],
+    ['h-navinfo', 'Guía de Navegación'], ['h-est', 'Estados alterados'], ['h-mision', 'Misiones activas'], ['h-emo', 'Emoticonos (botón y barra)'], ['h-aviso', 'Avisos'], ['h-banner', 'Banner de zona'], ['h-obtenido', 'Objetos obtenidos'],
     ['joy', 'Joystick'], ['fps', 'Contador de FPS'],
   ];
   const DEF = { x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, o: 1, v: 1 };
