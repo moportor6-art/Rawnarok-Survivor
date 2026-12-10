@@ -258,7 +258,7 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - ✔ elegir cada destino y llegar siguiendo la flecha; el punto del minimapa coincide con tu posición.
 
 ### ✅ 0.10.5 · Inventario de consumibles y vendedor de herramientas
-**Hecho:** `inventario.js`. Poción Roja, Blanca y Azul, Ala de Mosca y Ala de Mariposa con precios de rAthena (Azul se usará con el SP, 0.11.3); comprar/vender (mitad de precio) en los mercaderes; inventario (botón **Inv** / tecla I); atajos F1–F5 y casillas táctiles abajo a la derecha en los mundos; se guarda por personaje (`cuenta.inventario`). Pociones curan lo de RO pero al menos 15% / 50% de la vida máxima. Ala de Mariposa vuelve a Prontera con tu zeny. Falta la Poción Naranja (su ícono no está en `item.zip`) y la ventana `itemwin` original.
+**Hecho:** `inventario.js`. Poción Roja, Blanca y Azul, Ala de Mosca y Ala de Mariposa con precios de rAthena (Azul se usará con el SP, 0.11.3); comprar/vender (mitad de precio) en los mercaderes; inventario (botón **Inv** / tecla I); atajos F1–F6 y casillas táctiles abajo a la derecha en los mundos; se guarda por personaje (`cuenta.inventario`). Pociones curan lo de RO pero al menos 15% / 50% de la vida máxima. Ala de Mariposa vuelve a Prontera con tu zeny. Falta la Poción Naranja (su ícono no está en `item.zip`) y la ventana `itemwin` original.
 
 **Plan original:**
 - **Inventario** (ventana original `itemwin`), por ahora solo consumibles; se guarda por personaje.
@@ -267,7 +267,11 @@ Usa la **ventana de Navegación original de RO** (`유저인터페이스/navigat
 - Poción Roja en partida: cura al instante (las pociones que caen siguen igual).
 - ✔ comprar, usar en partida, quedan guardadas.
 
-### 0.10.6 · Salidas de caza sin límite
+### 🟡 0.10.6 · Salidas de caza sin límite (parte 1 hecha)
+**Hecho (parte 1):** sin reloj: cada 15 min empieza un **ciclo** (mundo superado la primera vez, jefes y MVP vuelven a salir, +35% de vida y daño por ciclo, "Ciclo N" en el HUD); morir = −20% del zeny de la salida; zeny por monstruo `exp × 0.5` (MVP +400, jefe +80) y sin el ×1.5; salir por el portal o por Ala de Mariposa guarda récord; récords con MVP derrotados; nivel recomendado por mundo en el teletransporte; Poción Naranja (ícono `주홍포션`) y teclas F1–F6.
+**Pendiente (parte 2):** nivel base/Job permanentes con la barra doble y el −1% de exp al morir, penalización de exp por nivel muy alto para el mapa, cambio de clase con los maestros en Prontera y en la salida con "Más tarde" (necesita la clase persistente), ajustar el zeny jugando.
+
+**Plan original:**
 - **Sin reloj de 15 min.** La dificultad pasa a **ciclos**: sube ~15 min, sale el MVP y, al matarlo, vuelve a empezar algo más fuerte que el ciclo anterior.
 - **MVP que reaparecen** con aviso; jefes intermedios en cada ciclo.
 - **Morir:** −1% de la exp del nivel base y −20% del zeny ganado en la salida; vuelves a Prontera (ver decisiones abajo).

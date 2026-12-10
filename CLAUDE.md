@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.10.5.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.10.6 (parte 1).** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -32,7 +32,7 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/guardado.js               GUARDADO: 9 personajes en 'ro-guardado' (apariencia, cuenta, récords, meta, auto…), migración desde la 0.9, exportar/importar
   js/cuenta.js                 CUENTA: zeny, mejoras Kafra, refinamiento, mascotas, Renacer del personaje activo
   js/npc.js                    NPCs de Prontera (roles, diálogo) y PANEL (ventana genérica)
-  js/inventario.js             INV: consumibles, vendedor, atajos F1-F5
+  js/inventario.js             INV: consumibles, vendedor, atajos F1-F6
   js/navegacion.js             NAV: minimapa del HUD, destinos y flecha guía
   js/ui.js                     ventanas, HUD, barra de atajos, Kafra, elegir mundo, crear personaje
   js/opciones.js               opciones del jugador (OPC): calidad, efectos, FPS, volúmenes; se carga primero
@@ -98,7 +98,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hechas 0.10.1 (9 personajes), 0.10.2 (Prontera), 0.10.3 (NPCs), 0.10.4 (minimapa y Navegación, provisional) y 0.10.5 (inventario y vendedor). Siguiente: **0.10.6** (salidas sin límite). Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hechas 0.10.1 (9 personajes), 0.10.2 (Prontera), 0.10.3 (NPCs), 0.10.4 (minimapa y Navegación, provisional) y 0.10.5 (inventario y vendedor). Hecha la parte 1 de 0.10.6 (ciclos sin límite, morir −20% zeny, zeny bajado). Siguiente: parte 2 de **0.10.6** (nivel base y Job permanentes, maestros de clase). Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).

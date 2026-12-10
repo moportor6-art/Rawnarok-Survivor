@@ -89,13 +89,14 @@ const UI = (() => {
   $('s-volver').onclick = () => menu();
   // ---- Elegir mundo: minimapa oficial, dificultad, MVP final y tu récord ----
   let ultimoMapa = 'prt_fild08';
+  const NIVEL_REC = { prt_fild08: '1-15', prt_sewb4: '10-25', pay_fild08: '20-35', gef_fild10: '30-50', moc_fild17: '35-55', glast_01: '50-70' };   // como los mapas de RO (se ajusta jugando)
   function mundos() {
     const recs = leerRecords(), l = $('mundos-ops'); l.innerHTML = '';
     for (const m of MUNDOS) {
       const r = recs[m.id], mvp = MONSTRUOS[m.jefes[m.jefes.length - 1].id].nombre;
-      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
+      const t = tarjeta(m.nombre, '★'.repeat(m.dif) + '☆'.repeat(4 - m.dif), `Nivel recomendado ${NIVEL_REC[m.id] || '—'} · MVP: ${mvp}`, () => jugarEn(m.id), img(`assets/ui/minimapas/${m.id}.webp`, 'mini'));
       t.querySelector('small').className = 'estrellas';
-      if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}</span>`);
+      if (r) t.querySelector('.t-cuerpo > div').insertAdjacentHTML('beforeend', `<span class="rec">${r.gano ? '✔ Superado' : 'Récord'} · ${mmss(r.t)} · Nv. ${r.nivel}${r.mvps ? ' · MVP: ' + r.mvps : ''}</span>`);
       l.appendChild(t);
     }
     ver('mundos');
@@ -282,7 +283,7 @@ const UI = (() => {
   }
   function fin(victoria, record) {
     ENTRADA.soltar();
-    $('fin-titulo').textContent = victoria ? '¡Sobreviviste!' : 'Has muerto';
+    $('fin-titulo').textContent = victoria ? '¡Sobreviviste!' : 'Has muerto (−20% del zeny de la salida)';
     $('fin-info').textContent = `${G.mundo.nombre} · ${mmss(G.t)} · Nv. ${G.P.nivel} ${CLASES[G.P.clase].nombre} · ${G.muertes} monstruos${record ? ' · ¡Nuevo récord!' : ''}`;
     $('fin-info').textContent += ` · +${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`;
     ver('fin');
@@ -418,7 +419,7 @@ const UI = (() => {
     $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
     $('h-nivel').textContent = `${PERSONAJE.actual.nombre} · Nv. ${P.nivel} · ${CLASES[P.clase].nombre}`;
     $('hud').classList.toggle('ciudad', !!G.ciudad);
-    $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t);   // en la ciudad: su nombre
+    $('h-tiempo').textContent = G.ciudad ? G.mundo.nombre : mmss(G.t) + (G.ciclo ? ` · Ciclo ${G.ciclo + 1}` : '');   // en la ciudad: su nombre
     $('h-muertes').textContent = G.muertes;
     $('h-zeny').textContent = Math.floor(G.ciudad ? CUENTA.datos.zeny : G.zeny).toLocaleString('es-MX');
     $('h-aviso').classList.toggle('chico', !!(G.aviso && G.aviso.chico));

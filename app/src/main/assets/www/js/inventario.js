@@ -3,10 +3,11 @@
 const INV = (() => {
   const ITEMS = {
     pocion_roja:   { nombre: 'Poción Roja',   icono: 'pocion.png',        precio: 50,   cura: [45, 65],   pct: 0.15, desc: 'Cura 45–65 de vida (mínimo 15% de tu vida máxima).', tecla: 'F1' },
-    pocion_blanca: { nombre: 'Poción Blanca', icono: 'pocion_blanca.png', precio: 1200, cura: [325, 405], pct: 0.5,  desc: 'Cura 325–405 de vida (mínimo 50% de tu vida máxima).', tecla: 'F2' },
-    pocion_azul:   { nombre: 'Poción Azul',   icono: 'pocion_azul.png',   precio: 5000, sp: [40, 60], desc: 'Recupera 40–60 SP. Se podrá usar cuando llegue el SP (0.11.3).', tecla: 'F3' },
-    ala_mosca:     { nombre: 'Ala de Mosca',  icono: 'ala_mosca.png',     precio: 60,   desc: 'Te lleva a un punto al azar del mismo mapa.', tecla: 'F4' },
-    ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F5' },
+    pocion_naranja: { nombre: 'Poción Naranja', icono: 'pocion_naranja.png', precio: 200, cura: [105, 145], pct: 0.3, desc: 'Cura 105–145 de vida (mínimo 30% de tu vida máxima).', tecla: 'F2' },
+    pocion_blanca: { nombre: 'Poción Blanca', icono: 'pocion_blanca.png', precio: 1200, cura: [325, 405], pct: 0.5,  desc: 'Cura 325–405 de vida (mínimo 50% de tu vida máxima).', tecla: 'F3' },
+    pocion_azul:   { nombre: 'Poción Azul',   icono: 'pocion_azul.png',   precio: 5000, sp: [40, 60], desc: 'Recupera 40–60 SP. Se podrá usar cuando llegue el SP (0.11.3).', tecla: 'F4' },
+    ala_mosca:     { nombre: 'Ala de Mosca',  icono: 'ala_mosca.png',     precio: 60,   desc: 'Te lleva a un punto al azar del mismo mapa.', tecla: 'F5' },
+    ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F6' },
   };
   const ORDEN = Object.keys(ITEMS);
   const bolsa = () => { const c = CUENTA.datos; if (!c.inventario) c.inventario = {}; return c.inventario; };
@@ -25,7 +26,7 @@ const INV = (() => {
     if (cant(id) < 1) return false;
     bolsa()[id]--; CUENTA.datos.zeny += Math.floor(ITEMS[id].precio / 2); GUARDADO.guardar(); return true;
   }
-  // Usar un objeto (desde el inventario o los atajos F1–F5). Devuelve true si se gastó.
+  // Usar un objeto (desde el inventario o los atajos F1–F6). Devuelve true si se gastó.
   function usar(id) {
     if (!G || G.fin || cant(id) < 1) return false;
     const it = ITEMS[id], P = G.P;
@@ -48,7 +49,7 @@ const INV = (() => {
     } else if (id === 'ala_mariposa') {
       if (G.ciudad) { aviso('Ya estás en ' + G.mundo.nombre); return false; }
       bolsa()[id]--; GUARDADO.guardar();
-      CUENTA.ganar(G.zeny);
+      CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0);
       UI.aCiudad('prontera', 'llegada_sur', `Volviste a Prontera con ${fmt(G.zeny)} zeny`);
       return true;
     }
@@ -102,7 +103,7 @@ const INV = (() => {
     for (const s of cont.children) { const n = cant(s.dataset.id); s.children[1].textContent = n; s.classList.toggle('vacio', !n); }
   }
   function tecla(code) {
-    const i = { F1: 0, F2: 1, F3: 2, F4: 3, F5: 4 }[code];
+    const i = { F1: 0, F2: 1, F3: 2, F4: 3, F5: 4, F6: 5 }[code];
     if (i === undefined || !G || G.modal || G.fin) return false;
     usar(ORDEN[i]); return true;
   }

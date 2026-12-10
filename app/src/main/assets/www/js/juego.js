@@ -21,7 +21,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
          herido: 0, ataca: 0, atkAcc: 10, fx: 0, fy: 1, ultAtk: -9,
          attr: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }, habs: { golpe: 1 }, cartas: {}, cds: {}, cdMax: {}, buffs: {}, escudo: 0 },
     enemigos: [], proyectiles: [], zonas: [], botin: [], fx: [], textos: [], cadaveres: [], nombres: {},
-    aparecer: 0, jefesHechos: 0, jefe: null, aviso: null, D: null,
+    aparecer: 0, jefesHechos: 0, ciclo: 0, mvps: 0, jefe: null, aviso: null, D: null,
   };
   recalcular();
   G.P.vida = G.D.vidaMax;
@@ -73,7 +73,7 @@ function revisarRegreso() {
   if (!q) return false;
   const d = Math.hypot(G.P.x - q[0], G.P.y - q[1]);
   if (d < 110 && !G.aviso) G.aviso = { txt: R.nombre, t: 0.3, chico: true };
-  if (d < 26 && G.t > 3) { CUENTA.ganar(G.zeny); UI.aCiudad(R.ciudad, R.llegada, `Volviste a ${CIUDADES[R.ciudad].nombre} con ${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`); return true; }
+  if (d < 26 && G.t > 3) { CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0); UI.aCiudad(R.ciudad, R.llegada, `Volviste a ${CIUDADES[R.ciudad].nombre} con ${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`); return true; }
   return false;
 }
 
@@ -175,10 +175,11 @@ function morir(e) {
   if (e.m.jefe) {
     G.botin.push({ x: e.x, y: e.y, tipo: 'caja' });
     if (G.jefe === e) G.jefe = null;
+    if (e.m.mvp) G.mvps++;
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
   G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp });
-  G.zeny += (e.m.exp * 2 + (e.m.mvp ? 1500 : e.m.jefe ? 300 : 0)) * G.mundo.mult.exp * D.zeny;
+  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 400 : e.m.jefe ? 80 : 0)) * G.mundo.mult.exp * D.zeny;   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02)) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
@@ -449,8 +450,16 @@ function actualizar(dt) {
   G.textos = G.textos.filter(x => x.t > 0);
 
   if (revisarRegreso()) return;
-  if (G.t >= DURACION && !G.fin) terminar(true);
+  if (G.t >= DURACION * (G.ciclo + 1) && !G.fin) nuevoCiclo();
   if (!G.modal && !G.fin) revisarSubida();
+}
+// Sin reloj de 15 min (0.10.6): al cumplir cada ciclo el mundo queda superado, los jefes y el MVP vuelven a salir y todo es más fuerte
+function nuevoCiclo() {
+  G.ciclo++; G.jefesHechos = 0;
+  const primera = !(leerRecords()[G.mapa] || {}).gano;
+  registrarRecord(true);
+  G.aviso = { txt: primera ? `¡${G.mundo.nombre} superado! Sigues cazando: ciclo ${G.ciclo + 1}` : `Ciclo ${G.ciclo + 1}: los monstruos son más fuertes`, t: 4 };
+  efecto('joblvup', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_job_level_up.wav', 0.8);
 }
 function distSegmento(x, y, z) {
   const vx = z.x2 - z.x1, vy = z.y2 - z.y1, l2 = vx * vx + vy * vy;
@@ -488,8 +497,9 @@ function recoger(b) {
 function aparecerMonstruos(dt) {
   const P = G.P;
   // Jefes a su hora
+  const tc = G.t - G.ciclo * DURACION;   // tiempo dentro del ciclo
   const j = G.mundo.jefes[G.jefesHechos];
-  if (j && G.t >= j.t) {
+  if (j && tc >= j.t) {
     const jefe = crearMonstruo(j.id);
     if (!jefe) return;   // reintenta el siguiente cuadro
     G.jefesHechos++;
@@ -500,7 +510,7 @@ function aparecerMonstruos(dt) {
   if (G.enemigos.length >= 320) return;
   G.aparecer += dt * (1.2 + G.t / 25);
   let oleada = G.mundo.oleadas[0];
-  for (const o of G.mundo.oleadas) if (G.t >= o.desde) oleada = o;
+  for (const o of G.mundo.oleadas) if (tc >= o.desde) oleada = o;
   while (G.aparecer >= 1) { G.aparecer--; crearMonstruo(elegir(oleada.ids)); }
 }
 // Punto para aparecer: justo fuera de la vista (o a la distancia r), en suelo pisable y con camino hasta el jugador
@@ -523,8 +533,8 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, extra = (m.jefe ? 1 : 1 + G.t / 300) * mult.vida;   // con el tiempo aguantan más; los mapas difíciles, más
-  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.jefe ? 1 : 1 + G.t / 300) * mult.vida * cic;   // con el tiempo aguantan más; los mapas difíciles, más
+  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };
   G.enemigos.push(e);
@@ -620,13 +630,21 @@ function cambiarClase(id) {
   efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.8);
 }
 
+// Récord del mapa: mejor tiempo, si lo superaste (sobreviviste un ciclo) y MVP derrotados en total
+function registrarRecord(supero) {
+  const recs = leerRecords(), r = recs[G.mapa] || {};
+  const nuevo = G.t > (r.t || 0) || (supero && !r.gano);
+  recs[G.mapa] = Object.assign({}, r, { mvps: (r.mvps || 0) + (G.mvps - (G.mvpsReg || 0)), gano: !!(supero || r.gano) },
+    nuevo ? { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes } : {});
+  G.mvpsReg = G.mvps;
+  if (GUARDADO.pj) { GUARDADO.pj.records = recs; GUARDADO.guardar(); }
+  return nuevo;
+}
 function terminar(victoria) {
   G.fin = victoria ? 'victoria' : 'derrota';
-  if (victoria) G.zeny *= 1.5;   // ganar paga más
+  if (!victoria) G.zeny = Math.floor(G.zeny * 0.8);   // morir: pierdes el 20% del zeny ganado en la salida (los ahorros no se tocan)
   CUENTA.ganar(G.zeny);
-  const recs = leerRecords(), r = recs[G.mapa] || {};
-  const nuevo = G.t > (r.t || 0) || (victoria && !r.gano);
-  if (nuevo) { recs[G.mapa] = { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes, gano: victoria || !!r.gano }; if (GUARDADO.pj) { GUARDADO.pj.records = recs; GUARDADO.guardar(); } }
+  const nuevo = registrarRecord(victoria || G.ciclo > 0);
   UI.fin(victoria, nuevo);
 }
 

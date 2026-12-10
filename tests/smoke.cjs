@@ -387,10 +387,25 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     if (await page.evaluate(() => G.modal || document.getElementById('crear').style.display === 'flex')) throw new Error('el estilista no volvió a la ciudad');
     await page.evaluate(() => UI.irAMundo('prt_fild08'));
   });
-  await paso('victoria', async () => {
+  await paso('sin límite: ciclos, MVP que reaparecen, morir −20% del zeny', async () => {
+    await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
+    await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
     await page.evaluate(() => { G.t = DURACION - 1; });
     await simular(3);
+    const c1 = await page.evaluate(() => ({ fin: G.fin, ciclo: G.ciclo, gano: leerRecords().prt_fild08.gano, jefes: G.jefesHechos }));
+    if (c1.fin || c1.ciclo !== 1 || !c1.gano) throw new Error('el ciclo no avanzó: ' + JSON.stringify(c1));
+    // en el ciclo 2 el MVP vuelve a salir a su hora
+    await page.evaluate(() => { G.t = DURACION + 721; });
+    await simular(3);
+    const c2 = await page.evaluate(() => ({ mvp: G.enemigos.some(e => e.m.mvp), vida: Math.round(Math.max(0, ...G.enemigos.filter(e => e.m.mvp).map(e => e.vidaMax))), base: MONSTRUOS[G.mundo.jefes[2].id].vida }));
+    if (!c2.mvp || c2.vida < c2.base * 1.3) throw new Error('el MVP no reapareció más fuerte: ' + JSON.stringify(c2));
+    await page.screenshot({ path: `${OUT}/6-ciclo2.png` });
+    // morir: −20% del zeny y se guardan los MVP
+    const m = await page.evaluate(() => { G.zeny = 1000; const z0 = CUENTA.datos.zeny; G.P.vida = 0.001; G.P.inv = 0; G.revivir = 0; G.D.esquiva = 0; return z0; });
+    await page.evaluate(() => { terminar(false); });
     await page.waitForSelector('#fin', { state: 'visible' });
+    const d = await page.evaluate(() => CUENTA.datos.zeny);
+    if (d - m !== 800) throw new Error('morir no quitó el 20%: ' + (d - m));
     await page.screenshot({ path: `${OUT}/6-fin.png` });
   });
   await browser.close();
