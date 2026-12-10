@@ -20,7 +20,7 @@ const INV = (() => {
     ala_mariposa:  { nombre: 'Ala de Mariposa', icono: 'ala_mariposa.png', precio: 300, desc: 'Vuelves a Prontera con el zeny que hayas ganado.', tecla: 'F6' },
   };
   const ORDEN = Object.keys(ITEMS);
-  const ATAJOS = ORDEN.filter(id => ITEMS[id].tecla);   // los que van en la barra F1–F8
+  const ATAJOS = ORDEN.filter(id => ITEMS[id].tecla).sort((a, b) => +ITEMS[a].tecla.slice(1) - +ITEMS[b].tecla.slice(1));   // los que van en la barra F1–F8
   const bolsa = () => { const c = CUENTA.datos; if (!c.inventario) c.inventario = {}; return c.inventario; };
   const cant = id => bolsa()[id] || 0;
   const fmt = n => Math.floor(n).toLocaleString('es-MX');

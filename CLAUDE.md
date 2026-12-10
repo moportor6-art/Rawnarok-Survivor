@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.14.0.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.14.1.** El camino va en pasos chicos (0.9.1 … 0.15.2) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -85,6 +85,8 @@ El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo e
 | `hacer_items.py` | `item_db_equip.yml` + `mob_db.yml` de rAthena + íconos del .grf → `js/items-datos.js` y `assets/ui/items/eq/` (necesita `data/idnum2itemresnametable.txt` extraído del .grf) |
 | `hacer_visual.py` + `lub.py` | sombreros y escudos visibles: View de rAthena → accname/accessoryid (Lua, vía `lupa`) → sprites de `악세사리/` y `방패/` → `assets/pj/hat_*`, `esc_*` + `js/visual-datos.js` |
 | `hacer_combate.py` | `mob_db.yml` → `js/combate-datos.js` (elemento/tamaño/raza/DEF por monstruo) y, con el .grf, íconos de Poción Verde, Panacea y flechas |
+| `hacer_numeros.py` | dígitos de daño originales (`이팩트/숫자.spr`) → `assets/ui/numeros.png` + `js/numeros-datos.js` |
+| `comparar.cjs` | escena de combate con capturas y video para comparar versiones: `node tools/comparar.cjs <www> <salida> [clase]` |
 | `vista.py` | vista previa de una hoja de sprites |
 
 Notas técnicas que costó descubrir:
@@ -106,7 +108,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hechas 0.10.1 (9 personajes), 0.10.2 (Prontera), 0.10.3 (NPCs), 0.10.4 (minimapa y Navegación, provisional) y 0.10.5 (inventario y vendedor). Hechas la 0.10.6 (salidas sin límite, nivel base permanente, maestros de clase) y la 0.11.2 (Status y puntos). Hechas también la fase C completa: 0.11.1 (Job), 0.11.3 (SP) y 0.11.4 (Skill y pasivas). Hechos 0.12.1-0.12.4 y 0.13.3 (equipo, DEF real, cartas en ranuras, refinar piezas, tiendas, botín) junto con los servicios de ciudad (almacén, misiones, buzón, subasta, chef, mercenario). Hechas también 0.13.1 y 0.13.2 (sombreros y escudos visibles). Hecho también el combate de RO (0.14.0: `combate.js`, `combate-datos.js`, `tools/hacer_combate.py`). Siguiente: ataques de los MVP (fase E); ver `ROADMAP.md`. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
+Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hechas 0.10.1 (9 personajes), 0.10.2 (Prontera), 0.10.3 (NPCs), 0.10.4 (minimapa y Navegación, provisional) y 0.10.5 (inventario y vendedor). Hechas la 0.10.6 (salidas sin límite, nivel base permanente, maestros de clase) y la 0.11.2 (Status y puntos). Hechas también la fase C completa: 0.11.1 (Job), 0.11.3 (SP) y 0.11.4 (Skill y pasivas). Hechos 0.12.1-0.12.4 y 0.13.3 (equipo, DEF real, cartas en ranuras, refinar piezas, tiendas, botín) junto con los servicios de ciudad (almacén, misiones, buzón, subasta, chef, mercenario). Hechas también 0.13.1 y 0.13.2 (sombreros y escudos visibles). Hecho también el combate de RO (0.14.0: `combate.js`, `combate-datos.js`, `tools/hacer_combate.py`). Hecho el pulido visual 0.14.1 (dígitos originales, rayos, barras, banner). Siguiente: ataques de los MVP (fase E); ver `ROADMAP.md`. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
 
 - **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
 - **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).

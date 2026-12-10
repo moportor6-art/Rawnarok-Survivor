@@ -166,7 +166,7 @@ function golpear(e, base, fis, ef = {}) {
   if (cb.fallo) { G.textos.push({ x: G.P.x, y: G.P.y - 26, v: 'Miss', t: 0.6, miss: true }); return; }   // Ceguera
   let d = base * cb.mult * (fis ? D.fis : D.mag) * azar(0.9, 1.1);
   const crit = Math.random() < D.crit;
-  if (crit) d *= 2;
+  if (crit) { d *= 2; G.fx.push({ tipo: 'rayos', x: e.x, y: e.y, ang: azar(0.6, 2.4), n: 3, t: 0.25, d: 0.25 }); }
   if (fis && Math.random() < D.doble) d *= 2;
   d = Math.max(1, Math.round(d));
   e.vida -= d; e.golpe = 0.12;
@@ -376,6 +376,11 @@ function actualizar(dt) {
       P.cds[id] = P.cdMax[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
       if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
       if (id !== 'golpe' && (G.nombres[id] || 0) <= G.t) { G.nombres[id] = G.t + 2.5; G.textos.push({ x: P.x, y: P.y - 62, v: h.nombre + '!!', t: 1.1, hab: true }); }
+      if (h.tipo === 'buff') G.fx.push({ tipo: 'resplandor', x: P.x, y: P.y, t: 0.7, d: 0.7 });
+      else if (id !== 'golpe' && h.tipo !== 'curar' && h.tipo !== 'escudo') {   // rayos de luz al lanzar, como en RO
+        const [o2] = masCercanos(P.x, P.y, 1, 500), a2 = o2 ? Math.atan2(o2.y - P.y, o2.x - P.x) : -0.6;
+        G.fx.push({ tipo: 'rayos', x: o2 ? o2.x : P.x, y: o2 ? o2.y : P.y, ang: a2 + 1.2, n: h.fis ? 4 : 7, t: 0.32, d: 0.32 });
+      }
       if (h.tipo !== 'curar') {   // animación de ataque o de lanzar magia mirando al objetivo
         P.ataca = 0.35; P.atkAcc = h.fis ? 10 : 12; P.ultAtk = G.t;   // 10: ataque con arma, 12: lanzar magia
         const [o] = masCercanos(P.x, P.y, 1, 500);
@@ -516,6 +521,8 @@ function juntarExp() {
   if (lejos) G.botin.push({ x: lejos.x, y: lejos.y, tipo: 'exp', v: total, grande: true });
 }
 
+// Aviso de "objeto obtenido" en la parte alta de la pantalla (como el de RO)
+function obtener(txt, ico) { (G.obtenidos || (G.obtenidos = [])).push({ txt, ico, hasta: Date.now() + 3200 }); if (G.obtenidos.length > 4) G.obtenidos.shift(); }
 function recoger(b) {
   const P = G.P;
   if (b.tipo === 'exp') {
@@ -531,6 +538,7 @@ function recoger(b) {
   else if (b.tipo === 'equipo') {
     const d = EQUIPO.recibir(b.id);
     G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + EQUIPO.def(b.id).n + (d ? '' : ' (vendido)') + '!', t: 1.6, hab: true });
+    obtener(EQUIPO.def(b.id).n + (d ? '' : ' (vendido)'), 'assets/ui/items/eq/' + b.id + '.png');
     AUDIO.sfx('ef_coin.wav', 0.8);
   } else if (b.tipo === 'carta') {
     EQUIPO.recibirCarta(b.id);   // además del bono temporal, la carta se queda en tu bolsa para insertarla en el equipo
@@ -538,6 +546,7 @@ function recoger(b) {
     if (n < MAX_CARTA) { P.cartas[b.id] = n + 1; recalcular(); }
     else G.zeny += 500;   // si ya tienes 3, la vendes
     G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + CARTAS[b.id].nombre + '!', t: 1.6, hab: true });
+    obtener(CARTAS[b.id].nombre, 'assets/ui/items/carta.png');
     AUDIO.sfx('ef_coin.wav', 0.8);
     revisarCombos();
   }

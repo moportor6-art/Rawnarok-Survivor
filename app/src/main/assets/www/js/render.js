@@ -164,6 +164,14 @@ const RENDER = (() => {
       ctx.globalAlpha = 0.35 + Math.sin(G.t * 6) * 0.1; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(x, y - 24, 20, 30, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
     }
+    if (G.D && P.vida !== undefined) {   // barras finas bajo los pies, como en RO: vida (verde) y SP (azul)
+      const w = 34, bx = x - w / 2, by = y + 7;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#10141c'; ctx.fillRect(bx - 1, by - 1, w + 2, 8);
+      ctx.fillStyle = '#3a1a1a'; ctx.fillRect(bx, by, w, 3);
+      const hp = Math.max(0, Math.min(1, P.vida / G.D.vidaMax)); ctx.fillStyle = hp > 0.5 ? '#3fe05c' : hp > 0.25 ? '#e8d23a' : '#e8453a'; ctx.fillRect(bx, by, w * hp, 3);
+      ctx.fillStyle = '#1a2a4a'; ctx.fillRect(bx, by + 4, w, 3);
+      ctx.fillStyle = '#3a8cff'; ctx.fillRect(bx, by + 4, w * Math.max(0, Math.min(1, P.sp / (G.D.spMax || 1))), 3);
+    }
     if (listoPJ) { ctx.globalAlpha = 1; return; }
     ctx.fillStyle = '#3a2a1e'; ctx.fillRect(x - 5, y - 7 + paso, 4, 8); ctx.fillRect(x + 1, y - 7 - paso, 4, 8);   // piernas
     ctx.fillStyle = P.golpe > 0 ? '#fff' : cl.color; ctx.beginPath(); ctx.roundRect(x - 8, y - 22, 16, 17, 4); ctx.fill();   // cuerpo
@@ -173,6 +181,28 @@ const RENDER = (() => {
     ctx.globalAlpha = 1;
   }
 
+  // Dígitos de daño originales de RO (숫자.spr: 0-9, K, M), teñidos con el color de cada tipo de daño
+  const NUMIMG = Object.assign(new Image(), { src: 'assets/ui/numeros.png' }), NUMTINTE = {};
+  function hojaNum(color) {
+    if (color === '#ffffff') return NUMIMG;
+    if (NUMTINTE[color]) return NUMTINTE[color];
+    const c = document.createElement('canvas'); c.width = NUMIMG.naturalWidth; c.height = NUMIMG.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(NUMIMG, 0, 0);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(NUMIMG, 0, 0);
+    return (NUMTINTE[color] = c);
+  }
+  // Dibuja un número centrado en (x, y) con esc píxeles por píxel del glifo; devuelve false si aún no carga la fuente
+  function numero(v, x, y, esc, color) {
+    if (!NUMIMG.complete || !NUMIMG.naturalWidth || typeof NUM_RO === 'undefined') return false;
+    const s = String(Math.round(v)), hoja = hojaNum(color), sep = esc * 0.8;
+    let w = 0; for (const ch of s) w += NUM_RO.w[+ch] * esc + sep;
+    let px = x - (w - sep) / 2;
+    ctx.imageSmoothingEnabled = false;
+    for (const ch of s) { const i = +ch, gw = NUM_RO.w[i]; ctx.drawImage(hoja, NUM_RO.x[i], 0, gw, NUM_RO.alto, px, y - NUM_RO.alto * esc, gw * esc, NUM_RO.alto * esc); px += gw * esc + sep; }
+    ctx.imageSmoothingEnabled = true;
+    return true;
+  }
   const ICONOS = {};
   for (const [k, n] of [['exp', 'jellopy'], ['pocion', 'pocion'], ['caja', 'caja'], ['carta', 'carta']]) { ICONOS[k] = new Image(); ICONOS[k].src = 'assets/ui/items/' + n + '.png'; }
   const ICOEQ = {};
@@ -202,6 +232,24 @@ const RENDER = (() => {
   function efecto(f) {
     if (f.tipo === 'ro') { cuadroEf(f.ef, f.d - f.t, f.x, f.y, f.esc, false); return; }
     const k = f.t / f.d;
+    if (f.tipo === 'rayos') {   // rayos de luz dorados que cruzan la pantalla al lanzar una habilidad
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (let i = 0; i < f.n; i++) {
+        const a = f.ang + (i - f.n / 2) * 0.09 + Math.sin(i * 12.9) * 0.05, L = 700 + (i * 97) % 500, off = ((i * 53) % 90) - 45;
+        const cx = f.x + Math.cos(a + 1.57) * off, cy = f.y + Math.sin(a + 1.57) * off * 0.6;
+        const g = ctx.createLinearGradient(cx - Math.cos(a) * L, cy - Math.sin(a) * L, cx + Math.cos(a) * L, cy + Math.sin(a) * L);
+        g.addColorStop(0, 'rgba(255,200,90,0)'); g.addColorStop(0.5, `rgba(255,226,140,${0.55 * k})`); g.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1 + (i % 3);
+        ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * L, cy - Math.sin(a) * L); ctx.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); ctx.stroke();
+      }
+      ctx.restore(); return;
+    }
+    if (f.tipo === 'resplandor') {   // buff: halo blanco que envuelve al personaje
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const r = 26 + (1 - k) * 22, g = ctx.createRadialGradient(f.x, f.y - 24, 4, f.x, f.y - 24, r);
+      g.addColorStop(0, `rgba(255,255,255,${0.85 * k})`); g.addColorStop(0.55, `rgba(${f.rgb || '255,240,200'},${0.45 * k})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(f.x, f.y - 24, r, r * 1.25, 0, 0, 7); ctx.fill(); ctx.restore(); return;
+    }
     ctx.globalAlpha = Math.min(1, k * 1.5);
     ctx.strokeStyle = f.color || '#fff'; ctx.fillStyle = f.color || '#fff';
     if (f.tipo === 'anillo') { ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y - 8, f.r * (1.1 - k * 0.5), 0, 7); ctx.stroke(); ctx.globalAlpha *= 0.25; ctx.fill(); }
@@ -300,6 +348,19 @@ const RENDER = (() => {
     for (const x of G.textos) {
       if (!numeros && typeof x.v === 'number' && !x.propio && !x.cura) continue;   // opción: sin números de daño a monstruos
       ctx.globalAlpha = Math.min(1, x.t * 2);
+      if (typeof x.v === 'number') {   // daño con la fuente original: más grande cuanto más pega, con "salto" al aparecer
+        const col = x.cura ? '#8dff9f' : x.propio ? '#ff6a6a' : x.crit ? '#ffe14a' : x.deb ? '#ffb04a' : x.res ? '#a8c4e8' : x.hab ? '#fff3a0' : '#ffffff';
+        const nace = Math.max(0, x.t - (x.d0 || 0.8) + 0.18) / 0.18, pop = 1 + nace * 0.7;
+        const esc = (x.propio ? 1.6 : 1.5 + Math.min(1.4, Math.max(0, Math.log10(Math.max(1, x.v)) - 1) * 0.4) + (x.crit ? 0.6 : 0)) * pop;
+        if (numero(x.v, x.x, x.y, esc, col)) continue;
+      }
+      if (x.hab && typeof x.v === 'string') {   // nombre de la habilidad: cajita oscura como en RO
+        ctx.font = 'bold 11px sans-serif'; const tw = ctx.measureText(x.v).width + 12;
+        ctx.fillStyle = 'rgba(15,18,30,0.78)'; ctx.beginPath(); ctx.roundRect(x.x - tw / 2, x.y - 12, tw, 16, 3); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = x.estado || '#ffffff'; ctx.fillText(x.v, x.x, x.y); ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+        continue;
+      }
       ctx.font = `bold ${x.hab ? 13 : x.crit ? 15 : x.deb ? 13 : 11}px sans-serif`;
       ctx.fillStyle = x.estado ? x.estado : x.deb ? '#ff9a3c' : x.res ? '#9ab8d8' : x.hab ? '#fff3a0' : x.cura ? '#7dff9a' : x.propio ? '#ff5a5a' : x.miss ? '#cfcfcf' : x.crit ? '#ffe14a' : '#ffffff';
       ctx.strokeText(x.v, x.x, x.y); ctx.fillText(x.v, x.x, x.y);

@@ -433,6 +433,13 @@ const UI = (() => {
     $('h-jefe').style.display = j ? 'block' : 'none';
     if (j) { $('h-jefe-nombre').textContent = (j.m.mvp ? 'MVP ' : '') + j.m.nombre; $('h-jefe-vida').style.width = (j.vida / j.vidaMax * 100) + '%'; }
     $('h-aviso').textContent = G.aviso ? G.aviso.txt : '';
+    // Banner de zona al entrar a un mapa
+    const bn = $('h-banner');
+    if (G._bn !== G.mundo) { G._bn = G.mundo; G._bnHasta = Date.now() + 4200; bn.innerHTML = `<i></i><b>${G.mundo.nombre}</b><small>${G.ciudad ? 'Ciudad segura' : 'Zona de combate'}</small><i></i>`; bn.classList.remove('on'); void bn.offsetWidth; bn.classList.add('on'); }
+    if (Date.now() > (G._bnHasta || 0)) bn.classList.remove('on');
+    // Avisos de objeto obtenido
+    const ob = (G.obtenidos || []).filter(o => o.hasta > Date.now()), co = $('h-obtenido'), k = ob.map(o => o.txt + o.hasta).join('|');
+    if (co._k !== k) { co._k = k; co.innerHTML = ob.map(o => `<div><img src="${o.ico}" alt=""><span>${o.txt} obtenido</span></div>`).join(''); }
   }
 
   // Botones
