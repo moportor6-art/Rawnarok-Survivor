@@ -57,11 +57,12 @@ const EQUIPO = (() => {
     return { ok: true };
   }
   const puede = it => { const p = pj(); return puedeBase(it.id, p ? p.class : 'novice', nivelBase()); };
+  const carta = id => CARTAS[id] || (typeof CARTAS_EQ !== 'undefined' ? CARTAS_EQ[id] : null);   // 0.33: cartas de equipo del servidor
   const hechos = it => !!def(it.id);
   // 0.19: prefijo (1ª carta) y sufijo (2ª carta) según las cartas insertadas
   const nombre = it => {
-    const c = (it.c || []).map(k => CARTAS[k]).filter(Boolean);
-    return `${it.r ? '+' + it.r + ' ' : ''}${c[0] ? c[0].pref + ' ' : ''}${def(it.id).n}${def(it.id).sl ? ` [${def(it.id).sl}]` : ''}${c[1] ? ' ' + c[1].suf : ''}`;
+    const c = (it.c || []).map(k => carta(k)).filter(Boolean);
+    return `${it.r ? '+' + it.r + ' ' : ''}${c[0] && c[0].pref ? c[0].pref + ' ' : ''}${def(it.id).n}${def(it.id).sl ? ` [${def(it.id).sl}]` : ''}${c[1] && c[1].suf ? ' ' + c[1].suf : ''}`;
   };
   const icono = id => `assets/ui/items/eq/${id}.png`;
   function huecosDe(it) {   // en qué huecos ocupa
@@ -114,7 +115,7 @@ const EQUIPO = (() => {
       if (d.t === 'arma') sumar({ dano: atkArma(it) * 0.008 + it.r * 0.03 });
       else sumar({ def: d.d + it.r, mdef: d.m });
       if (d.mod) sumar(d.mod);
-      for (const c of it.c || []) if (CARTAS[c]) sumar(CARTAS[c].mods);
+      for (const c of it.c || []) if (carta(c)) sumar(carta(c).mods);
     }
     return m;
   }
@@ -138,16 +139,18 @@ const EQUIPO = (() => {
   const quitarRefinoArma = () => { const p = pj(); if (p && p.equipment && p.equipment.rightHand) p.equipment.rightHand.r = 0; sync(); };   // Renacer
 
   // ---- Cartas: se insertan en las ranuras de las piezas (para siempre) ----
-  function insertar(it, carta) {
-    const p = pj(), d = def(it.id);
-    if (!p.cartas[carta] || it.c.length >= d.sl || !CARTAS[carta]) return false;
-    p.cartas[carta]--; if (!p.cartas[carta]) delete p.cartas[carta];
-    it.c.push(carta); terminar(); return true;
+  function insertar(it, cid) {
+    const p = pj(), d = def(it.id), c = carta(cid);
+    if (!p.cartas[cid] || it.c.length >= d.sl || !c || !cabe(c, d)) return false;
+    p.cartas[cid]--; if (!p.cartas[cid]) delete p.cartas[cid];
+    it.c.push(cid); terminar(); return true;
   }
+  const cabe = (c, d) => !c.en || c.en.includes(d.t);   // 0.33: las cartas custom solo van en su tipo de pieza
   function recibirCarta(id) { const p = asegurar(); if (!p) return; p.cartas[id] = Math.min(99, (p.cartas[id] || 0) + 1); }
 
   // ---- Botín ----
   function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 5 porque aquí caen cientos)
+    if (typeof DROPS_CARTAS !== 'undefined' && DROPS_CARTAS[e.spr]) for (const [id, pct] of DROPS_CARTAS[e.spr]) if (Math.random() * 100 < pct * 2 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'carta', id, eq: true }); break; }
     const l = DROPS_EQ[e.spr]; if (!l) return;
     for (const [id, pct] of l) if (Math.random() * 100 < pct * 5 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
   }
@@ -173,7 +176,7 @@ const EQUIPO = (() => {
     if (d.lv) l.push(`Nv. ${d.lv}`);
     if (d.j) { const nn = d.j.map(k => (CLASES[k] || {}).nombre).filter(Boolean); l.push(nn.length > 4 ? nn.length + ' clases' : nn.join('/')); }
     if (d.mod) l.push(modTxt(d.mod));
-    if (it.c && it.c.length) l.push('Cartas: ' + it.c.map(c => CARTAS[c] ? CARTAS[c].nombre : c).join(', '));
+    if (it.c && it.c.length) l.push('Cartas: ' + it.c.map(c => carta(c) ? carta(c).nombre : c).join(', '));
     return l.join(' · ');
   }
 
@@ -199,7 +202,7 @@ const EQUIPO = (() => {
       if ((clase === 'archer' || clase === 'hunter') && d.s === 'Bow') s += 1000;   // sus habilidades necesitan arco
     } else s += (d.d + it.r) * 3 + d.m * 1.5;
     if (d.mod) s += valorMods(d.mod, mago);
-    for (const c of it.c || []) if (CARTAS[c]) s += valorMods(CARTAS[c].mods, mago);
+    for (const c of it.c || []) if (carta(c)) s += valorMods(carta(c).mods, mago);
     return s + (d.sl - (it.c || []).length) * 2;   // las ranuras libres valen un poco
   }
   const mejorDe = l => l.reduce((m, it) => (!m || puntaje(it) > puntaje(m) + 1e-9 ? it : m), null);
@@ -355,7 +358,7 @@ const EQUIPO = (() => {
       const d = document.createElement('div'); d.className = 'k-fila';
       d.innerHTML = '<img class="inv-ico" alt=""><div class="k-txt"><b></b><br><span></span></div>';
       d.querySelector('img').src = 'assets/ui/items/carta.png';
-      d.querySelector('b').textContent = `${CARTAS[id].nombre} ×${p.cartas[id]}`; d.querySelector('span').textContent = CARTAS[id].desc;
+      d.querySelector('b').textContent = `${carta(id).nombre} ×${p.cartas[id]}`; d.querySelector('span').textContent = carta(id).desc;
       l.appendChild(d);
     }
   }
@@ -364,13 +367,13 @@ const EQUIPO = (() => {
     PANEL.cerrar();
     PANEL.abrir({ titulo: `Insertar carta en ${nombre(it)}`, texto: `Ranuras libres: ${def(it.id).sl - it.c.length}. Una carta insertada no se puede sacar.`, cuerpo: c => {
       c.classList.add('lista-inv');
-      const ids = Object.keys(p.cartas);
-      if (!ids.length) c.innerHTML = '<div class="k-txt" style="padding:8px">No tienes cartas.</div>';
+      const ids = Object.keys(p.cartas).filter(k => carta(k) && cabe(carta(k), def(it.id)));
+      if (!ids.length) c.innerHTML = '<div class="k-txt" style="padding:8px">No tienes cartas que entren en esta pieza.</div>';
       for (const id of ids) {
         const d = document.createElement('div'); d.className = 'k-fila';
         d.innerHTML = '<img class="inv-ico" alt=""><div class="k-txt"><b></b><br><span></span></div><button>Insertar</button>';
         d.querySelector('img').src = 'assets/ui/items/carta.png';
-        d.querySelector('b').textContent = `${CARTAS[id].nombre} ×${p.cartas[id]}`; d.querySelector('span').textContent = CARTAS[id].desc;
+        d.querySelector('b').textContent = `${carta(id).nombre} ×${p.cartas[id]}`; d.querySelector('span').textContent = carta(id).desc;
         d.querySelector('button').onclick = () => { if (insertar(it, id)) { AUDIO.sfx('ef_coin.wav', 0.8); PANEL.cerrar(); abrir(); } };
         c.appendChild(d);
       }

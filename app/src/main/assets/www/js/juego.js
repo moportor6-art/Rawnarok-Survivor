@@ -675,6 +675,11 @@ function recoger(b) {
     G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + EQUIPO.def(b.id).n + (d ? '' : ' (vendido)') + '!', t: 1.6, hab: true });
     obtener(EQUIPO.def(b.id).n + (d ? '' : ' (vendido)'), 'assets/ui/items/eq/' + b.id + '.png');
     AUDIO.sfx('ef_coin.wav', 0.8);
+  } else if (b.tipo === 'carta' && b.eq) {   // 0.33: carta de equipo del servidor (solo a la bolsa de cartas)
+    const c = CARTAS_EQ[b.id]; EQUIPO.recibirCarta(b.id);
+    G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + c.nombre + '!', t: 1.6, hab: true });
+    obtener(c.nombre, 'assets/ui/items/carta.png');
+    AUDIO.sfx('ef_coin.wav', 0.8);
   } else if (b.tipo === 'carta') {
     EQUIPO.recibirCarta(b.id);   // además del bono temporal, la carta se queda en tu bolsa para insertarla en el equipo
     const n = P.cartas[b.id] || 0;

@@ -48,7 +48,7 @@ const COMBATE = (() => {
       if (t) mult *= t[TAM_IDX[r.t] || 1] / 100;
       mult *= 1 - Math.min(0.7, r.d * 0.006);
     } else mult *= 1 - Math.min(0.7, r.m * 0.004);
-    mult *= 1 + (m['raza_' + r.r] || 0) + (m['tam_' + r.t] || 0);
+    mult *= 1 + (m['raza_' + r.r] || 0) + (m['tam_' + r.t] || 0) + (m['ele_' + r.e] || 0);
     return { mult, rel };
   }
 

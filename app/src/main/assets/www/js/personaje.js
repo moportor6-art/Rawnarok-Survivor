@@ -65,16 +65,17 @@ const PERSONAJE = (() => {
     return k.__o || (k.__o = Object.assign({}, k, { pal: k.pal + OFA }));
   }
   // 0.13: sombreros y escudo equipados (solo en tu personaje; la vista previa de crear no los lleva)
+  const vwDe = id => (window.VW_CUSTOM && window.VW_CUSTOM[id] !== undefined ? window.VW_CUSTOM[id] : ITEMS_EQ[id].vw);   // 0.33: vista de los ítems custom
   function visibles(clase, c) {
     const out = { sombreros: [], escudo: null }, E2 = window.PJ_EQ, pj = GUARDADO.pj;
     if (!E2 || c !== confPj() || !pj || !pj.equipment || typeof ITEMS_EQ === 'undefined') return out;
     const vistos = [];
     for (const sl of ['headLow', 'headMid', 'headTop']) {
       const it = pj.equipment[sl]; if (!it || vistos.includes(it) || !ITEMS_EQ[it.id] || (typeof EQUIPO !== 'undefined' && !EQUIPO.puede(it).ok)) continue; vistos.push(it);
-      const g = E2.sombrero[ITEMS_EQ[it.id].vw + '_' + c.sexo]; if (g) out.sombreros.push(g);
+      const g = E2.sombrero[vwDe(it.id) + '_' + c.sexo]; if (g) out.sombreros.push(g);
     }
     const sh = pj.equipment.leftHand;
-    if (sh && ITEMS_EQ[sh.id] && (typeof EQUIPO === 'undefined' || EQUIPO.puede(sh).ok)) out.escudo = E2.escudo[(typeof EQUIPO !== 'undefined' ? EQUIPO.claveClase(clase) : clase) + '_' + ITEMS_EQ[sh.id].vw + '_' + c.sexo] || null;
+    if (sh && ITEMS_EQ[sh.id] && (typeof EQUIPO === 'undefined' || EQUIPO.puede(sh).ok)) out.escudo = E2.escudo[(typeof EQUIPO !== 'undefined' ? EQUIPO.claveClase(clase) : clase) + '_' + vwDe(sh.id) + '_' + c.sexo] || null;
     return out;
   }
   // Dibuja el personaje con los pies en (x, y). Devuelve false si todavía no está listo (entonces se usa el sprite armado).

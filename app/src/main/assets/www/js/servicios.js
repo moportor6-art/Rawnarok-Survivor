@@ -42,11 +42,11 @@ const SERV = (() => {
       c.appendChild(tabs); const l = lista(document.createElement('div')); c.appendChild(l);
       if (almTab === 'depositar') {
         p.inventory.forEach((it, i) => filaTxt(l, EQUIPO.nombre(it), EQUIPO.descr(it), [['Guardar', () => { A.push(p.inventory.splice(i, 1)[0]); guardar(); repintar(); }]], EQUIPO.icono(it.id)));
-        for (const id in p.cartas) filaTxt(l, `${CARTAS[id].nombre} ×${p.cartas[id]}`, 'Carta', [['Guardar 1', () => { p.cartas[id]--; if (!p.cartas[id]) delete p.cartas[id]; sumar('carta', id, 1); guardar(); repintar(); }]], 'assets/ui/items/carta.png');
+        for (const id in p.cartas) filaTxt(l, `${(CARTAS[id] || CARTAS_EQ[id]).nombre} ×${p.cartas[id]}`, 'Carta', [['Guardar 1', () => { p.cartas[id]--; if (!p.cartas[id]) delete p.cartas[id]; sumar('carta', id, 1); guardar(); repintar(); }]], 'assets/ui/items/carta.png');
         for (const id in bolsa()) if (bolsa()[id] > 0 && INV.ITEMS[id]) filaTxt(l, `${nombreCons(id)} ×${bolsa()[id]}`, 'Consumible', [['Guardar todo', () => { sumar('cons', id, bolsa()[id]); bolsa()[id] = 0; guardar(); repintar(); }]], 'assets/ui/items/' + INV.ITEMS[id].icono);
       } else {
         A.forEach((e, i) => {
-          if (e.carta) filaTxt(l, `${CARTAS[e.carta] ? CARTAS[e.carta].nombre : e.carta} ×${e.n}`, 'Carta', [['Retirar 1', () => { sumar('carta', e.carta, -1); p.cartas[e.carta] = (p.cartas[e.carta] || 0) + 1; guardar(); repintar(); }]], 'assets/ui/items/carta.png');
+          if (e.carta) filaTxt(l, `${(CARTAS[e.carta] || (typeof CARTAS_EQ !== 'undefined' && CARTAS_EQ[e.carta]) || { nombre: e.carta }).nombre} ×${e.n}`, 'Carta', [['Retirar 1', () => { sumar('carta', e.carta, -1); p.cartas[e.carta] = (p.cartas[e.carta] || 0) + 1; guardar(); repintar(); }]], 'assets/ui/items/carta.png');
           else if (e.cons) filaTxt(l, `${nombreCons(e.cons)} ×${e.n}`, 'Consumible', [['Retirar todo', () => { bolsa()[e.cons] = (bolsa()[e.cons] || 0) + e.n; A.splice(i, 1); guardar(); repintar(); }]], INV.ITEMS[e.cons] ? 'assets/ui/items/' + INV.ITEMS[e.cons].icono : null);
           else if (EQUIPO.def(e.id)) filaTxt(l, EQUIPO.nombre(e), EQUIPO.descr(e), [['Retirar', () => { if (p.inventory.length >= EQUIPO.MAX_MOCHILA) return aviso('La mochila está llena'); p.inventory.push(A.splice(i, 1)[0]); guardar(); repintar(); }]], EQUIPO.icono(e.id));
         });

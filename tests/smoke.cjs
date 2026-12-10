@@ -1508,6 +1508,36 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     });
     if (a.n < 1000 || !a.fusion || !a.validos || !a.botin || !a.iconos || !a.equipa || !a.suma || !a.suelta || !/arma/.test(a.tipos) || !/sombrero/.test(a.tipos)) throw new Error('0.33 ítems custom mal: ' + JSON.stringify(a));
   });
+  await paso('0.33 fase 2: cartas custom (insertar por tipo de pieza, bonos, botín y recogida)', async () => {
+    const a = await page.evaluate(() => {
+      const o = {}, ids = Object.keys(CARTAS_EQ); o.n = ids.length;
+      o.validas = ids.every(i => { const c = CARTAS_EQ[i]; return c.nombre && c.desc && c.en && c.en.length && Object.keys(c.mods).length; });
+      o.sinMezcla = ids.every(i => !CARTAS[i]);   // no entran en las mejoras de la partida
+      o.botin = Object.keys(DROPS_CARTAS).length > 30 && Object.values(DROPS_CARTAS).every(l => l.every(d => CARTAS_EQ[d[0]]));
+      const p = GUARDADO.pj; EQUIPO.asegurar(); p.cartas = {};
+      const arma = Object.keys(ITEMS_EQ).find(i => ITEMS_EQ[i].t === 'arma' && ITEMS_EQ[i].sl >= 1);
+      const cArma = ids.find(i => CARTAS_EQ[i].en.length === 1 && CARTAS_EQ[i].en[0] === 'arma');
+      const cOtra = ids.find(i => !CARTAS_EQ[i].en.includes('arma'));
+      p.inventory.push({ id: +arma, r: 0, c: [] }); const it = p.inventory[p.inventory.length - 1];
+      p.cartas[cOtra] = 1; o.rechaza = EQUIPO.insertar(it, cOtra) === false && it.c.length === 0;
+      p.cartas[cArma] = 1; o.inserta = EQUIPO.insertar(it, cArma) === true && it.c[0] === cArma && !p.cartas[cArma];
+      o.nombre = EQUIPO.nombre(it).indexOf('undefined') < 0 && EQUIPO.descr(it).indexOf('undefined') < 0;
+      // el bono se suma al equipar
+      const m0 = JSON.stringify(EQUIPO.mods()); p.equipment.rightHand = it; p.inventory.pop(); const m1 = JSON.stringify(EQUIPO.mods());
+      o.suma = m0 !== m1; p.equipment.rightHand = null;
+      // el botín suelta y la recogida deja la carta en la bolsa
+      const spr = Object.keys(DROPS_CARTAS)[0]; const e = crearMonstruo('poring'); e.spr = spr; const r0 = Math.random; Math.random = () => 0; const n0 = (G.botin || []).length;
+      try { EQUIPO.soltar(e); } finally { Math.random = r0; }
+      const b = G.botin.find(x => x.eq); o.suelta = G.botin.length > n0 && !!b && b.tipo === 'carta' && !!CARTAS_EQ[b.id];
+      if (o.suelta) { const k = G.botin.indexOf(b); G.botin.splice(k, 1); recoger(b); o.recoge = (p.cartas[b.id] || 0) >= 1; }
+      // sombreros y escudos custom visibles en el personaje
+      const hat = Object.keys(VW_CUSTOM).find(i => ITEMS_EQ[i] && ITEMS_EQ[i].t === 'sombrero'); const slot = ITEMS_EQ[hat].l[0];
+      p.equipment[slot] = { id: +hat, r: 0, c: [] }; const v = PERSONAJE.visibles('swordman', PERSONAJE.actual); o.sombreroVis = v.sombreros.length === 1 && !!v.sombreros[0].img; p.equipment[slot] = null;
+      o.nHats = Object.values(VW_CUSTOM).filter(x => typeof x === 'string').length;
+      return o;
+    });
+    if (a.n < 200 || !a.nHats || !a.sombreroVis || !a.validas || !a.sinMezcla || !a.botin || !a.rechaza || !a.inserta || !a.nombre || !a.suma || !a.suelta || !a.recoge) throw new Error('0.33 cartas custom mal: ' + JSON.stringify(a));
+  });
   await paso('0.30-0.32: calidad Mejorada, mapas HD, sprites nítidos y arte de menú', async () => {
     // 0.32: fondo del menú con ilustraciones oficiales
     const m = await page.evaluate(async () => {
