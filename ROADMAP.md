@@ -84,7 +84,7 @@ Cada versión sube el número en `app/build.gradle` (`def version`) al terminars
 1. **0.10.6 parte 2** · nivel base y Job permanentes (barra doble), −1% exp al morir, exp según nivel del mapa, maestros de clase.
 2. **Fase C** · 0.11.1 Job · 0.11.2 Status + Auto · 0.11.3 SP (activa la Poción Azul) · 0.11.4 Skill y pasivas.
 3. ✅ (0.12.4, junto con D) **Servicios de ciudad que ya tienen NPC** (Kafra: guardar posición, almacén, teletransporte pagado; misiones con guía; Mercenary Manager; Chef; Mailbox; Subasta) → sale justo después de C, porque usan Prontera y los recursos que ya tenemos.
-4. **Fase D** · equipo (0.12.1 → 0.13.3): hecho salvo sombreros y escudos visibles (0.13.1 y 0.13.2).
+4. **Fase D** · equipo (0.12.1 → 0.13.3): hecho completo (0.13.2).
 5. **Combate de RO** (elementos/tamaño/raza, estados alterados, flechas, comportamientos) → antes de los MVP, para que sus ataques usen estados y elementos.
 6. **Fase E** · MVP con ataques, logros, editor del HUD, opciones, balance.
 7. **Versión 1.0**.
@@ -378,14 +378,16 @@ Estadísticas de **rAthena** pre-renewal (`db/pre-re/item_db_equip.yml`) + ícon
 - Cada mundo suelta lo suyo según los drops de rAthena de sus monstruos.
 - ✔ (0.12.x) equipar cada tipo, ver el cambio en Status, comprar y vender.
 
-### 0.13.1 · Sombreros visibles
+### ✅ 0.13.1 · Sombreros visibles
+**Hecho:** `tools/hacer_visual.py` (necesita `pip install lupa`: lee `accessoryid.lub`/`accname.lub` del cliente, bytecode de 32 bits que `tools/lub.py` reconvierte) → 524 sprites de sombrero (306 piezas, ♂/♀) en `assets/pj/hat_*` + `js/visual-datos.js`. Se dibujan sobre la cabeza (abajo, medio, arriba) en las 8 direcciones y todas las acciones del juego; se saltan los animados de más de 150 KB.
 - Arriba, medio y abajo dibujados sobre la cabeza en las 8 direcciones, como en RO.
 
-### 0.13.2 · Escudos visibles
+### ✅ 0.13.2 · Escudos visibles
+**Hecho:** escudo por clase y sexo (Guard, Buckler, Shield, Mirror Shield; los demás usan el Guard), detrás del cuerpo cuando miras hacia ese lado. El sprite solo existe en las acciones con arma (guardia/ataque), como en RO. Las clases trans usan el escudo de su 2ª clase.
 - El escudo en la mano, por clase y sexo.
 
 ### ✅ 0.13.3 · Slots de cartas y refinar cada pieza
-**Hecho:** insertar cartas en las ranuras (para siempre) y Hollegren refina arma y armaduras (mismas probabilidades; si falla vuelve a +0, no se rompe). **Pendiente de esta etapa: 0.13.1 sombreros visibles y 0.13.2 escudos visibles.**
+**Hecho:** insertar cartas en las ranuras (para siempre) y Hollegren refina arma y armaduras (mismas probabilidades; si falla vuelve a +0, no se rompe). 
 - Las cartas se insertan en los slots del equipo; las que ya tiene el personaje pasan al inventario.
 - Hollegren refina cada pieza (arma con sus probabilidades actuales; armaduras con su tabla).
 - ✔ insertar carta, refinar armadura, ver sombrero y escudo en las 8 direcciones.

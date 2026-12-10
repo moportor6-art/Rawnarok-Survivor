@@ -2,6 +2,7 @@
 // Tu personaje por capas, como en RO: cuerpo de la clase + cabeza (peinado) + arma, recoloreados con las paletas originales.
 const PERSONAJE = (() => {
   const D = window.PJ;
+  const OFF = window.PJ_EQ ? (D.paletas.push(...window.PJ_EQ.paletas), D.paletas.length - window.PJ_EQ.paletas.length) : 0;   // las paletas de sombreros y escudos se suman a las del personaje
   const BASE = { nombre: 'Novato', sexo: 'm', pelo: 2, colorPelo: 0, colorRopa: -1 };   // -1: ropa con su color original
   // La apariencia es del personaje activo (ro-guardado, 0.10.1); sin personaje elegido, la de por defecto
   const confPj = () => (GUARDADO.pj ? GUARDADO.pj.apariencia : null);
@@ -39,6 +40,19 @@ const PERSONAJE = (() => {
   function capas(clase, c = actual()) {
     return { cuerpo: D.cuerpo[clase + '_' + c.sexo], cabeza: D.cabeza[c.sexo + '_' + c.pelo], arma: D.arma[clase + '_' + c.sexo] };
   }
+  // 0.13: sombreros y escudo equipados (solo en tu personaje; la vista previa de crear no los lleva)
+  function visibles(clase, c) {
+    const out = { sombreros: [], escudo: null }, E2 = window.PJ_EQ, pj = GUARDADO.pj;
+    if (!E2 || c !== confPj() || !pj || !pj.equipment || typeof ITEMS_EQ === 'undefined') return out;
+    const vistos = [];
+    for (const sl of ['headLow', 'headMid', 'headTop']) {
+      const it = pj.equipment[sl]; if (!it || vistos.includes(it) || !ITEMS_EQ[it.id] || (typeof EQUIPO !== 'undefined' && !EQUIPO.puede(it).ok)) continue; vistos.push(it);
+      const g = E2.sombrero[ITEMS_EQ[it.id].vw + '_' + c.sexo]; if (g) out.sombreros.push(g);
+    }
+    const sh = pj.equipment.leftHand;
+    if (sh && ITEMS_EQ[sh.id] && (typeof EQUIPO === 'undefined' || EQUIPO.puede(sh).ok)) out.escudo = E2.escudo[(typeof EQUIPO !== 'undefined' ? EQUIPO.claveClase(clase) : clase) + '_' + ITEMS_EQ[sh.id].vw + '_' + c.sexo] || null;
+    return out;
+  }
   // Dibuja el personaje con los pies en (x, y). Devuelve false si todavía no está listo (entonces se usa el sprite armado).
   function dibujar(ctx, clase, acc, dir, t, x, y, unaVez = false, E = 0.6, c = actual()) {
     const C = capas(clase, c);
@@ -60,10 +74,17 @@ const PERSONAJE = (() => {
     const deLista = (capa, h) => { if (!capa || !h) return null; const f = (capa.acciones[acc] || [])[dir]; return f && f.length ? capa.cuadros[f[i % f.length]] : null; };
     const qa = ha ? deLista(C.arma, ha) : null, qh = deLista(C.cabeza, hh);
     const detras = dir >= 2 && dir <= 5;   // de espaldas el arma queda detrás del cuerpo
-    if (detras) pinta(ha, qa);
+    const vis = visibles(clase, c), hs = vis.escudo ? hoja(vis.escudo, vis.escudo.pal + OFF) : null, qs = hs ? deLista(vis.escudo, hs) : null;
+    if (detras) { pinta(ha, qa); }
+    if (hs && qs && dir >= 1 && dir <= 4) pinta(hs, qs);   // el escudo va en la mano izquierda: detrás del cuerpo cuando miras hacia ese lado
     pinta(hc, b);
     if (qh) pinta(hh, qh, b[6] - qh[6], b[7] - qh[7]);   // la cabeza se pega al cuello por su anclaje
+    for (const g of vis.sombreros) {   // sombreros: abajo, medio y arriba, pegados a la cabeza
+      const h2 = hoja(g, g.pal + OFF), q2 = h2 && deLista(g, h2);
+      if (q2) pinta(h2, q2, b[6] - q2[6], b[7] - q2[7]);
+    }
     if (!detras) pinta(ha, qa);
+    if (hs && qs && !(dir >= 1 && dir <= 4)) pinta(hs, qs);
     return true;
   }
   function guardar(nuevo) {
@@ -76,5 +97,5 @@ const PERSONAJE = (() => {
     coloresPelo: 9,
     coloresRopa: clase => D.cuerpo[clase + '_' + actual().sexo].ropa.length,
   };
-  return { dibujar, guardar, opciones, get conf() { return confPj(); }, get actual() { return actual(); }, BASE };
+  return { dibujar, guardar, opciones, visibles, get conf() { return confPj(); }, get actual() { return actual(); }, BASE };
 })();

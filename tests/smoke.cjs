@@ -548,6 +548,17 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { PANEL.cerrar(); EQUIPO.herrero(G.npcs.find(n => n.nombre === 'Hollegren')); }); await page.waitForTimeout(300);
     const h = await page.evaluate(() => document.querySelectorAll('#pn-cuerpo .k-fila').length); if (h < 2) throw new Error('Hollegren no lista las piezas');
     await page.evaluate(() => PANEL.cerrar());
+    // 0.13: sombrero y escudo visibles en el personaje (8 direcciones)
+    const v = await page.evaluate(() => {
+      const pj = GUARDADO.pj; pj.class = 'knight'; pj.baseLevel = 60; pj.equipment = { rightHand: EQUIPO.nuevo(1101), headTop: EQUIPO.nuevo(5035), leftHand: EQUIPO.nuevo(2105) };
+      const c = document.createElement('canvas'); c.width = 400; c.height = 120; document.body.appendChild(c); const ctx = c.getContext('2d');
+      const vis = PERSONAJE.visibles('knight', PERSONAJE.actual), ok = [];
+      for (let d = 0; d < 8; d++) ok.push(PERSONAJE.dibujar(ctx, 'knight', 4, d, 0.1, 40 + d * 45, 100, false, 1));
+      const px = ctx.getImageData(0, 0, 400, 120).data; let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++;
+      c.remove(); pj.class = 'novice'; pj.baseLevel = 30; pj.equipment = {}; pj.armaDada = false; EQUIPO.asegurar();
+      return { sombreros: vis.sombreros.length, escudo: !!vis.escudo, todas: ok.every(Boolean), pixeles: n };
+    });
+    if (v.sombreros !== 1 || !v.escudo || !v.todas || v.pixeles < 2000) throw new Error('sombrero/escudo visibles mal: ' + JSON.stringify(v));
   });
   await paso('servicios de Prontera: almacén, misiones, correo, subasta, chef y mercenario', async () => {
     const r = await page.evaluate(async () => {

@@ -99,6 +99,7 @@ for id_, i in sorted(sel.items()):
     else:
         it.update(d=i.get('Defense', 0), m=i.get('MagicDefense', 0))
     if i.get('Refineable'): it['r'] = 1
+    if i.get('View') and it['t'] in ('sombrero', 'escudo'): it['vw'] = i['View']   # aspecto en el personaje (sombrero: accesorio del cliente; escudo: 1 Guard, 2 Buckler, 3 Shield, 4 Mirror)
     if i['AegisName'].endswith('_'): it['v'] = 1   # variante con más ranuras
     if i.get('Buy'): it['b'] = 1   # la vende algún NPC
     if j: it['j'] = j
