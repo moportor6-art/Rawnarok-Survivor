@@ -20,7 +20,7 @@ const NAV = (() => {
     }
     return o.cv;
   };
-  const COLOR = { kafra: '#5fe08a', vendedor: '#ffd84a', herrero: '#6fc6ff', estilista: '#6fc6ff', instructor: '#6fc6ff', mascotas: '#6fc6ff', maestro: '#c58aff', proximamente: '#9aa3b5' };
+  const COLOR = { kafra: '#5fe08a', vendedor: '#ffd84a', herrero: '#6fc6ff', estilista: '#6fc6ff', instructor: '#6fc6ff', mascotas: '#6fc6ff', montura: '#6fc6ff', alquimia: '#6fc6ff', maestro: '#c58aff', proximamente: '#9aa3b5' };
 
   function destinos() {   // [{ nombre, cat, x, y }]
     const l = [], pts = MAPA.datos.puntos || {};

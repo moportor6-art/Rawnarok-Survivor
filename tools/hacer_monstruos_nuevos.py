@@ -9,13 +9,18 @@ NUEVOS = ['matyr', 'drainliar', 'requiem', 'isis', 'anubis', 'pharaoh',
           'skeleton', 'zombie', 'munak', 'zombie_prisoner', 'skel_prisoner', 'nine_tail',
           'golem', 'whisper', 'giearth', 'geographer', 'stem_worm', 'marc', 'dracula', 'doppelganger',
           'kukre', 'cornutus', 'strouf', 'merman', 'pasana', 'drake']
+# 0.24: homúnculos (carpeta homun/): id del juego -> ruta sin extensión
+HOMUN = {'h_lif': 'homun/lif', 'h_amistr': 'homun/amistr', 'h_filir': 'homun/filir', 'h_vanilmirth': 'homun/vanilmirth'}
+if len(sys.argv) > 3 and sys.argv[3] == 'homun': NUEVOS = []
 f, _, ents = indice(GRF)
 pd = lambda l: [l[i:i + 8] for i in range(0, len(l) // 8 * 8, 8)]
 p = os.path.join(WWW, 'js/sprites-datos.js'); t = open(p, encoding='utf-8').read()
 i = t.index('window.SPRITES = ') + len('window.SPRITES = '); datos = json.loads(t[i:].rstrip().rstrip(';'))
 WAV = os.path.join(WWW, 'assets/wav'); os.makedirs(WAV, exist_ok=True)
-for n in NUEVOS:
-    es, ea = ents.get(f'data/sprite/몬스터/{n}.spr'), ents.get(f'data/sprite/몬스터/{n}.act')
+RUTAS = {n: f'몬스터/{n}' for n in NUEVOS}
+if len(sys.argv) > 3 and sys.argv[3] == 'homun': RUTAS = dict(HOMUN)
+for n, ruta in RUTAS.items():
+    es, ea = ents.get(f'data/sprite/{ruta}.spr'), ents.get(f'data/sprite/{ruta}.act')
     if not es or not ea: print('FALTA', n); continue
     spr = leer_spr(leer(f, es)); acc, ev, ms = leer_act(leer(f, ea))
     partes = [[[[(c, spr, 0, 0)] for c in cuadros] for cuadros in dirs] for dirs in pd(acc)]

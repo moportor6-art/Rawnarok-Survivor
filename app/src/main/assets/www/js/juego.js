@@ -30,6 +30,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
     for (const id in pj.skills || {}) if (HABILIDADES[id]) G.P.habs[id] = Math.max(G.P.habs[id] || 0, Math.min(HABILIDADES[id].max, pj.skills[id]));   // habilidades aprendidas con puntos de Job
   }
   EQUIPO.asegurar(); COMBATE.asegurar(); SERV.alEmpezarSalida(mapa);
+  G.compa = null;
   recalcular();
   G.P.vida = G.D.vidaMax;
   G.mapa = mapa;
@@ -37,6 +38,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   const mc = CUENTA.mods();
   G.zeny = 0; G.revivir = mc.revivir || 0; G.rerolls = mc.rerolls || 0; G.mald = Math.max(0, Math.min(5, OPC.datos.maldicion | 0)); G.arc = typeof DESB !== 'undefined' ? DESB.activa() : ''; G.cofres = []; G.destierros = DESTIERROS_BASE + (mc.destierros || 0); G.desterradas = new Set(); G.combos = new Set();
   const pet = CUENTA.datos.mascota;
+  if (typeof MONT !== 'undefined') MONT.alEmpezar();   // 0.24: compañero (Homúnculo o Lobo) de la salida
   G.mascota = pet ? { id: pet, x: 0, y: 0, anda: 0, dx: 0, dy: 1 } : null;
   MAPA.cargar(G.mapa);
   const pts = MAPA.datos.puntos || {};
@@ -48,7 +50,7 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
 function entrarCiudad(id = 'prontera', llegada = null) {
   const C = CIUDADES[id];
   nuevaPartida(id, llegada || C.llegada);
-  G.ciudad = id;
+  G.ciudad = id; G.compa = null; G.compaE = null;
   NPC.construir(id);
   { const pts = MAPA.datos.puntos || (MAPA.datos.puntos = {});   // 0.16: puertas sin punto propio en el mapa → celda libre cercana
     for (const p of C.puertas) if (!pts[p.punto] && p.cerca) pts[p.punto] = MAPA.puntoLibre(p.cerca[0], p.cerca[1]); }
@@ -105,6 +107,7 @@ function sumarMods() {
   sumar(EQUIPO.mods());   // 0.12: arma (ATK y refinamiento), armaduras (DEF/MDEF), accesorios, sombreros y cartas insertadas
   if (typeof DESB !== 'undefined') sumar(DESB.mods());   // 0.19: arcana de la salida
   sumar(SERV.mods());     // comida del chef y mercenario contratado
+  if (typeof MONT !== 'undefined') sumar(MONT.mods());   // 0.24: Peco Peco, carro y compañero
   sumar(BEST.mods());     // 0.18: mundos completos de la enciclopedia
   return m;
 }
@@ -394,7 +397,7 @@ function actualizar(dt) {
   const vp = D.vel * COMBATE.factorVel();
   MAPA.mover(P, dir.x * vp * dt, dir.y * vp * dt);
   MAPA.actualizarCampo(dt, P.x, P.y);
-  moverMascota(dt); moverMerc(dt);
+  moverMascota(dt); moverMerc(dt); MONT.mover(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.inv -= dt; P.golpe -= dt; P.herido -= dt; P.ataca -= dt;
   for (const id in P.buffs) if ((P.buffs[id] -= dt) <= 0) { delete P.buffs[id]; recalcular(); }

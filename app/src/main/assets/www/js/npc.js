@@ -38,6 +38,8 @@ const NPC = (() => {
     { nombre: 'Instructor', sprite: 'npc_4_m_job_knight1', c: [164, 194], rol: 'instructor', cat: 'Servicios', dir: 4 },
     { nombre: 'Kafra de la plaza', sprite: 'npc_4_f_kafra1', c: [170, 194], rol: 'kafra', cat: 'Servicios', dir: 4 },
     { nombre: 'Criador de mascotas', sprite: 'npc_4_m_teleporter', c: [134, 194], rol: 'mascotas', cat: 'Servicios', dir: 4 },
+    { nombre: 'Criador de monturas', sprite: 'npc_8w_soldier', c: [128, 194], rol: 'montura', cat: 'Servicios', dir: 4 },
+    { nombre: 'Alquimista', sprite: 'npc_4_f_alche', c: [182, 199], rol: 'alquimia', cat: 'Servicios', dir: 4 },
     { nombre: 'Mercader de la plaza', sprite: 'npc_1_m_merchant', c: [176, 194], rol: 'vendedor', cat: 'Comerciantes', dir: 4 },
     { nombre: 'Armero', sprite: 'npc_1_m_smith', c: [146, 199], rol: 'armas', cat: 'Comerciantes', dir: 4 },
     { nombre: 'Armadurera', sprite: 'npc_4_f_job_blacksmith', c: [154, 199], rol: 'armaduras', cat: 'Comerciantes', dir: 4 },
@@ -70,7 +72,8 @@ const NPC = (() => {
     else if (/Gate-Guide$/.test(n.nombre)) n.rol = 'guia', n.cat = 'Servicios', n.puerta = { South: 'prt_fild08', West: 'pay_fild08', East: 'moc_fild17', North: 'glast_01' }[n.nombre.split(' ')[0]];
     else if (/^(Milk Vendor|Vendor from Milk Ranch|Fruit Gardener|Vegetable Gardener|Butcher|Flower Girl|Flower Lady|Gift Merchant|Doll Supplier|Apprentice Craftsman)$/.test(n.nombre)) n.rol = 'vendedor', n.cat = 'Comerciantes';
     else if (/^Mercenary (Merchant|Switch)$/.test(n.nombre)) n.rol = 'mercenario', n.cat = 'Servicios';
-    else if (/^(Peco Peco Breeder|Pet Enthusiast)$/.test(n.nombre)) n.rol = 'mascotas', n.cat = 'Servicios';
+    else if (n.nombre === 'Peco Peco Breeder') n.rol = 'montura', n.cat = 'Servicios';
+    else if (n.nombre === 'Pet Enthusiast') n.rol = 'mascotas', n.cat = 'Servicios';
     else if (n.nombre === 'Grand Master' || n.nombre === 'New Guild Master') n.rol = 'logros', n.cat = 'Servicios';
     else if (n.nombre === 'Maroll Battle Recruiter') n.rol = 'records', n.cat = 'Servicios';
     else if (n.nombre === 'Ash-Vacuum Warper') n.rol = 'viajero', n.cat = 'Servicios';
@@ -137,9 +140,12 @@ const NPC = (() => {
           { txt: 'Almacén', fn: () => { PANEL.cerrar(); SERV.almacen(n); } },
           { txt: 'Guardar posición', fn: () => { SERV.guardarPosicion(); } },
         ] }));
+      case 'montura': return MONT.criador(n);
+      case 'alquimia': return MONT.alquimia(n);
       case 'herrero':
-        return PANEL.abrir(Object.assign(base, { texto: 'Soy Hollegren, el herrero. Refino tu arma y tus armaduras, pero desde +5 pueden fallar.', opciones: [
+        return PANEL.abrir(Object.assign(base, { texto: 'Soy Hollegren, el herrero. Refino tu arma y tus armaduras, pero desde +5 pueden fallar. También forjo armas nuevas.', opciones: [
           { txt: 'Refinar mi equipo', fn: () => { PANEL.cerrar(); EQUIPO.herrero(n); } },
+          { txt: 'Forjar un arma', fn: () => { PANEL.cerrar(); MONT.forja(n); } },
         ] }));
       case 'armas': case 'armaduras': case 'sombreros':
         return PANEL.abrir(Object.assign(base, { texto: rol_txt(n.rol), opciones: [

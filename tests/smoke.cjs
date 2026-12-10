@@ -687,7 +687,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.screenshot({ path: `${OUT}/15-combate.png` });
     await page.evaluate(() => { const pj = GUARDADO.pj; pj.class = 'novice'; pj.baseLevel = 1; pj.jobLevel = 1; pj.skills = {}; pj.skillPoints = 0; pj.equipment = {}; pj.inventory = []; pj.armaDada = false; CUENTA.datos.inventario = {}; GUARDADO.guardar(); });
   });
-  await paso('ataques de MVP: los 9 avisan, pegan, invocan y no rompen nada', async () => {
+  await paso('ataques de MVP: los 13 avisan, pegan, invocan y no rompen nada', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
     const r = await page.evaluate(() => {
@@ -709,7 +709,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       G.P.est = {}; G.enemigos = G.enemigos.filter(e => e.vida > 0);
       return o;
     });
-    if (r.mvps !== 9 || r.ataques < 26 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
+    if (r.mvps !== 13 || r.ataques < 26 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
     await page.screenshot({ path: `${OUT}/16-mvp-ataques.png` });
   });
   await paso('logros: contadores, desbloqueo, aviso y ventana', async () => {
@@ -1072,6 +1072,45 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       await page.screenshot({ path: `${OUT}/9-${id}.png` });
     }
     for (const k of ['pharaoh', 'doppelganger', 'dracula', 'drake']) if (!(typeof COMBATE !== 'undefined' && COMBATE.ATQ[k] && COMBATE.ATQ[k].length >= 3)) throw new Error('MVP sin ataques: ' + k);
+  });
+  await paso('0.24: Peco Peco, Carro, compañeros (Homúnculo y Lobo), Forja y Alquimia', async () => {
+    await page.evaluate(() => UI.aCiudad('prontera'));
+    await page.waitForFunction(() => G && G.ciudad === 'prontera' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    const r = await page.evaluate(async () => {
+      const o = {}, pj = GUARDADO.pj, btn = re => [...document.querySelectorAll('#pn-pie button, #pn-cuerpo button')].find(b => re.test(b.textContent) && !b.disabled);
+      CUENTA.datos.zeny = 50000; pj.monturas = null;
+      // Peco Peco: solo Caballero/Cruzado; sube la velocidad y se dibuja
+      pj.class = 'knight'; G.P.clase = 'knight'; recalcular();
+      const v0 = G.D.vel; MONT.criador(null); btn(/Alquilar/).click(); recalcular();
+      o.peco = MONT.est().peco && MONT.montado(); o.vel = G.D.vel / v0;
+      PANEL.cerrar(); pj.class = 'hunter'; G.P.clase = 'hunter'; recalcular(); o.sinPeco = !MONT.montado();
+      // Carro: rama del Mercader
+      pj.class = 'blacksmith'; G.P.clase = 'blacksmith'; recalcular(); const z0 = G.D.zeny;
+      MONT.criador(null); btn(/Alquilar/).click(); recalcular(); o.carro = MONT.conCarro() && G.D.zeny > z0; PANEL.cerrar();
+      // Forja: arma nueva en la mochila (azar fijo para el éxito)
+      const mr = Math.random; Math.random = () => 0;
+      o.cand = MONT.candidatas().length; const inv0 = pj.inventory.length;
+      MONT.forja(null); btn(/Forjar/).click(); PANEL.cerrar(); o.forja = pj.inventory.length === inv0 + 1;
+      // Alquimia: 5 pociones
+      pj.class = 'alchemist'; G.P.clase = 'alchemist'; const b0 = INV.cant('pocion_blanca');
+      MONT.alquimia(null); btn(/Preparar/).click(); PANEL.cerrar(); o.alq = INV.cant('pocion_roja') >= 5;
+      Math.random = mr;
+      // Homúnculo
+      MONT.criador(null); btn(/Contratar/).click(); PANEL.cerrar(); o.compa = MONT.est().compa;
+      return o;
+    });
+    if (!r.peco || !(r.vel > 1.2) || !r.sinPeco || !r.carro || !r.cand || !r.forja || !r.alq || !r.compa) throw new Error('0.24 mal: ' + JSON.stringify(r));
+    // El compañero entra a la salida, te sigue y pelea
+    await page.evaluate(() => UI.irAMundo('prt_fild08'));
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 0.3, null, { timeout: 60000 });
+    await page.waitForTimeout(2500);
+    const c = await page.evaluate(() => ({ id: G.compa, e: !!G.compaE, d: G.compaE ? Math.hypot(G.compaE.x - G.P.x, G.compaE.y - G.P.y) : -1, spr: !!window.SPRITES[MONT.COMPAS[G.compa].spr] }));
+    if (!c.id || !c.e || c.d > 400 || !c.spr) throw new Error('compañero mal: ' + JSON.stringify(c));
+    // Montado en Peco Peco se dibuja sin errores
+    await page.evaluate(() => { GUARDADO.pj.class = 'knight'; G.P.clase = 'knight'; recalcular(); });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/10-montura.png` });
+    await page.evaluate(() => { GUARDADO.pj.class = 'hunter'; G.P.clase = 'hunter'; recalcular(); });
   });
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }

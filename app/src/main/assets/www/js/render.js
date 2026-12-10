@@ -158,6 +158,11 @@ const RENDER = (() => {
     sombra(m.x, m.y + 2, 8);
     sprite(m.id, m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.anda > 0 ? m.anda : G.t, m.x, m.y, false, false, 0.85);
   }
+  function compañero(m) {   // 0.24: Homúnculo o Lobo con su sprite original
+    const k = MONT.COMPAS[m.id]; if (!k) return;
+    sombra(m.x, m.y + 2, 8);
+    sprite(k.spr, m.ataca > 0 ? 2 : m.anda > 0 ? 1 : 0, dirDe(m.dx, m.dy), m.ataca > 0 ? 0.35 - m.ataca : m.anda > 0 ? m.anda : G.t, m.x, m.y, m.ataca > 0, false, 0.85);
+  }
   // 0.17.1: el mercenario: personaje original de RO (cuerpo + cabeza + arma) con su propio aspecto
   const MERC_CFG = { arquero: { sexo: 'f', pelo: 9, colorPelo: 3, colorRopa: -1 }, lancero: { sexo: 'm', pelo: 4, colorPelo: 1, colorRopa: -1 }, espadachin: { sexo: 'm', pelo: 12, colorPelo: 5, colorRopa: -1 } };
   function mercenario(m) {
@@ -185,7 +190,12 @@ const RENDER = (() => {
     else if (P.anda > 0) { acc = 1; t = P.anda; }
     else if (G.t - P.ultAtk < GUARDIA) { acc = 4; t = G.t - P.ultAtk; dir = dirDe(P.fx, P.fy); }
     else if (P.quieto > 1.5 && G.fin !== 'derrota') { acc = 2; t = 0; }   // 0.17.1: sentado (acción 2 de RO) mientras recuperas SP
-    const listoPJ = PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, y, unaVez) || sprite(P.clase, acc, dir, t, x, y, unaVez);
+    let yy = y;   // 0.24: montado en Peco Peco, el sprite original del ave va debajo y el personaje un poco más arriba
+    if (typeof MONT !== 'undefined' && MONT.montado()) {
+      sombra(x, y + 2, 15); sprite('pecopeco', P.anda > 0 ? 1 : 0, dirDe(P.dx, P.dy), P.anda > 0 ? P.anda : G.t, x, y, false, false, 1.0); yy = y - 15;
+      if (acc === 2) acc = 0;
+    }
+    const listoPJ = PERSONAJE.dibujar(ctx, P.clase, acc, dir, t, x, yy, unaVez) || sprite(P.clase, acc, dir, t, x, yy, unaVez);
     if (P.escudo > 0) {   // Kyrie Eleison: burbuja de luz
       ctx.globalAlpha = 0.35 + Math.sin(G.t * 6) * 0.1; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(x, y - 24, 20, 30, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
@@ -359,10 +369,11 @@ const RENDER = (() => {
     vis.push(P);
     if (G.mascota) vis.push(G.mascota);
     if (G.mercE) vis.push(G.mercE);
+    if (G.compaE) vis.push(G.compaE);
     if (G.npcs) for (const n of G.npcs) if (n.x > cx - 60 && n.x < cx + vw + 60 && n.y > cy - 40 && n.y < cy + vh + 120) vis.push({ npc: n, y: n.y });
     for (const o of MAPA.objetosVisibles(cx, cy, vw, vh)) vis.push({ obj: o, y: o[7] });   // árboles, rocas, murallas
     vis.sort((a, b) => a.y - b.y);
-    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
+    for (const e of vis) e === P ? jugador(P) : e === G.mascota ? mascota(e) : e === G.mercE ? mercenario(e) : e === G.compaE ? compañero(e) : e.npc ? npcDib(e.npc) : e.obj ? MAPA.dibujarObjeto(ctx, e.obj) : monstruo(e);
 
     if (typeof EMO !== 'undefined') EMO.dibujar(ctx);   // 0.19: emoticonos sobre la cabeza
     if (G.nav && typeof NAV !== 'undefined') NAV.dibujar(ctx, P, G.t);
