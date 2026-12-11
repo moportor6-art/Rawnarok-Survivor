@@ -68,7 +68,7 @@ const INV = (() => {
     } else if (id === 'ala_mariposa') {
       if (G.ciudad) { aviso('Ya estás en ' + G.mundo.nombre); return false; }
       bolsa()[id]--; GUARDADO.guardar();
-      CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0);
+      CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0); reiniciarSalida();
       const loc = GUARDADO.pj.location, c = CIUDADES[loc] ? loc : 'prontera';   // 0.22: vuelves a la ciudad donde guardaste tu posición
       UI.aCiudad(c, c === 'prontera' ? 'llegada_sur' : null, `Volviste a ${CIUDADES[c].nombre} con ${fmt(G.zeny)} zeny`);
       return true;

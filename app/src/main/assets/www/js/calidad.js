@@ -4,7 +4,7 @@
 const CALIDAD = (() => {
   const activa = () => typeof OPC !== 'undefined' && OPC.datos.calidadImg === 'mejorada' && typeof HD_LISTA !== 'undefined';
   const tiene = clave => typeof HD_LISTA !== 'undefined' && HD_LISTA.has(clave);
-  const RE = /^(?:\.\/)?assets\/((?:ui\/(?:items|hab|cartas)|sprites)\/[^?#]*)\.(?:png|webp)$/;
+  const RE = /^(?:\.\/)?assets\/((?:ui\/(?:items|hab|cartas)|sprites|efectos)\/[^?#]*)\.(?:png|webp)$/;
   // ruta de un recurso: la ampliada si la opción está activa y existe
   function ruta(p) { if (!activa()) return p; const m = RE.exec(p); return m && tiene(m[1]) ? 'assets/hd/' + m[1] + '.webp' : p; }
   // Las imágenes de la interfaz (íconos de ítems, habilidades y cartas) se cambian solas, sin tocar cada ventana

@@ -94,7 +94,7 @@ function revisarRegreso() {
   if (!q) return false;
   const d = Math.hypot(G.P.x - q[0], G.P.y - q[1]);
   if (d < 110 && !G.aviso) G.aviso = { txt: R.nombre, t: 0.3, chico: true };
-  if (d < 26 && G.t > 3) { CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0); UI.aCiudad(R.ciudad, R.llegada, `Volviste a ${CIUDADES[R.ciudad].nombre} con ${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`); return true; }
+  if (d < 26 && G.t > 3) { CUENTA.ganar(G.zeny); registrarRecord(G.ciclo > 0); reiniciarSalida(); UI.aCiudad(R.ciudad, R.llegada, `Volviste a ${CIUDADES[R.ciudad].nombre} con ${Math.floor(G.zeny).toLocaleString('es-MX')} zeny`); return true; }
   return false;
 }
 
@@ -219,7 +219,7 @@ function morir(e) {
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
   G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp * recompMald() * (typeof MUNDO !== 'undefined' ? MUNDO.expMon(e) : 1) });
-  G.zeny += (e.m.exp * 0.5 + (e.m.mvp ? 600 : e.m.jefe ? 100 : 0)) * G.mundo.mult.exp * D.zeny * recompMald();   // 0.10.6: zeny bajado (antes exp × 2)
+  G.zeny += (e.m.exp * 0.25 + (e.m.mvp ? 400 : e.m.jefe ? 70 : 0)) * G.mundo.mult.exp * D.zeny * recompMald();   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02) * recompMald()) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
@@ -910,6 +910,25 @@ function repartirAuto() {   // gasta todos los puntos libres según la build (el
   }
   return gastados;
 }
+// 0.39: lista de habilidades que muestra la ventana Skill y reparto Auto de los puntos de habilidad
+function idsHabilidades(pj) {
+  const clase = pj.class || 'novice', cl = CLASES[clase];
+  return [...CLASES.novice.habs, ...(cl.base ? CLASES[cl.base].habs : []), ...(clase === 'novice' ? [] : cl.habs)];
+}
+function aprenderAuto() {   // gasta todos los puntos de habilidad: primero las que ya puedes subir con menos nivel (activas antes que pasivas)
+  const pj = GUARDADO.pj; if (!pj) return 0;
+  const clase = pj.class || 'novice', cl = CLASES[clase], ids = idsHabilidades(pj); let n = 0;
+  for (let i = 0; i < 500 && pj.skillPoints > 0; i++) {
+    let mejor = null, ms = Infinity;
+    for (const id of ids) {
+      const h = HABILIDADES[id], lv = pj.skills[id] || 1; if (!h || lv >= h.max) continue;
+      const req = reqHabilidad(clase, id) || reqHabilidad(cl.base || clase, id); if (req && (pj.skills[req.id] || 1) < req.nivel) continue;
+      const sc = lv / h.max + (h.tipo === 'pasiva' ? 0.5 : 0); if (sc < ms) { ms = sc; mejor = id; }
+    }
+    if (!mejor || !aprenderHabilidad(mejor)) break; n++;
+  }
+  return n;
+}
 function ganarJob(v) {
   const pj = GUARDADO.pj; if (!pj) return;
   const tope = jobMax(pj.class || 'novice');
@@ -921,6 +940,7 @@ function ganarJob(v) {
     efecto('joblvup', G.P.x, G.P.y, 0.6); AUDIO.sfx('st_job_level_up.wav', 0.7);
     if (pj.jobLevel >= tope) pj.jobExp = 0;
   }
+  if (pj.repartirHab === 'auto' && pj.skillPoints > 0 && aprenderAuto()) G.aviso = { txt: `Nivel de Job ${pj.jobLevel} · habilidades subidas (Auto)`, t: 3, chico: true };
 }
 function ganarBase(v) {
   ganarJob(v * 0.9);
@@ -967,6 +987,13 @@ function registrarRecord(supero) {
   if (GUARDADO.pj) { GUARDADO.pj.records = recs; GUARDADO.guardar(); }
   return nuevo;
 }
+// 0.39: cada salida empieza de cero: al volver a la ciudad se reinician clase, nivel base y de Job, estadísticas y habilidades; se conserva todo lo demás (equipo, mochila, cartas, zeny, mascotas, logros, récords)
+function reiniciarSalida() {
+  const pj = GUARDADO.pj; if (!pj || OPC.datos.reiniciar === false) return false;
+  pj.class = 'novice'; pj.baseLevel = 1; pj.exp = 0; pj.jobLevel = 1; pj.jobExp = 0;
+  pj.stats = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 }; pj.statPoints = 0; pj.skills = {}; pj.skillPoints = 0;
+  GUARDADO.guardar(); return true;
+}
 function terminar(victoria) {
   if (G.sinred) return SINRED.terminarModo(victoria);   // 0.27: arena y Emperium tienen su propio final
   G.fin = victoria ? 'victoria' : 'derrota';
@@ -976,6 +1003,7 @@ function terminar(victoria) {
   CUENTA.ganar(G.zeny);
   const nuevo = registrarRecord(victoria || G.ciclo > 0);
   UI.fin(victoria, nuevo);
+  reiniciarSalida();
 }
 
 // Récords por mapa del personaje activo (los de antes, 'ro-records'/'ro-record', se migran al personaje 1 en guardado.js)

@@ -365,3 +365,17 @@ body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }
 .op-desc { font-size: 11px; line-height: 1.3; color: #3f4a6a; text-align: left; margin: 0; }
 .op-sub { font-size: 12px; font-weight: bold; color: #1b2a55; text-align: left; margin: 4px 0 0; border-bottom: 1px solid #8ea2cf; }
 #opciones .op-pag[data-pag="graficos"] { max-height: 62vh; overflow-y: auto; }
+
+/* 0.39: filas que no se aplastan (botones agrupados y con salto de línea) y paneles que se desplazan en pantallas bajas */
+.k-fila { flex-wrap: wrap; }
+.k-fila .k-txt { flex: 1 1 180px; }
+.k-fila .k-bots { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; margin-left: auto; }
+.k-fila .k-bots button { min-width: 72px; }
+.k-fila .k-bots button.chico { min-width: 40px; }
+#panel .ro-cuerpo > * { flex-shrink: 0; }
+@media (max-height: 560px) {
+  #pn-ret { width: 56px; height: 77px; }
+  #pn-top { gap: 8px; } #pn-texto { font-size: 12px; padding-bottom: 4px; }
+  .k-tabs button { min-height: 28px; padding: 0 8px; font-size: 12px; }
+  #pn-cuerpo .lista-inv, #pn-cuerpo.lista-inv { max-height: 56vh; }
+}

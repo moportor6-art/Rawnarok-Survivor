@@ -22,6 +22,7 @@ const OPC = (() => {
     mapas: 'normal',        // 0.31: calidad de mapas: normal | alta (re-render 1.5×)
     nitidez: 'suave',       // 0.31: sprites suaves o nítidos (píxel)
     fondo: 'azar',          // 0.32: fondo del menú: azar (19 ilustraciones oficiales) | original (pantalla de título)
+    reiniciar: true,        // 0.39: al volver de una salida se reinician clase y niveles (se conserva el equipo)
     clasico: false,         // 0.29: modo clásico (clic para caminar y atacar, sin oleadas)
     teclas: false,          // ayuda de teclas en pantalla (PC)
     zoom: 1,                // 0.26: zoom de la cámara (0.7 lejos … 1.6 cerca): rueda, +/-, pellizco o Opciones

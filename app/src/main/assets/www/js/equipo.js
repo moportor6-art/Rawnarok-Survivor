@@ -150,10 +150,10 @@ const EQUIPO = (() => {
   function recibirCarta(id) { const p = asegurar(); if (!p) return; p.cartas[id] = Math.min(99, (p.cartas[id] || 0) + 1); }
 
   // ---- Botín ----
-  function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 5 porque aquí caen cientos)
-    if (typeof DROPS_CARTAS !== 'undefined' && DROPS_CARTAS[e.spr]) for (const [id, pct] of DROPS_CARTAS[e.spr]) if (Math.random() * 100 < pct * 2 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'carta', id, eq: true }); break; }
+  function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 1.5 (0.39: antes × 5, caían ~200 piezas en 10 min))
+    if (typeof DROPS_CARTAS !== 'undefined' && DROPS_CARTAS[e.spr]) for (const [id, pct] of DROPS_CARTAS[e.spr]) if (Math.random() * 100 < pct * 1 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'carta', id, eq: true }); break; }
     const l = DROPS_EQ[e.spr]; if (!l) return;
-    for (const [id, pct] of l) if (Math.random() * 100 < pct * 5 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
+    for (const [id, pct] of l) if (Math.random() * 100 < pct * 1.5 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
   }
   function recibir(id) {   // recoger del suelo: a la mochila (o se vende solo si está llena)
     const p = asegurar(), d = def(id);
@@ -267,6 +267,7 @@ const EQUIPO = (() => {
     CUENTA.datos.zeny += z; GUARDADO.guardar(); if (z) AUDIO.sfx('ef_coin.wav', 0.8); return z;
   }
   const venderBasura = () => venderLista(planVenta());
+  const ventaOn = () => pj().ventaInferior !== false;   // 0.39: interruptor «Vender lo inferior» (por personaje; activado por defecto)
   function textoCambios(plan) {
     const p = pj(), l = [], vistos = new Set();
     for (const s of SLOTS) { const it = plan.E[s]; if (it && it !== p.equipment[s] && !vistos.has(it)) { vistos.add(it); l.push(`${NOMBRE_SLOT[s]}: ${nombre(it)}`); } }
@@ -274,10 +275,10 @@ const EQUIPO = (() => {
   }
   // Ventana de confirmación: modo 'equipar' | 'vender' | 'todo'
   function limpieza(modo) {
-    const p = asegurar(), plan = planMejor(), cambios = modo === 'vender' ? [] : textoCambios(plan), lista = modo === 'equipar' ? [] : planVenta(plan);
+    const p = asegurar(), plan = planMejor(), cambios = modo === 'vender' ? [] : textoCambios(plan), vende = ventaOn(), lista = modo === 'equipar' || !vende ? [] : planVenta(plan);
     const total = lista.reduce((a, it) => a + valorVenta(it), 0), ciudad = !!(G && G.ciudad);
     PANEL.abrir({ titulo: modo === 'equipar' ? 'Equipar lo mejor' : modo === 'vender' ? 'Vender lo que sobra' : 'Equipar lo mejor y vender lo que sobra',
-      texto: (cambios.length ? `Te pondrás ${cambios.length} pieza${cambios.length > 1 ? 's' : ''}. ` : modo !== 'vender' ? 'Ya llevas lo mejor para tu clase. ' : '') + (modo !== 'equipar' ? `Se venden ${lista.length} (${fmt(total)} z). No se venden las refinadas, con cartas, con candado, las especiales ni las muy caras.` : ''),
+      texto: (cambios.length ? `Te pondrás ${cambios.length} pieza${cambios.length > 1 ? 's' : ''}. ` : modo !== 'vender' ? 'Ya llevas lo mejor para tu clase. ' : '') + (modo !== 'equipar' && vende ? `Se venden ${lista.length} (${fmt(total)} z). No se venden las refinadas, con cartas, con candado, las especiales ni las muy caras.` : ''),
       cuerpo: c => {
         c.classList.add('lista-inv');
         for (const t of cambios) { const d = document.createElement('div'); d.className = 'k-txt'; d.style.padding = '2px 8px'; d.textContent = '⬆ ' + t; c.appendChild(d); }
@@ -288,7 +289,7 @@ const EQUIPO = (() => {
         fn: () => {
           let n = 0, z = 0;
           if (modo !== 'vender') n = equiparMejor();
-          if (modo !== 'equipar' && ciudad) z = venderLista(planVenta());
+          if (modo !== 'equipar' && ciudad && vende) z = venderLista(planVenta());
           aviso([n ? `Equipaste ${n} pieza${n > 1 ? 's' : ''}` : '', z ? `vendiste por ${fmt(z)} z` : ''].filter(Boolean).join(' · ') || 'Nada que hacer', 3);
           PANEL.cerrar();
         } }],
@@ -321,7 +322,8 @@ const EQUIPO = (() => {
     d.innerHTML = `<img class="inv-ico" alt=""><div class="k-txt"><b></b><br><span></span></div>`;
     d.querySelector('img').src = it ? icono(it.id) : 'assets/ui/items/jellopy.png'; if (!it) d.querySelector('img').style.opacity = 0.25;
     d.querySelector('b').textContent = extra || nombre(it); d.querySelector('span').textContent = txtSub;
-    for (const [t, fn, off] of botones) { const b = document.createElement('button'); b.textContent = t; b.disabled = !!off; b.onclick = fn; d.appendChild(b); }
+    if (botones.length) { const g = document.createElement('div'); g.className = 'k-bots'; d.appendChild(g);
+      for (const [t, fn, off] of botones) { const b = document.createElement('button'); b.textContent = t; b.disabled = !!off; b.onclick = fn; if (t.length <= 2) b.classList.add('chico'); g.appendChild(b); } }
     if (it && !puede(it).ok) d.querySelector('b').style.color = '#b0262c';
     l.appendChild(d);
   }
@@ -343,8 +345,10 @@ const EQUIPO = (() => {
     const barra = document.createElement('div'); barra.className = 'eq-tabs';
     const bt = (t, fn, off, tip) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !!off; if (tip) b.title = tip; b.onclick = fn; barra.appendChild(b); };
     bt('Equipar lo mejor', () => limpieza('equipar'), !plan.cambios, 'Elige lo mejor para tu clase entre lo que llevas puesto y la mochila');
-    bt(`Vender sobrantes (${sobran.size})`, () => limpieza('vender'), !sobran.size, ciudad ? 'Vende lo que no sirve (no toca lo valioso)' : 'Solo en la ciudad');
-    bt('Equipar y vender', () => limpieza('todo'), !plan.cambios && !sobran.size);
+    const vende = ventaOn();
+    bt(`Vender sobrantes (${sobran.size})`, () => limpieza('vender'), !sobran.size || !vende, vende ? (ciudad ? 'Vende lo que no sirve (no toca lo valioso)' : 'Solo en la ciudad') : 'Activa «Vender lo inferior» para usarlo');
+    bt('Equipar y vender', () => limpieza('todo'), !plan.cambios && (!sobran.size || !vende));
+    bt(vende ? '🗑 Vender lo inferior: Sí' : '🗑 Vender lo inferior: No', () => { p.ventaInferior = !vende; GUARDADO.guardar(); repintar(); }, false, 'Si lo pones en No, «Equipar y vender» solo equipa y nunca vende nada solo. Lo valioso nunca se vende.');
     const sel = document.createElement('select');
     for (const [k, t] of [['todo', 'Todo'], ['usables', 'Puedo usar'], ['mejoras', 'Mejoran mi equipo'], ['futuras', 'Para más adelante'], ['sobran', 'Sobrantes (basura)'], ['valiosas', 'Valiosas'], ['candado', 'Con candado']]) { const o = document.createElement('option'); o.value = k; o.textContent = t; sel.appendChild(o); }
     sel.value = filtroMochila; sel.onchange = () => { filtroMochila = sel.value; repintar(); }; barra.appendChild(sel);
@@ -451,5 +455,5 @@ const EQUIPO = (() => {
   }
   function hud() { const b = $('h-eq'); if (b) b.classList.toggle('puntos', false); }
   return { SLOTS, abrir, tienda, herrero, equipar, quitar, asegurar, alCambiarClase, mods, soltar, recibir, recibirCarta, insertar, refinar, costoRefino, quitarRefinoArma,
-           nombre, icono, descr, precio, puede, piezas, puntaje, planMejor, equiparMejor, planVenta, venderBasura, valiosa, limpieza, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
+           nombre, icono, descr, precio, puede, piezas, puntaje, planMejor, equiparMejor, planVenta, venderBasura, ventaOn, valiosa, limpieza, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
 })();

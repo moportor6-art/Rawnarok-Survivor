@@ -50,16 +50,19 @@ const RENDER = (() => {
   }
   // ---- Efectos de habilidades (horneados desde los .str de RO): luz que se suma ----
   const EF = window.EFECTOS || {}, HOJAS_EF = {};
-  for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = 'assets/efectos/' + id + '.webp'; }
+  const srcEf = id => (typeof CALIDAD !== 'undefined' ? CALIDAD.ruta('assets/efectos/' + id + '.webp') : 'assets/efectos/' + id + '.webp');
+  for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = srcEf(id); }
+  const zEf = im => (im.src.indexOf('/assets/hd/') >= 0 ? 2 : 1);   // 0.39: la hoja ampliada 2× usa los mismos cuadros multiplicados por 2
+  if (typeof OPC !== 'undefined') OPC.alCambiar(k => { if (k === 'calidadImg') for (const id in EF) { const n = srcEf(id); if (!HOJAS_EF[id].src.endsWith(n)) HOJAS_EF[id].src = n; } });
   function cuadroEf(id, t, x, y, esc, bucle) {
     const D = EF[id], im = HOJAS_EF[id];
     if (!D || !im.complete || !im.naturalWidth) return false;
     let i = Math.floor(t * 1000 / D.ms);
     i = bucle ? i % D.cuadros.length : Math.min(D.cuadros.length - 1, i);
-    const [fx, fy, w, h, ox, oy] = D.cuadros[i], k = E * esc;
+    const [fx, fy, w, h, ox, oy] = D.cuadros[i], k = E * esc, z = zEf(im);
     if (w <= 1) return true;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.drawImage(im, fx, fy, w, h, x - ox * k, y - oy * k, w * k, h * k);
+    ctx.drawImage(im, fx * z, fy * z, w * z, h * z, x - ox * k, y - oy * k, w * k, h * k);
     ctx.globalCompositeOperation = 'source-over';
     return true;
   }
@@ -519,7 +522,8 @@ const RENDER = (() => {
     if (i >= D.cuadros.length) return false;
     const [fx, fy, w, h, ox, oy] = D.cuadros[i];
     c.globalCompositeOperation = 'lighter';
-    c.drawImage(im, fx, fy, w, h, cv.width / 2 - ox * esc, cv.height * 0.8 - oy * esc, w * esc, h * esc);
+    const z = zEf(im);
+    c.drawImage(im, fx * z, fy * z, w * z, h * z, cv.width / 2 - ox * esc, cv.height * 0.8 - oy * esc, w * esc, h * esc);
     c.globalCompositeOperation = 'source-over';
     return true;
   }

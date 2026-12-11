@@ -8,12 +8,19 @@ const SKILL = (() => {
     if (G.modal && G.modal !== 'panel') return;
     const repintar = () => { PANEL.cerrar(); abrir(); };
     const clase = pj.class || 'novice', cl = CLASES[clase];
-    const ids = [...CLASES.novice.habs, ...(cl.base ? CLASES[cl.base].habs : []), ...(clase === 'novice' ? [] : cl.habs)];
+    const ids = idsHabilidades(pj);
     PANEL.abrir({ titulo: `Skill · ${pj.apariencia.nombre} · ${cl.nombre}`, texto: '', cuerpo: c => {
       const tope = jobMax(clase);
       const info = document.createElement('div'); info.className = 'k-grande'; info.style.fontSize = '15px';
       info.textContent = `Nivel de Job ${pj.jobLevel}/${tope} · ${pj.jobLevel >= tope ? 'máximo' : `Exp ${Math.floor(pj.jobExp)} / ${expJob(pj.jobLevel)}`} · Puntos de habilidad: ${pj.skillPoints}`;
       c.appendChild(info);
+      const modo = document.createElement('div'); modo.className = 'k-tabs'; modo.style.justifyContent = 'center';
+      for (const [k, t] of [['auto', 'Subir Auto'], ['manual', 'Subir Manual']]) {   // 0.39: como el reparto de Status
+        const b = document.createElement('button'); b.textContent = t; b.classList.toggle('activo', (pj.repartirHab || 'manual') === k);
+        b.onclick = () => { pj.repartirHab = k; if (k === 'auto') aprenderAuto(); GUARDADO.guardar(); repintar(); };
+        modo.appendChild(b);
+      }
+      c.appendChild(modo);
       const caja = document.createElement('div'); caja.className = 'lista-inv';
       for (const id of ids) {
         const h = HABILIDADES[id], lv = pj.skills[id] || 1, req = reqHabilidad(clase, id) || reqHabilidad(cl.base || clase, id);
@@ -29,7 +36,7 @@ const SKILL = (() => {
         caja.appendChild(f);
       }
       c.appendChild(caja);
-    }, opciones: [] });
+    }, opciones: [{ txt: 'Subir Auto ahora', off: pj.skillPoints < 1, fn: () => { aprenderAuto(); repintar(); } }] });
   }
   return { abrir };
 })();

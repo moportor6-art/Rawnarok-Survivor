@@ -11,7 +11,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 915, height: 412 }, hasTouch: true });
   const errores = [];
-  await page.addInitScript(() => { try { localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 })); } catch (e) { /* nada */ } });   // el tutorial se prueba aparte
+  await page.addInitScript(() => { try { localStorage.setItem('ro-tutorial', JSON.stringify({ ciudad: 1, salida: 1 })); if (!localStorage.getItem('ro-opciones')) localStorage.setItem('ro-opciones', JSON.stringify({ reiniciar: false })); } catch (e) { /* nada */ } });   // el tutorial se prueba aparte
   page.on('pageerror', e => { errores.push('error: ' + e.message); console.error('! error: ' + (e.stack||e.message).slice(0, 700)); });
   page.on('console', m => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
   // Igual que la APK: el juego se sirve desde la carpeta y nada sale a internet
@@ -452,6 +452,24 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return { n, int: s.int, dex: s.dex, luk: s.luk, libres: pj.statPoints };
     });
     if (c.n < 10 || c.int <= c.dex || c.dex <= c.luk || c.libres > 3) throw new Error('Auto mal: ' + JSON.stringify(c));
+    // 0.39: Skill Auto reparte los puntos de habilidad sin pasar por la ventana
+    const sk = await page.evaluate(() => {
+      const pj = GUARDADO.pj, antes = { ...pj.skills }; pj.class = 'mage'; pj.skillPoints = 6; pj.repartirHab = 'auto';
+      const n = aprenderAuto(); const gastado = Object.keys(pj.skills).reduce((t, k) => t + (pj.skills[k] - (antes[k] || 1)), 0);
+      pj.repartirHab = 'manual'; SKILL.abrir(); const tabs = [...document.querySelectorAll('#pn-cuerpo .k-tabs button')].map(b => b.textContent); PANEL.cerrar();
+      return { n, libres: pj.skillPoints, gastado, tabs };
+    });
+    if (sk.n < 1 || sk.libres !== 0 || sk.gastado < 1 || sk.tabs.join() !== 'Subir Auto,Subir Manual') throw new Error('Skill Auto mal: ' + JSON.stringify(sk));
+    // 0.39: cada salida empieza de cero (se conserva el equipo)
+    const rr = await page.evaluate(() => {
+      const pj = GUARDADO.pj, ant = JSON.stringify([pj.class, pj.baseLevel, pj.exp, pj.jobLevel, pj.jobExp, pj.stats, pj.statPoints, pj.skills, pj.skillPoints]); pj.class = 'mage'; pj.baseLevel = 30; pj.jobLevel = 25; pj.skills = { firebolt: 3 }; pj.skillPoints = 4; pj.inventory.push(EQUIPO.nuevo(1101));
+      const inv = pj.inventory.length; OPC.poner('reiniciar', false); const off = reiniciarSalida() === false && pj.baseLevel === 30;
+      OPC.poner('reiniciar', true); const on = reiniciarSalida();
+      const r = { off, on, clase: pj.class, nb: pj.baseLevel, nj: pj.jobLevel, sk: Object.keys(pj.skills).length, sp: pj.skillPoints, inv: pj.inventory.length === inv };
+      [pj.class, pj.baseLevel, pj.exp, pj.jobLevel, pj.jobExp, pj.stats, pj.statPoints, pj.skills, pj.skillPoints] = JSON.parse(ant); return r;
+    });
+    if (!rr.off || !rr.on || rr.clase !== 'novice' || rr.nb !== 1 || rr.nj !== 1 || rr.sk || rr.sp || !rr.inv) throw new Error('reinicio de salida mal: ' + JSON.stringify(rr));
+    await page.evaluate(() => { OPC.poner('reiniciar', false); });
     // morir: −1% de la exp base, sin bajar de nivel
     const d = await page.evaluate(() => {
       const pj = GUARDADO.pj; pj.baseLevel = 30; pj.exp = 1000; const antes = pj.exp, nv = pj.baseLevel;
@@ -620,11 +638,17 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       const ids = Object.keys(ITEMS_EQ).filter(k => ITEMS_EQ[k].mod && EQUIPO.puede({ id: +k, r: 0, c: [] }).ok).slice(0, 60);
       for (const k of ids) pj.inventory.push(n(+k));
       EQUIPO.equiparMejor(); out.real = ids.length; out.realVende = EQUIPO.planVenta().length;
+      G.ciudad = G.ciudad || true; PANEL.cerrar(); EQUIPO.abrir('mochila');   // 0.39: filas legibles y interruptor de venta
+      const kt = document.querySelector('#pn-cuerpo .k-fila .k-txt'); out.anchoTxt = kt ? kt.getBoundingClientRect().width : 0;
+      const tg = [...document.querySelectorAll('#pn-cuerpo .eq-tabs button')].find(b => /Vender lo inferior/.test(b.textContent)); out.tg = !!tg && /Sí/.test(tg.textContent);
+      pj.ventaInferior = false; PANEL.cerrar(); EQUIPO.limpieza('todo'); out.sinVenta = document.querySelectorAll('#pn-cuerpo .k-fila').length === 0 || !/Se venden/.test(document.getElementById('pn-texto').textContent);
+      PANEL.cerrar(); delete pj.ventaInferior;
       pj.class = 'novice'; pj.baseLevel = 30; pj.equipment = {}; pj.armaDada = false; pj.inventory = []; EQUIPO.asegurar();
       return out;
     });
     console.log('   ', JSON.stringify(o));
     if (!(o.cambios > 0) || o.arma !== 1107 || o.escudo !== 2101 || !o.idempotente || !o.maloVuelve) throw new Error('equipar lo mejor mal: ' + JSON.stringify(o));
+    if (o.anchoTxt < 120 || !o.tg || !o.sinVenta) throw new Error('mochila: filas aplastadas o interruptor mal: ' + JSON.stringify(o));
     if (o.real > 20 && o.realVende < o.real * 0.3) throw new Error('casi nada se vende: ' + JSON.stringify(o));
     if (!o.protegidas || o.venta.length < 3 || !(o.dz > 0) || !o.sinSobras || o.botonesBarra < 3 || !o.confirmar) throw new Error('vender sobrantes mal: ' + JSON.stringify(o));
     await page.screenshot({ path: `${OUT}/19-mochila.png` });
@@ -1631,6 +1655,12 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1.5, null, { timeout: 90000 });
     const h = await page.evaluate(() => ({ hd: MAPA.hd, mapas: Object.keys(MAPAS_HD).length }));
     if (h.hd !== 1.5 || h.mapas < 1) throw new Error('0.31 mapa HD no se cargó: ' + JSON.stringify(h));
+    const fx = await page.evaluate(async () => {   // 0.39: efectos ampliados 2× y mapas HD completos
+      const r = { ruta: CALIDAD.ruta('assets/efectos/hit.webp'), mapas: Object.keys(MAPAS_HD).length };
+      for (let i = 0; i < 6; i++) { efecto('hit', G.P.x, G.P.y, 1); efecto('firehit1', G.P.x + 20, G.P.y, 1); await new Promise(k => setTimeout(k, 120)); }
+      return r;
+    });
+    if (!/assets\/hd\/efectos\/hit\.webp/.test(fx.ruta) || fx.mapas < 25) throw new Error('0.39 efectos/mapas HD mal: ' + JSON.stringify(fx));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: `${OUT}/16-hd.png` });
     await page.evaluate(() => { OPC.poner('calidadImg', 'clasica'); OPC.poner('mapas', 'normal'); OPC.poner('nitidez', 'suave'); UI.irAMundo('prt_fild08'); });
