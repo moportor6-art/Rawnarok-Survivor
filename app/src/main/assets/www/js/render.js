@@ -245,7 +245,7 @@ const RENDER = (() => {
     let acc = 0, t = 0, dir = dirDe(P.dx, P.dy), unaVez = false;
     if (G.fin === 'derrota') { acc = 8; t = 1; }
     else if (P.herido > 0) { acc = 6; t = 0.25 - P.herido; unaVez = true; }
-    else if (P.ataca > 0) { acc = P.atkAcc; t = (0.35 - P.ataca) * (acc === 10 ? 2.6 : 1); unaVez = true; dir = dirDe(P.fx, P.fy); }   // 0.42: el ataque con arma (9 cuadros de 100 ms) dura 0.35 s; antes solo se veían los 3 primeros
+    else if (P.ataca > 0) { acc = P.atkAcc; if (acc === 12 && GUARDADO.pj && GUARDADO.pj.equipment && GUARDADO.pj.equipment.rightHand) acc = 10; t = (0.35 - P.ataca) * (acc === 10 ? 2.6 : 1); unaVez = true; dir = dirDe(P.fx, P.fy); }   // 0.42: el ataque con arma (9 cuadros de 100 ms) dura 0.35 s; antes solo se veían los 3 primeros
     else if (P.anda > 0) { acc = 1; t = P.anda; }
     else if (G.t - P.ultAtk < GUARDIA) { acc = 4; t = G.t - P.ultAtk; dir = dirDe(P.fx, P.fy); }
     else if (P.quieto > 1.5 && G.fin !== 'derrota') { acc = 2; t = 0; }   // 0.17.1: sentado (acción 2 de RO) mientras recuperas SP
