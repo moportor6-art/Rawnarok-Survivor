@@ -229,7 +229,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       // la mascota: quieto → pasea cerca sin encimarse; caminando → te sigue; siempre en suelo pisable
       const m = G.mascota, dist = () => Math.hypot(m.x - G.P.x, m.y - G.P.y);
       let lejosQuieto = 0, pared = 0, posiciones = new Set();
-      for (let i = 0; i < 30 * 12; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (dist() > 130) lejosQuieto++; if (!MAPA.libre(m.x, m.y)) pared++; posiciones.add(Math.round(m.x / 8) + ',' + Math.round(m.y / 8)); }
+      for (let i = 0; i < 30 * 30; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (dist() > 130) lejosQuieto++; if (!MAPA.libre(m.x, m.y)) pared++; posiciones.add(Math.round(m.x / 8) + ',' + Math.round(m.y / 8)); }
       const orig = ENTRADA.dir; ENTRADA.dir = () => ({ x: 1, y: 0 });
       for (let i = 0; i < 30 * 4; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); if (!MAPA.libre(m.x, m.y)) pared++; }
       const siguiendo = dist(); ENTRADA.dir = orig;
