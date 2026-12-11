@@ -99,7 +99,15 @@ const RENDER = (() => {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.max(0, Math.min(1, alfa));
     ctx.translate(px, py); ctx.scale(1, 0.55); ctx.rotate(rot); ctx.drawImage(im, -r, -r, r * 2, r * 2); ctx.restore();
   }
-  function sombra(x, y, w) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.4, 0, 0, 7); ctx.fill(); }
+  // 0.55: la sombra era un relleno de trazado por monstruo (320 por cuadro = ~20 ms en el 3er mapa); ahora es una elipse prehecha que se estampa con drawImage (se ve igual)
+  let SOMBRA_IM = null;
+  function sombraImg() {
+    if (SOMBRA_IM) return SOMBRA_IM;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 52; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(64, 26, 62, 24.8, 0, 0, 7); g.fill();
+    return (SOMBRA_IM = c);
+  }
+  function sombra(x, y, w) { const s = w / 62; ctx.drawImage(sombraImg(), x - 64 * s, y - 26 * s, 128 * s, 52 * s); }
   function ojos(x, y, sep, r, dx, color = '#222') {
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.arc(x - sep + dx * 2, y, r, 0, 7); ctx.arc(x + sep + dx * 2, y, r, 0, 7); ctx.fill();
