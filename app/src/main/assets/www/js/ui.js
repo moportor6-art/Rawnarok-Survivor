@@ -458,7 +458,7 @@ const UI = (() => {
     atajos(P);
     if (typeof NAV !== 'undefined') NAV.hud(); if (typeof INV !== 'undefined') INV.hud(); { const he = $('h-est'); if (he && typeof COMBATE !== 'undefined') { const t = G && !G.ciudad ? COMBATE.hudTxt() : ''; if (he._t !== t) { he._t = t; he.innerHTML = t; } } }
     const hb = $('h-hablar'), ph = G.hablar && !G.modal && !G.fin;
-    hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.nombre} (E)`;
+    hb.style.display = ph ? 'block' : 'none'; if (ph) hb.textContent = `Hablar: ${G.hablar.etq || G.hablar.nombre} (E)`;
     $('h-nav').style.display = G.ciudad || REGRESOS[G.mapa] ? '' : 'none';
     { const hm = $('h-mision'), t = G.ciudad ? '' : SERV.resumenHud(); if (hm.dataset.t !== t) { hm.dataset.t = t; hm.textContent = t; } }
     $('h-nivel').textContent = `${LOGROS.titulo() ? '«' + LOGROS.titulo() + '» ' : ''}${PERSONAJE.actual.nombre} · Nv. base ${pj ? pj.baseLevel : 1} · ${CLASES[P.clase].nombre}`;

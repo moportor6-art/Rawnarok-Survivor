@@ -25,7 +25,7 @@ const NAV = (() => {
   function destinos() {   // [{ nombre, cat, x, y }]
     const l = [], pts = MAPA.datos.puntos || {};
     if (G.ciudad) {
-      for (const n of G.npcs || []) l.push({ nombre: n.nombre, cat: n.cat || 'Otros', x: n.x, y: n.y, n });
+      for (const n of G.npcs || []) l.push({ nombre: n.etq || n.nombre, cat: n.cat || 'Otros', x: n.x, y: n.y, n });
       const C = CIUDADES[G.ciudad];
       for (const p of C.puertas) if (pts[p.punto]) l.push({ nombre: p.nombre, cat: 'Salidas', x: pts[p.punto][0], y: pts[p.punto][1], puerta: true });
       for (const p of C.cerradas) if (pts[p.punto]) l.push({ nombre: p.nombre + ' (Próximamente)', cat: 'Salidas', x: pts[p.punto][0], y: pts[p.punto][1] });

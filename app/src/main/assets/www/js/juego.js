@@ -67,7 +67,7 @@ function actualizarCiudad(dt) {
   const dir = dirJuego();
   MAPA.mover(P, dir.x * D.vel * dt, dir.y * D.vel * dt);
   moverMascota(dt); moverMerc(dt);
-  NPC.actualizar();
+  NPC.actualizar(dt);
   if (dir.x || dir.y) { P.dx = dir.x; P.dy = dir.y; P.anda += dt; } else P.anda = 0;
   P.vida = D.vidaMax; P.sp = D.spMax;
   for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0);

@@ -172,7 +172,10 @@ const RENDER = (() => {
       for (let i = 0; i < 6; i++) { const a = G.t * 1.2 + i * Math.PI / 3; ctx.fillStyle = 'rgba(255,240,160,0.9)'; ctx.beginPath(); ctx.arc(n.x + Math.cos(a) * r, n.y + 4 + Math.sin(a) * r * 0.45, 2.2, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
-    sprite(n.sprite, 0, n.dir, 0, n.x, n.y, false, false, n.esc || 1);
+    if (n.cam) {   // 0.40: caminante: aventurero original de RO (cuerpo + cabeza) con su paso y su dirección
+      const c = n.cam, dir = c.dx || c.dy ? dirDe(c.dx, c.dy) : n.dir;
+      PERSONAJE.dibujar(ctx, c.clase, c.anda > 0 ? 1 : 0, dir, c.anda > 0 ? c.anda : G.t, n.x, n.y, false, 0.6 * c.esc, c.cfg);
+    } else sprite(n.sprite, 0, n.dir, 0, n.x, n.y, false, false, n.esc || 1);
     if (n.aura) {
       ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.fillStyle = '#ffe14a';
       const yy = n.y - 62 * (n.esc || 1) + Math.sin(G.t * 4) * 3; ctx.strokeText('★', n.x, yy); ctx.fillText('★', n.x, yy);
@@ -180,7 +183,7 @@ const RENDER = (() => {
     const d = Math.hypot(n.x - G.P.x, n.y - G.P.y);
     if (d < 170 || n === G.hablar || n.aura) {
       ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-      ctx.fillStyle = n === G.hablar ? '#ffe14a' : '#fff'; ctx.strokeText(n.nombre, n.x, n.y + 16); ctx.fillText(n.nombre, n.x, n.y + 16);
+      ctx.fillStyle = n === G.hablar ? '#ffe14a' : '#fff'; ctx.strokeText(n.etq || n.nombre, n.x, n.y + 16); ctx.fillText(n.etq || n.nombre, n.x, n.y + 16);
     }
   }
   function mascota(m) {   // tu mascota: el sprite del monstruo, un poco más pequeño

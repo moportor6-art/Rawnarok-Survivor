@@ -88,6 +88,54 @@ const NPC = (() => {
     else n.rol = 'rumor', n.cat = 'Otros';
     return n;
   }
+  // 0.40: los NPC sin servicio importante (los 6 maestros de clase y los que solo charlan) pasean por la plaza como aventureros de RO
+  const hash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
+  const CLASES_PASEO = ['novice', 'novice', 'novice', 'merchant', 'acolyte', 'thief', 'archer', 'swordman', 'mage'];
+  function caminante(n) {
+    if (n.rol !== 'rumor' && n.rol !== 'maestro') return;
+    const h = hash(n.nombre + (n.sprite || '')), nino = /^(Kid|Busy Boy)$/.test(n.nombre);
+    const sexo = /_f_|Woman|Girl|Lady|Maga|Cazadora|Kafra/.test((n.sprite || '') + n.nombre) ? 'f' : (/_m_/.test(n.sprite || '') ? 'm' : (h & 1 ? 'f' : 'm'));
+    const clase = n.k1 || CLASES_PASEO[h % CLASES_PASEO.length];
+    n.cam = { clase, cfg: { sexo, pelo: (h >> 3) % 23 + 1, colorPelo: (h >> 8) % 9, colorRopa: -1 }, esc: nino ? 0.8 : 1, x0: n.x, y0: n.y, r: 90 + (h % 60), vel: 20 + (h % 12), espera: 1 + (h % 40) / 10, anda: 0, dx: 0, dy: 0, tx: n.x, ty: n.y, atasco: 0 };
+  }
+  function pasear(dt) {   // mueven los caminantes; se quedan quietos mirándote si estás cerca o si hablas con alguien
+    for (const n of G.npcs || []) {
+      const c = n.cam; if (!c) continue;
+      const dJ = Math.hypot(G.P.x - n.x, G.P.y - n.y);
+      if (G.hablar === n || dJ < 70) { c.anda = 0; if (dJ < 70) { c.dx = G.P.x - n.x; c.dy = G.P.y - n.y; } continue; }
+      if (c.espera > 0) { c.espera -= dt; c.anda = 0; if (c.espera <= 0) { const a = Math.random() * Math.PI * 2, r = c.r * (0.3 + Math.random() * 0.7); [c.tx, c.ty] = MAPA.puntoLibre(c.x0 + Math.cos(a) * r, c.y0 + Math.sin(a) * r * 0.7); c.atasco = 0; } continue; }
+      const dx = c.tx - n.x, dy = c.ty - n.y, d = Math.hypot(dx, dy);
+      if (d < 4 || c.atasco > 0.8) { c.espera = 2 + Math.random() * 5; c.anda = 0; continue; }
+      const sx = dx / d * c.vel * dt, sy = dy / d * c.vel * dt, x0 = n.x, y0 = n.y;
+      if (MAPA.libre(n.x + sx * 3, n.y)) n.x += sx;
+      if (MAPA.libre(n.x, n.y + sy * 3)) n.y += sy;
+      if (Math.hypot(n.x - x0, n.y - y0) < 0.01) c.atasco += dt; else c.atasco = 0;
+      c.dx = dx; c.dy = dy; c.anda += dt;
+    }
+  }
+  // 0.40: disposición de la plaza de Prontera: los NPC importantes en filas ordenadas por tema, separados al menos ~190 px (celdas de rAthena [x, fila]).
+  // Cada entrada: nombre → [celda x, celda y, etiqueta que se ve]. Los de nombre en inglés son los originales de RO que se traen a la plaza (el primero de cada servicio).
+  const PLAZA = {
+    // norte: comercio y servicios de ciudad (el Mercader con pociones y Alas de Mariposa queda en el centro)
+    'Ayudante de cocina': ['Chef Assistant', 116, 216], 'Guía de la Subasta': ['Auction Hall Guide', 126, 216], 'Gestor de mercenarios': ['Mercenary Manager', 136, 216],
+    'Armero': [null, 146, 216], 'Mercader de la plaza': [null, 156, 216, 'Mercader (pociones y alas)'], 'Armadurera': [null, 166, 216], 'Sombrerera y joyera': [null, 188, 216],
+    // centro: progreso y modo Survivor
+    'Viajero de mundos': ['Ash-Vacuum Warper', 126, 194], 'Gran Maestro': ['Grand Master', 136, 194], 'Reclutador de récords': ['Maroll Battle Recruiter', 146, 194],
+    'Guardián de los Mundos': [null, 156, 194], 'Instructor': [null, 166, 194], 'Tablero de rankings': [null, 176, 194],
+    // sur: servicios de personaje
+    'Kafra de la plaza': [null, 126, 186], 'Hollegren': [null, 136, 186], 'Estilista': [null, 146, 186], 'Criador de mascotas': [null, 166, 186], 'Criador de monturas': [null, 176, 186],
+    'Alquimista': [null, 136, 178], 'Crupier del Casino': [null, 146, 178], 'Organizador de eventos': [null, 156, 178],
+    // lados: misiones (oeste), buzón (sur) y modo sin red (este)
+    'Tablero de misiones': ['Bulletin Board', 130, 204], 'Buzón': ['Mailbox', 146, 170],
+    'Líder de aventureros': [null, 182, 202], 'Maestro de la Arena': [null, 182, 210], 'Capitán del Emperium': [null, 186, 190],
+  };
+  function ordenarPlaza(lista) {   // aplica PLAZA: mueve (y renombra la etiqueta de) cada NPC importante a su sitio
+    const usados = new Set();
+    for (const [etq, [orig, cx, cr, etq2]] of Object.entries(PLAZA)) {
+      const clave = orig || etq, q = lista.find(o => o.nombre === clave && !usados.has(o)); if (!q) continue;
+      usados.add(q); const [x, y] = MAPA.puntoLibre(CX(cx), CY(cr)); q.x = x; q.y = y; q.etq = etq2 || etq; q.plaza = true;
+    }
+  }
   function construir(ciudad = 'prontera') {
     if (ciudad !== 'prontera') return construirOtra(ciudad);
     const pts = MAPA.datos.puntos || {}, lista = [];
@@ -99,6 +147,8 @@ const NPC = (() => {
       const [x, y] = MAPA.puntoLibre(CX(e.c[0]), CY(e.c[1]));
       lista.push(Object.assign({}, e, { x, y, dir: clienteDir(e.dir) }));
     }
+    ordenarPlaza(lista);
+    for (const q of lista) caminante(q);
     G.npcs = lista;
     G.hablar = null;
   }
@@ -125,7 +175,8 @@ const NPC = (() => {
     }) }));
   }
   // ¿A quién tengo al lado? (el más cercano a menos de ~80 px)
-  function actualizar() {
+  function actualizar(dt = 0) {
+    if (dt) pasear(dt);
     let m = null, md = 80;
     for (const n of G.npcs || []) { const d = Math.hypot(n.x - G.P.x, n.y - G.P.y); if (d < md) { md = d; m = n; } }
     G.hablar = m;
@@ -228,6 +279,7 @@ const NPC = (() => {
       const rg = NIVELES_MUNDO[w.id]; if (rg) L.push(`Para ${w.nombre} se recomienda nivel ${rg[0]}-${rg[1]}. ${GUARDADO.pj.baseLevel >= rg[0] ? 'Ya estás en el rango.' : 'Aún te falta entrenar.'}`);
     }
     L.push('Un jefe suelta cofres con varios premios; la Maldición los hace más generosos.', 'Mata al jefe y recoge la Lupa: atrae todo el botín del suelo.', 'Si una habilidad llega al máximo y aprendes su pasiva, evoluciona.', 'Sentarse un rato recupera el SP más rápido.');
+    L.push('¡Qué bonita está Prontera hoy! Aunque los monstruos de afuera no piensan lo mismo.', 'Un aventurero me dijo que a los 10 minutos ya casi nada lo detenía... yo no me confiaría.', 'Los Kafra guardan tu zeny. ¡Nada de andar con todo encima!', 'Me gusta pasear por aquí: el equipo bueno lo vende el herrero, pero el mejor lo sueltan los jefes.', 'Si te quedas quieto demasiado tiempo, el Segador viene por ti.', 'Cada salida es una vida nueva: tu equipo se queda, tu nivel no. ¡A empezar de cero!');
     PANEL.abrir(Object.assign(base, { texto: L[(Math.floor(Math.random() * 999) + n.nombre.length) % L.length] }));
   }
   // 0.37 · Guardián de los Mundos: cada mundo se abre al superar el anterior (30 min de supervivencia); el primer triunfo da un premio
@@ -269,7 +321,22 @@ const NPC = (() => {
       opciones: [{ txt: `Reiniciar (${costo} z)`, off: !ok, fn: () => { CUENTA.datos.zeny -= costo; reiniciarStats(); PANEL.cerrar(); PANEL.abrir(Object.assign({}, base, { texto: 'Hecho: tus atributos volvieron a 1 y tienes los puntos libres. Ábrelos en Status (tecla T).' })); } }] }));
   }
   // Maestros de clase: el cambio también se puede hacer aquí (nivel 10 → 1ª clase, nivel 40 → 2ª)
+  // 0.40: con «cada salida empieza de cero» las clases se eligen dentro de la salida; los maestros pasean y dan consejos de su oficio
+  const CONSEJOS = {
+    swordman: ['El Espadachín aguanta de cerca: sube VIT y FUE y deja que la horda te rodee.', 'En plena salida llegarás a Caballero o Cruzado al nivel de Job 10... ¡y a la tercera clase al 40!', 'Bash y Magnum Break limpian grupos enteros; no los dejes sin SP.'],
+    mage: ['El Mago vive de INT y SP: sin SP tus hechizos son solo ruido.', 'Fire Wall te compra tiempo; úsalo cuando la horda te acorrale.', 'Siempre hay un elemento débil: Cold Bolt contra fuego, Fire Bolt contra no-muertos.'],
+    archer: ['El Arquero gana con DES: dispara lejos y no dejes que se acerquen.', 'Con el Halcón y las trampas, una horda se vuelve un pasillo.', 'Cuida tus flechas elementales: no hay mejor remedio contra un jefe.'],
+    acolyte: ['El Acólito sostiene al grupo: Heal te salva, y los Sagrados queman a los no-muertos.', 'Sube INT para curar más y VIT para no necesitar curas.', 'Blessing y Agi Up valen oro antes de un jefe.'],
+    thief: ['El Ladrón pega rápido y esquiva: AGI es tu mejor amigo.', 'Los críticos hacen la diferencia; las dagas te dan velocidad.', 'Si ves a un MVP, rodéalo y no te quedes quieto.'],
+    merchant: ['El Mercader hace dinero: Mammonite y el carro te hacen rico y fuerte.', 'Con Discount y Overcharge nadie te gana en las tiendas.', 'Sube FUE y VIT; los golpes de un Mercader duelen más de lo que parece.'],
+  };
+  function consejo(n, base) {
+    const L = CONSEJOS[n.k1] || [], pj = GUARDADO.pj, c = CLASES[pj.class || 'novice'];
+    const t = L.length ? L[Math.floor(Math.random() * L.length)] : '¡Buen día, aventurero!';
+    PANEL.abrir(Object.assign(base, { texto: `${t}  (Ahora eres ${c.nombre}, nivel de Job ${pj.jobLevel}.)`, opciones: [{ txt: 'Otro consejo', fn: () => { PANEL.cerrar(); consejo(n, base); } }] }));
+  }
   function maestro(n, base) {
+    if (OPC.datos.reiniciar !== false) return consejo(n, base);
     const pj = GUARDADO.pj, k1 = n.k1, c1 = CLASES[k1], segs = c1.segundas || [c1.segunda], actual = pj.class || 'novice';
     let texto, lista = null, segunda = false;
     if (actual === 'novice') {

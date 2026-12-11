@@ -497,6 +497,27 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     const o = await page.evaluate(() => { NPC.hablar(G.npcs.find(n => n.nombre === 'Maestro Caballero')); return document.getElementById('pn-texto').textContent; });
     if (!/Mago/.test(o)) throw new Error('maestro equivocado: ' + o);
     await page.evaluate(() => PANEL.cerrar());
+    // 0.40: NPC caminantes
+    const cm = await page.evaluate(() => {
+      const r = {}; const cam = G.npcs.filter(n => n.cam); r.n = cam.length; r.maestros = cam.filter(n => n.rol === 'maestro').length;
+      const ini = cam.map(n => [n.x, n.y]); G.P.x = 50; G.P.y = 50; G.hablar = null;
+      for (let i = 0; i < 900; i++) NPC.actualizar(1 / 30);
+      r.mov = cam.filter((n, i) => Math.hypot(n.x - ini[i][0], n.y - ini[i][1]) > 8).length; r.libres = cam.every((n, i) => MAPA.libre(n.x, n.y) || Math.hypot(n.x - ini[i][0], n.y - ini[i][1]) < 0.01);
+      const m = G.npcs.find(n => n.nombre === 'Maestro Caballero'); const q = [m.x, m.y]; G.P.x = m.x + 30; G.P.y = m.y; for (let i = 0; i < 60; i++) NPC.actualizar(1 / 30); r.quieto = Math.hypot(m.x - q[0], m.y - q[1]) < 0.5;
+      OPC.poner('reiniciar', true); NPC.hablar(m); r.botones = [...document.querySelectorAll('#pn-pie button')].map(b => b.textContent).join('|'); PANEL.cerrar(); OPC.poner('reiniciar', false);
+      return r;
+    });
+    console.log('   ', JSON.stringify(cm));
+    if (cm.n < 20 || cm.maestros !== 6 || cm.mov < 3 || !cm.libres || !cm.quieto || /Cambiar de clase/.test(cm.botones)) throw new Error('NPC caminantes mal: ' + JSON.stringify(cm));
+    const pz = await page.evaluate(() => {   // 0.40: plaza ordenada, sin NPC importantes pegados
+      const l = G.npcs.filter(n => n.plaza); let min = 1e9, par = '';
+      for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const d = Math.hypot(l[i].x - l[j].x, l[i].y - l[j].y); if (d < min) { min = d; par = l[i].nombre + ' / ' + l[j].nombre; } }
+      const need = ['Mercader de la plaza', 'Kafra de la plaza', 'Guardián de los Mundos', 'Mailbox', 'Bulletin Board', 'Auction Hall Guide', 'Chef Assistant', 'Mercenary Manager', 'Grand Master', 'Ash-Vacuum Warper'];
+      return { n: l.length, min: Math.round(min), par, faltan: need.filter(k => !l.some(n => n.nombre === k)), alas: (G.npcs.find(n => n.nombre === 'Mercader de la plaza') || {}).etq, mapa: l.every(n => MAPA.libre(n.x, n.y)) };
+    });
+    console.log('   ', JSON.stringify(pz));
+    if (pz.n < 26 || pz.min < 100 || pz.faltan.length || !/alas/.test(pz.alas) || !pz.mapa) throw new Error('plaza mal ordenada: ' + JSON.stringify(pz));
+    await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/13c-caminantes.png` });
     // Instructor: reiniciar atributos devuelve los puntos
     const r = await page.evaluate(() => {
       const pj = GUARDADO.pj; pj.baseLevel = 10; pj.repartir = 'manual'; pj.stats = { str: 1, agi: 1, vit: 1, int: 5, dex: 1, luk: 1 }; pj.statPoints = 0;
