@@ -43,6 +43,7 @@ C = {
 if len(sys.argv) > 3 and sys.argv[3] != '-': C = {k: v for k, v in C.items() if k in sys.argv[3].split(',')}   # 0.36: solo estas clases
 TIPOS_KR = {'단검': 'Dagger', '검': '1hSword', '양손검': '2hSword', '창': '1hSpear', '양손창': '2hSpear', '도끼': '1hAxe', '양손도끼': '2hAxe', '클럽': 'Mace',
             '롯드': 'Staff', '활': 'Bow', '책': 'Book', '악기': 'Musical', '채찍': 'Whip', '카타르_카타르': 'Katar', '수리검': 'Shuriken'}
+PAL_KR = {'royalguard': '로얄가드', 'ranger': '레인저'}
 GUN_ID = '13150'   # la pistola del Pistolero (único tipo)
 SEXOS = {'m': '남', 'f': '여'}
 # subtipo de cada ítem de rAthena (para saber qué tipo de arma es cada sprite con número)
@@ -79,7 +80,7 @@ for cl, (km, kf, wm, wf, pref) in C.items():
         d = capa(sp, ac, f'cuerpo_{cl}_{s}.png', pal_cuerpo)
         d['ropa'] = []
         for n in range(1, 9):
-            p = tomar(f'data/palette/몸/{kr}_{sk}_{n}.pal')
+            p = tomar(f'data/palette/몸/{kr}_{sk}_{n}.pal') or tomar(f'data/palette/몸/{PAL_KR.get(cl, kr)}_{sk}_{n}.pal')   # 0.51: Royal Guard y Ranger usan otro nombre en las paletas
             if p: d['ropa'].append(pal_cuerpo(pal_archivo(p)))
         PJ['cuerpo'][f'{cl}_{s}'] = d
         print(cl, s, kr, len(d['cuadros']), 'cuadros', len(d['ropa']), 'ropas')

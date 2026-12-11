@@ -154,7 +154,7 @@ function recalcular() {
   for (const k in ATRIBUTOS) a[k] = P.attr[k] + (m[k] || 0);
   const antes = G.D ? G.D.vidaMax : 0, defTotal = (m.def || 0) + a.vit * 0.5;
   G.D = {
-    a,
+    a, mod: m,   // 0.51: antes D.mod no existía y los bonos raza_/tam_/ele_ de las cartas nunca se aplicaban
     fis: 1 + a.str * 0.03 + a.dex * 0.03 + (m.danoFis || 0) + (m.dano || 0),
     mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.dano || 0),
     cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
@@ -217,6 +217,8 @@ function golpear(e, base, fis, ef = {}) {
   const crit = Math.random() < D.crit;
   if (crit) { d *= 2; G.fx.push({ tipo: 'rayos', x: e.x, y: e.y, ang: azar(0.6, 2.4), n: 3, t: 0.25, d: 0.25 }); }
   if (fis && Math.random() < D.doble) d *= 2;
+  if (e.guardiaT > 0) { d *= 0.2; if (Math.random() < 0.3) G.textos.push({ x: e.x, y: e.y - e.m.tam - 20, v: 'Guard', t: 0.5, miss: true }); }   // 0.51: Auto Guard
+  if (e.cloakT > 0) e.cloakT = 0;   // 0.51: el golpe revela a quien usó Cloaking
   d = Math.max(1, Math.round(d));
   e.vida -= d; e.golpe = 0.12;
   if (ef.impacto) efecto(ef.impacto, e.x, e.y, ef.escImp || 1);
@@ -265,6 +267,7 @@ function herirJugador(d, mon, tipo) {
   const P = G.P;
   const red = tipo === 'mag' ? Math.min(0.7, (G.D.mdef || 0) / ((G.D.mdef || 0) + 120)) : G.D.reduc;
   if (red) d = Math.max(1, Math.round(d * (1 - red)));
+  if (mon && G.D.mod) { const r = MOB_RO[mon.spr]; if (r && G.D.mod['res_' + r.e]) d = Math.max(1, Math.round(d * (1 - Math.min(0.6, G.D.mod['res_' + r.e])))); }   // 0.51: resistencia a ataques de un elemento (cartas)
   if (mon && BEST.reduc(mon)) d = Math.max(1, Math.round(d * (1 - BEST.reduc(mon))));   // 0.18: bono de la enciclopedia
   if (mon && typeof MUNDO !== 'undefined') d = Math.max(1, Math.round(d * MUNDO.danoMon(mon)));   // 0.25: de noche los no-muertos pegan más
   if (P.inv > 0 || G.fin) return;
@@ -484,7 +487,7 @@ function actualizar(dt) {
     if (COMBATE.inmovil() || (COMBATE.silenciado() && !h.fis)) continue;   // aturdido/congelado no actúa; en silencio solo la magia se corta
     P.cds[id] = (P.cds[id] || 0) - dt;
     if (clasico() && P.cds[id] <= 0 && ['cerca', 'arco', 'aura', 'proyectil', 'lluvia', 'muro', 'zona', 'trampa', 'halcon'].includes(h.tipo) && !clasicoApunta()) continue;   // 0.29: solo atacas lo que tocaste
-    const sp = costoSP(id);
+    const sp = costoSP(id) ? Math.max(1, Math.round(costoSP(id) * (1 + Math.max(-0.8, (D.mod && D.mod.spCoste) || 0)))) : 0;   // 0.51: cartas que suben/bajan el coste de SP
     if (P.cds[id] <= 0 && sp > P.sp) { if ((G.sinSP || 0) <= G.t) { G.sinSP = G.t + 6; G.textos.push({ x: P.x, y: P.y - 50, v: 'Sin SP', t: 1, miss: true }); } continue; }
     const libreGcd = id === 'golpe' || h.tipo === 'buff' || h.tipo === 'escudo' || P.gcd <= 0;   // ataque básico y buffs no esperan
     if (P.cds[id] <= 0 && !libreGcd) continue;

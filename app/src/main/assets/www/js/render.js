@@ -93,7 +93,16 @@ const RENDER = (() => {
     ctx.beginPath(); ctx.arc(x - sep + dx * 2, y, r, 0, 7); ctx.arc(x + sep + dx * 2, y, r, 0, 7); ctx.fill();
   }
 
-  function monstruo(e) {
+  function monstruo(e) {   // 0.51: Cloaking (translúcido) y Auto Guard (aura)
+    if (e.cloakT > 0) ctx.globalAlpha = 0.28;
+    monstruo0(e);
+    ctx.globalAlpha = 1;
+    if (e.guardiaT > 0 && !e.duel) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + Math.sin(G.t * 12) * 0.15; ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y - e.m.tam * 0.8, e.m.tam * 1.1, e.m.tam * 1.5, 0, 0, 7); ctx.stroke(); ctx.restore();
+    }
+  }
+  function monstruo0(e) {
     if (e.duel) { duelista(e); return; }   // 0.27: jugador de IA
     if (e.oculto) { MUNDO.monton(ctx, e); return; }   // 0.25: enterrado hasta que te acercas
     const m = e.m, t = m.tam, x = e.x, y = e.y, col = e.golpe > 0 ? '#ffffff' : m.color;

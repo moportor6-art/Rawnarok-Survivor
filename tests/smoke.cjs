@@ -1739,6 +1739,25 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     return { err, avisos, enemigos: G.enemigos.length };
   });
   if (larga.err) throw new Error('0.50 simulación larga falló: ' + larga.err);
+  const n51 = await page.evaluate(() => {   // 0.51: D.mod, cartas nuevas, minijefes, Auto Guard y Cloaking
+    const r = {};
+    r.mod = !!(G.D && G.D.mod && typeof G.D.mod === 'object');
+    r.cartas = Object.keys(CARTAS_EQ).length;
+    r.atk = Object.values(CARTAS_EQ).some(c => Object.keys(c.mods).some(k => k.startsWith('atk_')));
+    r.res = Object.values(CARTAS_EQ).some(c => Object.keys(c.mods).some(k => k.startsWith('res_')));
+    r.mini = ['mavka', 'violy', 'dimik'].every(k => MONSTRUOS[k] && MONSTRUOS[k].jefe && SPRITES[k] && MOB_RO[k] && COMBATE.ATQ[k]);
+    r.mundos = MUNDOS.filter(m => m.jefes.some(j => ['mavka', 'violy', 'dimik'].includes(j.id))).length;
+    r.paletas = ['royalguard_m', 'royalguard_f', 'ranger_m', 'ranger_f'].every(k => PJ.cuerpo[k].ropa.length >= 7);
+    const e = crearMonstruo('golem'); e.x = G.P.x + 400; e.y = G.P.y; e.vida = e.vidaMax = 1e9; G.enemigos.push(e);
+    const v0 = e.vida; golpear(e, 100, true, {}); const normal = v0 - e.vida;
+    COMBATE.lanzar(e, COMBATE.ATQ.dimik[1]); const v1 = e.vida; golpear(e, 100, true, {}); const guard = v1 - e.vida;
+    r.guardia = e.guardiaT > 0 && guard < normal * 0.6;
+    COMBATE.lanzar(e, COMBATE.ATQ.hode[1]); r.cloak = e.cloakT > 0; golpear(e, 100, true, {}); r.revela = e.cloakT === 0;
+    G.enemigos = G.enemigos.filter(x => x !== e);
+    return r;
+  });
+  if (!n51.mod || n51.cartas < 370 || !n51.atk || !n51.res || !n51.mini || n51.mundos < 3 || !n51.paletas || !n51.guardia || !n51.cloak || !n51.revela) throw new Error('0.51 mal: ' + JSON.stringify(n51));
+  console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

@@ -48,6 +48,7 @@ const COMBATE = (() => {
       if (t) mult *= t[TAM_IDX[r.t] || 1] / 100;
       mult *= 1 - Math.min(0.7, r.d * 0.006);
     } else mult *= 1 - Math.min(0.7, r.m * 0.004);
+    mult *= 1 + (m['atk_' + (ef.el || 'Neutral')] || 0) + ((e.m.jefe || e.m.mvp) ? (m.jefe || 0) : 0);   // 0.51: daño del elemento propio y contra jefes
     mult *= 1 + (m['raza_' + r.r] || 0) + (m['tam_' + r.t] || 0) + (m['ele_' + r.e] || 0);
     return { mult, rel };
   }
@@ -221,7 +222,11 @@ const COMBATE = (() => {
   // Mismo sistema que los MVP (aviso rojo en el suelo, se esquiva caminando) pero con enfriamientos largos y solo cerca de ti.
   const NAT = (tipo, o) => A(tipo, Object.assign({ cd: 11, k: 1.1, dem: 1.0 }, o));
   const VENENO = NAT('meteoros', { nom: 'Poison', n: 1, r: 48, k: 0.8, fx: 'poison_mist', esc: 0.8, son: 'assasin_venomdust.wav', est: ['veneno', 0.2], cd: 12 });
+  const GUARD = NAT('guardia', { nom: 'Auto Guard', cd: 14 }), CLOAK = NAT('ocultar', { nom: 'Cloaking', cd: 12 });   // 0.51: habilidades de defensa de monstruo
   Object.assign(ATQ, {
+    mavka: [NAT('meteoros', { nom: 'Earth Spike', n: 3, r: 45, k: 1.3, mag: true, fx: 'earthhit', esc: 0.8 }), NAT('anillo', { nom: 'Ground Attack', r: 75, k: 1.1, fx: 'earthhit', esc: 0.8 }), NAT('anillo', { nom: 'Silence Attack', r: 70, k: 0.9, fx: 'spell', esc: 0.7, est: ['silencio', 0.5] }), NAT('curar', { nom: 'Heal', cd: 10 })],
+    violy: [NAT('meteoros', { nom: 'Dark Strike', n: 4, r: 55, k: 1.3, mag: true, fx: 'firepillar', esc: 0.7, son: 'ef_firewall.wav' }), NAT('orbes', { nom: 'Dark Breath', n: 8, k: 1.0, mag: true, color: '#5a2a8a', cd: 10 }), NAT('meteoros', { nom: 'Curse Attack', n: 2, r: 50, k: 1.1, mag: true, fx: 'spell', esc: 0.7, est: ['maldicion', 0.5] }), NAT('meteoros', { nom: 'Lex Divina', n: 1, r: 60, k: 0.8, mag: true, fx: 'holyhit', esc: 0.8, est: ['silencio', 0.6] })],
+    dimik: [NAT('carga', { nom: 'Piercing Attack', k: 1.4, cd: 10 }), GUARD, NAT('anillo', { nom: 'Combo Attack', r: 70, k: 1.2, fx: 'firehit1', esc: 0.7 }), NAT('anillo', { nom: 'Wind Attack', r: 80, k: 1.0, fx: 'windhit', esc: 0.8 })],
     dark_priest: [NAT('orbes', { nom: 'Dark Strike', n: 8, k: 1.0, mag: true, color: '#5a2a8a', est: ['maldicion', 0.4], cd: 10 }), NAT('meteoros', { nom: 'Lord of Vermilion', n: 4, r: 55, k: 1.3, mag: true, fx: 'thunderstorm', esc: 0.6, son: 'ef_thunderstorm.wav' }), NAT('curar', { nom: 'Heal', cd: 12 })],
     strouf: [NAT('meteoros', { nom: 'Lightning Bolt', n: 2, r: 42, k: 1.2, mag: true, fx: 'lightning', esc: 0.8, son: 'ef_thunderstorm.wav' }), NAT('meteoros', { nom: 'Frost Diver', n: 1, r: 50, k: 1.0, mag: true, fx: 'icecrash', esc: 0.8, son: 'ef_icearrow.wav', est: ['congelar', 0.5] })],
     anubis: [NAT('meteoros', { nom: 'Jupitel Thunder', n: 3, r: 40, k: 1.3, mag: true, fx: 'thunderstorm', esc: 0.6, son: 'ef_thunderstorm.wav' }), NAT('carga', { nom: 'Sonic Blow', k: 1.4, cd: 12 }), NAT('curar', { nom: 'Heal' })],
@@ -233,11 +238,11 @@ const COMBATE = (() => {
     khalitzburg: [NAT('anillo', { nom: 'Splash Attack', r: 85, k: 1.2, fx: 'earthhit', esc: 0.9, son: 'ef_bash.wav', est: ['aturdir', 0.4] })],
     marc: [NAT('anillo', { nom: 'Stun Attack', r: 75, k: 1.1, fx: 'icecrash', esc: 0.8, est: ['aturdir', 0.5] })],
     munak: [NAT('anillo', { nom: 'Stun Attack', r: 75, k: 1.1, fx: 'earthhit', esc: 0.8, est: ['aturdir', 0.5] })],
-    golem: [NAT('anillo', { nom: 'Stun Attack', r: 85, k: 1.2, fx: 'crashearth', esc: 0.7, est: ['aturdir', 0.5] })],
+    golem: [NAT('anillo', { nom: 'Stun Attack', r: 85, k: 1.2, fx: 'crashearth', esc: 0.7, est: ['aturdir', 0.5] }), GUARD],
     bigfoot: [NAT('anillo', { nom: 'Ground Attack', r: 75, k: 1.1, fx: 'earthhit', esc: 0.8, est: ['aturdir', 0.3] })],
     horn: [NAT('anillo', { nom: 'Ground Attack', r: 65, k: 1.0, fx: 'earthhit', esc: 0.7 })],
     muka: [NAT('anillo', { nom: 'Splash Attack', r: 70, k: 1.0, fx: 'earthhit', esc: 0.7 })],
-    hode: [NAT('anillo', { nom: 'Ground Attack', r: 70, k: 1.1, fx: 'earthhit', esc: 0.7 })],
+    hode: [NAT('anillo', { nom: 'Ground Attack', r: 70, k: 1.1, fx: 'earthhit', esc: 0.7 }), CLOAK],
     requiem: [NAT('anillo', { nom: 'Stun Attack', r: 70, k: 1.0, fx: 'earthhit', esc: 0.7, est: ['aturdir', 0.4] })],
     isis: [NAT('carga', { nom: 'Critical Slash', k: 1.4, cd: 10 })],
     pasana: [NAT('carga', { nom: 'Bash', k: 1.5, cd: 10 }), NAT('anillo', { nom: 'Combo Attack', r: 70, k: 1.2, fx: 'firehit1', esc: 0.7 })],
@@ -245,9 +250,10 @@ const COMBATE = (() => {
     matyr: [NAT('carga', { nom: 'Sonic Blow', k: 1.4, cd: 10 })],
     ghoul: [VENENO], zombie: [VENENO], zombie_prisoner: [VENENO], poporing: [VENENO], scorpion: [VENENO], tarou: [VENENO],
     geographer: [NAT('curar', { nom: 'Heal', cd: 10 })],
-    sand_man: [NAT('anillo', { nom: 'Sprinkle Sand', r: 80, k: 0.7, fx: 'windhit', esc: 0.8, est: ['ceguera', 0.6] })],
+    sand_man: [NAT('anillo', { nom: 'Sprinkle Sand', r: 80, k: 0.7, fx: 'windhit', esc: 0.8, est: ['ceguera', 0.6] }), CLOAK],
     giearth: [NAT('anillo', { nom: 'Sprinkle Sand', r: 80, k: 0.8, fx: 'windhit', esc: 0.8, est: ['ceguera', 0.6] })],
   });
+  ATQ.frilldora = [NAT('carga', { nom: 'Back Stab', k: 1.3, cd: 10 }), CLOAK]; if (ATQ.doppelganger) ATQ.doppelganger.push(GUARD);   // 0.51
   const avisos = () => G.avisos || (G.avisos = []);
   function pega(x, y, r, dano, a) {   // el golpe cae: pega si sigues dentro del círculo
     const P = G.P; if (G.fin || Math.hypot(P.x - x, P.y - y) > r + 8) return;
@@ -275,6 +281,10 @@ const COMBATE = (() => {
       avisos().push({ linea: true, x: e.x, y: e.y, x2: e.x + Math.cos(an) * L, y2: e.y + Math.sin(an) * L, w: e.m.tam * 1.6, t: 0.9, d: 0.9, fn: () => {
         e.cvx = Math.cos(an) * 480; e.cvy = Math.sin(an) * 480; e.mvCargaT = 0.6; e.cargaA = a; AUDIO.sfx('charge.wav', 0.6);
       } });
+    } else if (a.tipo === 'guardia') {   // 0.51: Auto Guard: bloquea casi todo el daño unos segundos
+      e.guardiaT = 3.5; efecto('safetywall', e.x, e.y, 0.6); AUDIO.sfx('_heal_effect.wav', 0.3);
+    } else if (a.tipo === 'ocultar') {   // 0.51: Cloaking: invisible mientras no estés cerca; el golpe lo revela
+      e.cloakT = 6; efecto('pneuma1', e.x, e.y, 0.4);
     } else if (a.tipo === 'curar') {   // 0.45: cura a los monstruos de alrededor (Heal)
       for (const o of G.enemigos) if (o.vida > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 170) { o.vida = Math.min(o.vidaMax, o.vida + o.vidaMax * 0.2); efecto('recovery', o.x, o.y, 0.4); }
       AUDIO.sfx('_heal_effect.wav', 0.4);
@@ -296,13 +306,15 @@ const COMBATE = (() => {
       if (e.mvCargaT <= 0) e.cargaGolpe = false;
       return true;
     }
+    if (e.guardiaT > 0) e.guardiaT -= dt;
+    if (e.cloakT > 0) { e.cloakT -= dt; if (Math.hypot(P.x - e.x, P.y - e.y) < 90) e.cloakT = 0; }   // 0.51: se revela al acercarse
     const normal = !e.m.mvp;   // 0.45: los normales solo atacan cerca y sin llenar la pantalla de avisos
     if (Math.hypot(P.x - e.x, P.y - e.y) > (normal ? 420 : 650)) return false;
     e.cdA = (e.cdA === undefined ? (normal ? 4 + Math.random() * 6 : 3 + Math.random() * 3) : e.cdA) - dt;
     if (e.cdA > 0) return false;
-    if (normal && ((G.avisos || []).length > 6 || (G.natT || 0) > G.t)) { e.cdA = 0.6 + Math.random() * 0.6; return false; }   // 0.50: tope global de ataques de monstruos normales (1 cada 1.1 s)
-    if (normal) G.natT = G.t + 1.1;
-    const a = L[Math.floor(Math.random() * L.length)];
+    const a = L[Math.floor(Math.random() * L.length)], defensa = a.tipo === 'guardia' || a.tipo === 'ocultar';
+    if (normal && !defensa && ((G.avisos || []).length > 6 || (G.natT || 0) > G.t)) { e.cdA = 0.6 + Math.random() * 0.6; return false; }   // 0.50: tope global de ataques de monstruos normales (1 cada 1.1 s)
+    if (normal && !defensa) G.natT = G.t + 1.1;
     e.cdA = a.cd * (normal ? 1.4 : 1) * (0.85 + Math.random() * 0.3) / (1 + 0.1 * (G.ciclo || 0));
     lanzar(e, a);
     return false;

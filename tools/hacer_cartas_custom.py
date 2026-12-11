@@ -34,8 +34,26 @@ def extra(L):
         if FIN.match(x) or re.match(r'^_+$', x) or x.startswith('<'): 
             if FIN.match(x): break
             continue
-        for p in re.split(r'[;]\s*|\.\s+', x.rstrip('.')):
+        if re.match(r'(refine level|for each|for every|up to|when equipped with|if )', x.strip(), re.I): break   # 0.51: lo demás depende de refinar o de otra pieza
+        for p in re.split(r'[;,]\s*|\.\s+', x.rstrip('.')):
             q = p.lower().strip()
+            n0 = re.search(r'(\d+) *%', q); pc = int(n0.group(1)) / 100 if n0 else 0
+            ws0 = re.findall(r'[a-z-]+', q); els = [ELE[w] for w in ws0 if w in ELE]
+            if re.search(r'(variable )?cast(ing)? time', q) and pc and re.search(r'(reduc|decreas|-)', q) and not re.search(r'(increas|per |refine)', q):
+                m['aspd'] = round(m.get('aspd', 0) + min(pc, 0.3) * 0.5, 3); continue
+            if re.search(r'sp (consumption|cost)', q) and pc and not re.search(r'(heal|per |recover)', q):
+                m['spCoste'] = round(m.get('spCoste', 0) + (-1 if re.search(r'(reduc|decreas)', q) else 1) * min(pc, 0.5) * 0.8, 3); continue
+            if re.search(r'boss', q) and 'damage' in q and re.search(r'(increas|against)', q) and not re.search(r'(reduc|decreas|receiv|taken)', q) and pc:
+                m['jefe'] = round(m.get('jefe', 0) + min(pc * 0.5, 0.3), 3); continue
+            if re.search(r'(reduc|decreas)\w* .*(damage (taken|received)|damage from)', q) and not re.search(r'(critical|status|refine)', q) and els and pc:
+                for e_ in set(els): m['res_' + e_] = round(m.get('res_' + e_, 0) + min(pc * 0.5, 0.4), 3)
+                continue
+            if re.search(r'magic', q) and 'damage' in q and re.match(r'(increas|raise|additional|damage dealt|water|fire|wind|earth)', q) and not re.search(r'(reduc|decreas|taken|received|against|cast|variable|skill|heal|resist)', q) and els and pc:
+                for e_ in set(els): m['atk_' + e_] = round(m.get('atk_' + e_, 0) + min(pc * 0.4, 0.25), 3)
+                continue
+            r2 = re.match(r'(?:increases?|additional) ([a-z\' -]{3,40}?) damage (?:by )?(\d+) *%$', q)
+            if r2 and not re.search(r'(physical|magic|melee|range|critical|damage|monster|race|element|property|size|boss|variable|heal|status|taken|received|skill)', r2.group(1)):
+                m['dano'] = round(m.get('dano', 0) + int(r2.group(2)) / 100 * 0.3, 3); continue
             r = re.match(r'max(hp|sp) *- *(\d+) *%', q)
             if r: m['vidaPct' if r.group(1) == 'hp' else 'spPct'] = m.get('vidaPct' if r.group(1) == 'hp' else 'spPct', 0) - int(r.group(2)) / 100; continue
             if 'damage' not in q: continue
@@ -48,16 +66,18 @@ def extra(L):
                     if w in ELE and re.search(r'element|property|monster|enem', q): m['ele_' + ELE[w]] = round(m.get('ele_' + ELE[w], 0) + v, 3); hit = True
                     elif w in RAZ and re.search(r'race|monster|enem', q): m['raza_' + RAZ[w]] = round(m.get('raza_' + RAZ[w], 0) + v, 3); hit = True
                     elif w in TAM and re.search(r'size|monster|enem', q): m['tam_' + TAM[w]] = round(m.get('tam_' + TAM[w], 0) + v, 3); hit = True
-            if not hit and re.match(r'(increases?|raises?) (melee |long[- ]?range[d]? |ranged |hit |physical |magic[a-z]* )+damage( with by| by)? *(additional )?\d+ *%$', q.replace('additional ', '')):
+            if not hit and re.match(r'(increases?|raises?) (melee |and |long[- ]?range[d]? |ranged |hit |physical |magic[a-z]* )+damage( with by| by)? *(additional )?\d+ *%$', q.replace('additional ', '')):
                 m['dano'] = round(m.get('dano', 0) + int(n.group(1)) / 100 * 0.5, 3)
     return m
 def txt(m):
     P = {'str': 'FUE', 'agi': 'AGI', 'vit': 'VIT', 'int': 'INT', 'dex': 'DES', 'luk': 'SUE', 'vidaMax': 'vida', 'spMax': 'SP', 'def': 'DEF', 'mdef': 'MDEF'}
-    Q = {'vidaPct': 'vida máx.', 'spPct': 'SP máx.', 'aspd': 'vel. de ataque', 'crit': 'crítico', 'esquiva': 'esquiva', 'dano': 'daño'}
+    Q = {'spCoste': 'coste de SP', 'jefe': 'daño a jefes', 'vidaPct': 'vida máx.', 'spPct': 'SP máx.', 'aspd': 'vel. de ataque', 'crit': 'crítico', 'esquiva': 'esquiva', 'dano': 'daño'}
     l = []
     for k, v in m.items():
         if k in P: l.append(f'{v:+d} {P[k]}')
         elif k in Q: l.append(f'{v * 100:+.0f}% {Q[k]}')
+        elif k.startswith('atk_'): l.append(f'{v * 100:+.0f}% daño de {NOM[k[4:]]}')
+        elif k.startswith('res_'): l.append(f'{v * 100:+.0f}% resist. a {NOM[k[4:]]}')
         elif k.startswith('ele_'): l.append(f'{v * 100:+.0f}% daño a {NOM[k[4:]]}')
         elif k.startswith('raza_'): l.append(f'{v * 100:+.0f}% daño a {NOM[k[5:]]}')
         elif k.startswith('tam_'): l.append(f'{v * 100:+.0f}% daño a tamaño {NOM[k[4:]].lower()}')
@@ -76,9 +96,9 @@ for i in range(1, len(bl), 2):
     for kk, tope in (('dano', 0.3), ('vidaPct', 0.4), ('spPct', 0.4), ('aspd', 0.15), ('crit', 0.15), ('esquiva', 0.12)):
         if kk in m: m[kk] = min(m[kk], tope)
     for a in list(m):
-        if a.startswith(('ele_', 'raza_', 'tam_')): m[a] = min(m[a], 0.25)
+        if a.startswith(('ele_', 'raza_', 'tam_', 'atk_', 'res_')): m[a] = min(m[a], 0.25)
     m = {a: v for a, v in m.items() if v}
-    if not any(v > 0 for v in m.values()): sinefecto += 1; continue
+    if not any(v > 0 or k == 'spCoste' for k, v in m.items()): sinefecto += 1; continue
     nom = re.sub(r'\s*\bCard\b\s*', ' ', nombre).strip()
     cartas['c%d' % k] = {'nombre': 'Carta ' + nom, 'mods': m, 'desc': txt(m), 'en': en}
 print('cartas', len(cartas), 'sin efecto interpretable', sinefecto)
