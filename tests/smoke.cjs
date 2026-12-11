@@ -1724,6 +1724,21 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { OPC.poner('calidadImg', 'clasica'); OPC.poner('mapas', 'normal'); OPC.poner('nitidez', 'suave'); UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && G.t > 1 && MAPA.hd === 0, null, { timeout: 90000 });
   });
+  // 0.50: simulación larga con ataques de monstruos normales y cargas (atrapa choques como el de cargaT de la 0.45)
+  const larga = await page.evaluate(async () => {
+    UI.jugarEn('pay_fild08');
+    const t0 = performance.now();
+    while (!MAPA.listo && performance.now() - t0 < 60000) await new Promise(ok => setTimeout(ok, 100));
+    let avisos = 0, err = null;
+    try {
+      for (let i = 0; i < 90 * 30; i++) {
+        if (G.modal === 'subir') document.querySelector('#subir-ops button').click(); else if (G.modal === 'clase') document.querySelector('#clase-ops button').click();
+        G.P.vida = G.D.vidaMax; actualizar(1 / 30); avisos = Math.max(avisos, (G.avisos || []).length);
+      }
+    } catch (e) { err = String(e && e.stack || e); }
+    return { err, avisos, enemigos: G.enemigos.length };
+  });
+  if (larga.err) throw new Error('0.50 simulación larga falló: ' + larga.err);
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

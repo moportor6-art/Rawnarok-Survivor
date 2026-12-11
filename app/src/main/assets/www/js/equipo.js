@@ -150,10 +150,10 @@ const EQUIPO = (() => {
   function recibirCarta(id) { const p = asegurar(); if (!p) return; p.cartas[id] = Math.min(99, (p.cartas[id] || 0) + 1); }
 
   // ---- Botín ----
-  function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 1.5 (0.39: antes × 5, caían ~200 piezas en 10 min))
-    if (typeof DROPS_CARTAS !== 'undefined' && DROPS_CARTAS[e.spr]) for (const [id, pct] of DROPS_CARTAS[e.spr]) if (Math.random() * 100 < pct * 1 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'carta', id, eq: true }); break; }
+  function soltar(e) {   // al morir un monstruo: su equipo de rAthena (probabilidad × 0.3 (0.50: medido con simular.cjs, antes × 1.5 daba 80-320 piezas y 120-700 cartas en 10 min))
+    if (typeof DROPS_CARTAS !== 'undefined' && DROPS_CARTAS[e.spr]) for (const [id, pct] of DROPS_CARTAS[e.spr]) if (Math.random() * 100 < pct * 0.04 * Math.min(1.5, 1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'carta', id, eq: true }); break; }
     const l = DROPS_EQ[e.spr]; if (!l) return;
-    for (const [id, pct] of l) if (Math.random() * 100 < pct * 1.5 * (1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
+    for (const [id, pct] of l) if (Math.random() * 100 < pct * 0.3 * Math.min(1.5, 1 + G.D.a.luk * 0.02) * recompMald()) { G.botin.push({ x: e.x + (Math.random() - 0.5) * 24, y: e.y + 4, tipo: 'equipo', id }); return; }
   }
   function recibir(id) {   // recoger del suelo: a la mochila (o se vende solo si está llena)
     const p = asegurar(), d = def(id);

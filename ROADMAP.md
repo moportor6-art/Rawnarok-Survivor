@@ -17,7 +17,7 @@
 - 🟡 0.42-0.47 hechas y subidas (armas al atacar, pausa global de habilidades, atributos, ataques de monstruos, 25 monstruos de rango): faltan probar en el celular.
 - ✅ **0.48 · Mega ampliación HD (personaje):** 1199 capas (cuerpos, cabezas, armas, sombreros, escudos, custom) ampliadas 2× con Real-ESRGAN conservando los índices de paleta (`tools/upscale_pj.py`, `assets/hd/pj/`, `js/hd-pj.js`): los colores de pelo, ropa y tintes siguen funcionando; con «Calidad Mejorada» `personaje.js` usa la hoja 2× (`canvas.k`). 
 - ✅ **0.49 · Mega ampliación HD (interfaz):** marcos, botones, barras, ventana de estado, atajos, botones de Navegación, ícono MVP, Kafra, Mapa Mundial, fondos de título/menú/carga y minimapas ampliados 2× (`upscale.py ui`, `assets/hd/ui/`); en CSS la clase `hd` de `<html>` (puesta por `CALIDAD`) cambia las imágenes y duplica los cortes de `border-image` (bloque final de `estilo.css`).
-- ⬜ **0.49 · Balance medido** con `tools/simular.cjs` (por clase y mundo) y ajuste de economía.
+- ✅ **0.50 · Balance medido:** arreglado un fallo real de la 0.45 (`cargaT` chocaba con `comportamientos.js` → ahora `mvCargaT`); ataques de monstruos normales a 0.6× daño, enfriamiento ×1.4 y tope de 1 lanzamiento cada 1.1 s; veneno de los normales más suave; drops de equipo ×0.3 y cartas ×0.04 (antes 80-324 piezas y 126-710 cartas por 10 min, ahora ~14-44 y ~7-69); prueba larga de 90 s en `pay_fild08` en el smoke. Nota: `gef_fild10` sigue siendo duro para el cazador-bot (muere ~390 s incluso sin ataques de monstruos; el bot no esquiva).
 - ⬜ Contenido a medias: paletas Royal Guard/Ranger, cartas custom, íconos custom, Violy/Dimik/Mavka.
 - ⬜ 0.99 pulido y pruebas de FPS (dueño) → 1.0 → modo clásico MMO.
 

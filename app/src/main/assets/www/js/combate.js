@@ -220,7 +220,7 @@ const COMBATE = (() => {
   // 0.45: ataques de monstruos normales, tomados de mob_skill_db de rAthena (solo los de estado ataque/persecución con daño o estado).
   // Mismo sistema que los MVP (aviso rojo en el suelo, se esquiva caminando) pero con enfriamientos largos y solo cerca de ti.
   const NAT = (tipo, o) => A(tipo, Object.assign({ cd: 11, k: 1.1, dem: 1.0 }, o));
-  const VENENO = NAT('meteoros', { nom: 'Poison', n: 1, r: 48, k: 0.8, fx: 'poison_mist', esc: 0.8, son: 'assasin_venomdust.wav', est: ['veneno', 0.8], cd: 12 });
+  const VENENO = NAT('meteoros', { nom: 'Poison', n: 1, r: 48, k: 0.8, fx: 'poison_mist', esc: 0.8, son: 'assasin_venomdust.wav', est: ['veneno', 0.2], cd: 12 });
   Object.assign(ATQ, {
     dark_priest: [NAT('orbes', { nom: 'Dark Strike', n: 8, k: 1.0, mag: true, color: '#5a2a8a', est: ['maldicion', 0.4], cd: 10 }), NAT('meteoros', { nom: 'Lord of Vermilion', n: 4, r: 55, k: 1.3, mag: true, fx: 'thunderstorm', esc: 0.6, son: 'ef_thunderstorm.wav' }), NAT('curar', { nom: 'Heal', cd: 12 })],
     strouf: [NAT('meteoros', { nom: 'Lightning Bolt', n: 2, r: 42, k: 1.2, mag: true, fx: 'lightning', esc: 0.8, son: 'ef_thunderstorm.wav' }), NAT('meteoros', { nom: 'Frost Diver', n: 1, r: 50, k: 1.0, mag: true, fx: 'icecrash', esc: 0.8, son: 'ef_icearrow.wav', est: ['congelar', 0.5] })],
@@ -255,7 +255,7 @@ const COMBATE = (() => {
     if (a.est) infligir(a.est[0], a.est[1], undefined, true);
   }
   function lanzar(e, a) {
-    const P = G.P, dano = e.dano * a.k;
+    const P = G.P, dano = e.dano * a.k * (e.m.mvp ? 1 : 0.6);   // 0.50: los normales pegan al 60%
     G.textos.push({ x: e.x, y: e.y - e.m.tam - 34, v: a.nom + '!!', t: 1.5, hab: true });
     if (a.tipo === 'meteoros' || a.tipo === 'anillo') {
       const puntos = a.tipo === 'anillo' ? [[e.x, e.y]] : Array.from({ length: a.n }, (_, i) => i ? [P.x + azarMvp(-150, 150), P.y + azarMvp(-110, 110)] : [P.x, P.y]);
@@ -273,7 +273,7 @@ const COMBATE = (() => {
     } else if (a.tipo === 'carga') {
       const an = Math.atan2(P.y - e.y, P.x - e.x), L = 420;
       avisos().push({ linea: true, x: e.x, y: e.y, x2: e.x + Math.cos(an) * L, y2: e.y + Math.sin(an) * L, w: e.m.tam * 1.6, t: 0.9, d: 0.9, fn: () => {
-        e.cvx = Math.cos(an) * 480; e.cvy = Math.sin(an) * 480; e.cargaT = 0.6; e.cargaA = a; AUDIO.sfx('charge.wav', 0.6);
+        e.cvx = Math.cos(an) * 480; e.cvy = Math.sin(an) * 480; e.mvCargaT = 0.6; e.cargaA = a; AUDIO.sfx('charge.wav', 0.6);
       } });
     } else if (a.tipo === 'curar') {   // 0.45: cura a los monstruos de alrededor (Heal)
       for (const o of G.enemigos) if (o.vida > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 170) { o.vida = Math.min(o.vidaMax, o.vida + o.vidaMax * 0.2); efecto('recovery', o.x, o.y, 0.4); }
@@ -290,19 +290,20 @@ const COMBATE = (() => {
   function mvp(e, dt) {   // devuelve true mientras el MVP embiste (el bucle principal no lo mueve)
     const L = ATQ[e.spr]; if (!L || G.fin) return false;
     const P = G.P;
-    if (e.cargaT > 0) {
-      e.cargaT -= dt; MAPA.mover(e, e.cvx * dt, e.cvy * dt);
-      if (Math.hypot(P.x - e.x, P.y - e.y) < e.m.tam + 16 && !e.cargaGolpe) { e.cargaGolpe = true; pega(P.x, P.y, 4, e.dano * e.cargaA.k, e.cargaA); }
-      if (e.cargaT <= 0) e.cargaGolpe = false;
+    if (e.mvCargaT > 0) {
+      e.mvCargaT -= dt; MAPA.mover(e, e.cvx * dt, e.cvy * dt);
+      if (Math.hypot(P.x - e.x, P.y - e.y) < e.m.tam + 16 && !e.cargaGolpe) { e.cargaGolpe = true; pega(P.x, P.y, 4, e.dano * e.cargaA.k * (e.m.mvp ? 1 : 0.6), e.cargaA); }
+      if (e.mvCargaT <= 0) e.cargaGolpe = false;
       return true;
     }
     const normal = !e.m.mvp;   // 0.45: los normales solo atacan cerca y sin llenar la pantalla de avisos
     if (Math.hypot(P.x - e.x, P.y - e.y) > (normal ? 420 : 650)) return false;
     e.cdA = (e.cdA === undefined ? (normal ? 4 + Math.random() * 6 : 3 + Math.random() * 3) : e.cdA) - dt;
     if (e.cdA > 0) return false;
-    if (normal && (G.avisos || []).length > 10) { e.cdA = 1; return false; }
+    if (normal && ((G.avisos || []).length > 6 || (G.natT || 0) > G.t)) { e.cdA = 0.6 + Math.random() * 0.6; return false; }   // 0.50: tope global de ataques de monstruos normales (1 cada 1.1 s)
+    if (normal) G.natT = G.t + 1.1;
     const a = L[Math.floor(Math.random() * L.length)];
-    e.cdA = a.cd * (0.85 + Math.random() * 0.3) / (1 + 0.1 * (G.ciclo || 0));
+    e.cdA = a.cd * (normal ? 1.4 : 1) * (0.85 + Math.random() * 0.3) / (1 + 0.1 * (G.ciclo || 0));
     lanzar(e, a);
     return false;
   }
