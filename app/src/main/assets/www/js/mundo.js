@@ -118,11 +118,16 @@ const MUNDO = (() => {
   }
 
   // ---- dibujo (espacio de pantalla; px/py = jugador en pantalla; cx, cy, esc = cámara) ----
-  function mosaico(c, n, tam, ox, oy, W, H, alfa, modo) {
+  const PAT = {};
+  function mosaico(c, n, tam, ox, oy, W, H, alfa, modo) {   // 0.55.2: un solo relleno con patrón en lugar de decenas de drawImage
     if (!listo(n)) return; const im = img(n);
+    let pt = PAT[n]; if (pt === undefined) { try { pt = PAT[n] = c.createPattern(im, 'repeat'); } catch (e) { pt = PAT[n] = null; } }
     c.save(); c.globalAlpha = alfa; if (modo) c.globalCompositeOperation = modo;
     const x0 = -((((ox % tam) + tam) % tam)), y0 = -((((oy % tam) + tam) % tam));
-    for (let y = y0; y < H; y += tam) for (let x = x0; x < W; x += tam) c.drawImage(im, x, y, tam, tam);
+    if (pt && pt.setTransform && typeof DOMMatrix !== 'undefined') {
+      pt.setTransform(new DOMMatrix().translate(x0, y0).scale(tam / im.naturalWidth, tam / im.naturalHeight));
+      c.fillStyle = pt; c.fillRect(0, 0, W, H);
+    } else for (let y = y0; y < H; y += tam) for (let x = x0; x < W; x += tam) c.drawImage(im, x, y, tam, tam);
     c.restore();
   }
   function dibujar(c, W, H, px, py, cx, cy, esc) {

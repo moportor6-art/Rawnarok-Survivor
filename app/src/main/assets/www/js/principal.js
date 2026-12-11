@@ -2,6 +2,7 @@
 // Arranque y bucle principal.
 let ultimoT = performance.now(), fpsN = 0, fpsT = 0;
 const fpsCaja = document.getElementById('fps');
+let msAct = 0, msDib = 0;
 function bucle(ahora) {
   requestAnimationFrame(bucle);
   // Límite de FPS (opción): 30 o 60 se salta cuadros; sin límite = la frecuencia de la pantalla
@@ -11,17 +12,20 @@ function bucle(ahora) {
   ultimoT = ahora;
   fpsN++;
   if (ahora - fpsT >= 500) {
-    const fps = fpsN * 1000 / (ahora - fpsT); fpsCaja.textContent = Math.round(fps) + ' FPS'; fpsN = 0; fpsT = ahora;
+    const fps = fpsN * 1000 / (ahora - fpsT); fpsCaja.textContent = Math.round(fps) + ' FPS' + (OPC.datos.verFps ? ' · act ' + (msAct / Math.max(1, fpsN)).toFixed(1) + ' · dib ' + (msDib / Math.max(1, fpsN)).toFixed(1) + ' ms' : ''); msAct = msDib = 0; fpsN = 0; fpsT = ahora;
     // 0.52: si la pantalla se llena de efectos y los FPS caen, se reduce solo la superficie de efectos aditivos que se dibuja (el daño no cambia); al recuperarse vuelve a subir
     const meta = lim || 60;   // por debajo de ~50 FPS (o 25 con el límite en 30) empieza a recortar
     if (G && !G.pausa && !document.hidden) window.FXESC = fps < meta * 0.6 ? Math.max(0.2, (window.FXESC || 1) * 0.7) : fps < meta * 0.85 ? Math.max(0.2, (window.FXESC || 1) * 0.9) : Math.min(1, (window.FXESC || 1) + 0.1);
   }
   fpsCaja.style.display = OPC.datos.verFps ? 'block' : 'none';
+  const tA = performance.now();
   if (G && !G.pausa && !G.fin && !G.modal && MAPA.listo) {   // espera a que el mapa termine de cargar
     const n = G.ciudad ? 1 : (G.velJuego || 1);   // 0.51: x2/x4/x5/x10 = varios pasos de simulación por cuadro (mismo dt, nada se salta)
     for (let i = 0; i < n && G && !G.pausa && !G.fin && !G.modal; i++) actualizar(dt);
   }
+  const tD = performance.now(); msAct += tD - tA;
   RENDER.dibujar();
+  msDib += performance.now() - tD;   // 0.55.2: tiempo de CPU de simular y de dibujar (si los FPS caen con esto bajo, el cuello es la GPU)
   UI.hud(dt);
 }
 requestAnimationFrame(bucle);
