@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.52.1** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.52.2** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -122,6 +122,7 @@ El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo e
 | `hacer_clima.py` | 0.25: texturas de lluvia, nieve, niebla, arena, polvo y rayo + sonidos de tormenta → `assets/ui/clima`, `assets/wav` |
 | `hacer_emoticonos.py` | `emotion.spr/.act` → `assets/ui/emoticonos.png` + `js/emoticonos-datos.js` |
 | `hacer_segador.py` | agrega el sprite del Segador (`wraith_dead`) a `sprites-datos.js` sin regenerar el resto |
+| `perfil.cjs` | perfila el dibujo: `node tools/perfil.cjs wizard 1500 pay_fild08` (ms por cuadro, drawImage por imagen, efectos) |
 | `vista.py` | vista previa de una hoja de sprites |
 
 Notas técnicas que costó descubrir:
@@ -143,7 +144,7 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Detalle por versiones en `ROADMAP.md` (arriba del todo: «PLAN POR VERSIONES»). Estado (dic 2026): hecho hasta la **0.51** (0.50 balance medido y drops reducidos; 0.51 paletas Royal Guard/Ranger, cartas custom, minijefes Mavka/Violy/Dimik, Auto Guard y Cloaking), antes hasta la **0.49** (fases A-E, contenido 0.16-0.41: clases 2-2, 3ªs, extra, ciudades, mazmorras, monturas, mundo vivo, Arena/Emperium, casino, temporadas, tutorial, modo clásico, calidad Mejorada y mapas HD, presets gráficos, guardar y salir; 0.42 armas visibles al atacar; 0.43 pausa global entre habilidades `gcdDe`; 0.44 atributos con efecto real; 0.45 ataques de monstruos normales `ATQ` con datos de `mob_skill_db`; 0.46/0.47 25 monstruos de rango nuevos `RANGO`; 0.48/0.49 ampliación HD de capas del personaje (`tools/upscale_pj.py`, `assets/hd/pj`, `hd-pj.js`) y de la interfaz (clase `hd` en `<html>`)).
+Detalle por versiones en `ROADMAP.md` (arriba del todo: «PLAN POR VERSIONES»). Estado (dic 2026): hecho hasta la **0.52** (efectos en páginas, presupuesto de dibujo, `tools/perfil.cjs` mide el coste de render) (0.50 balance medido y drops reducidos; 0.51 paletas Royal Guard/Ranger, cartas custom, minijefes Mavka/Violy/Dimik, Auto Guard y Cloaking), antes hasta la **0.49** (fases A-E, contenido 0.16-0.41: clases 2-2, 3ªs, extra, ciudades, mazmorras, monturas, mundo vivo, Arena/Emperium, casino, temporadas, tutorial, modo clásico, calidad Mejorada y mapas HD, presets gráficos, guardar y salir; 0.42 armas visibles al atacar; 0.43 pausa global entre habilidades `gcdDe`; 0.44 atributos con efecto real; 0.45 ataques de monstruos normales `ATQ` con datos de `mob_skill_db`; 0.46/0.47 25 monstruos de rango nuevos `RANGO`; 0.48/0.49 ampliación HD de capas del personaje (`tools/upscale_pj.py`, `assets/hd/pj`, `hd-pj.js`) y de la interfaz (clase `hd` en `<html>`)).
 
 Pendiente, por prioridad:
 1. (Hecho 0.48/0.49) Ampliación HD de personaje e interfaz. Queda HD de numeros.png/emoticonos.png/minimapas en canvas (usan recortes por píxel).

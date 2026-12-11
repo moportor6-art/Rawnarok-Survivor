@@ -22,6 +22,7 @@
 - ✅ **0.51.1:** las piezas con cartas muestran el bono de cada carta (✦) y el arma con cartas insertadas suelta un destello dorado.
 - ✅ **0.52 · Rendimiento de efectos:** las hojas de 12 efectos (Storm Gust 1950×11736 px = 91 MB, Lord of Vermilion 13373 px, Benedictio, etc.) superaban la textura máxima de la GPU del celular y se dibujaban por la vía lenta (FPS a ~50 con Storm Gust en clases altas). Ahora van en páginas de 2048×2048 (`tools/reempacar_efectos.py`; cuadro con 7º valor = página, `pag` en el efecto; HD en 4096×4096).
 - ✅ **0.52.1:** tope de superficie de efectos aditivos por cuadro (2.2× la pantalla; se omiten los más viejos) y ajuste automático: si los FPS caen por debajo de ~85 % de la meta (60, o el límite elegido) el tope baja hasta 0.2× y vuelve a subir al recuperarse. El daño no cambia, solo qué se dibuja.
+- ✅ **0.52.2:** tope visual del tamaño de cada efecto original (máx. 80 % del ancho de pantalla; el área de daño no cambia) y presupuesto de superficie por cuadro bajado a 1× la pantalla. Medido con `tools/perfil.cjs`: dibujo de ~23 ms a ~12 ms con un Mago de INT alta.
 - ⬜ Íconos custom (~430 ítems del servidor): descartado por ahora (el `ragnarock.grf` usa un cifrado propio que no se puede leer; si el dueño pasa los íconos sueltos, se agregan).
 - ⬜ 0.99 pulido y pruebas de FPS (dueño) → 1.0 → modo clásico MMO.
 

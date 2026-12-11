@@ -61,17 +61,18 @@ const RENDER = (() => {
     const D = EF[f.ef]; if (!D) return 0;
     const q = D.cuadros[Math.min(D.cuadros.length - 1, Math.max(0, Math.floor((f.d - f.t) * 1000 / D.ms)))];
     if (!q || q[2] <= 1) return 0;
-    const k = E * f.esc * esc; return q[2] * k * q[3] * k;
+    let k = E * f.esc * esc; const lim = W * 0.8, mx = Math.max(q[2], q[3]) * k; if (mx > lim) k *= lim / mx; return q[2] * k * q[3] * k;
   }
-  function cuadroEf(id, t, x, y, esc, bucle) {
+  function cuadroEf(id, t, x, y, ev, bucle) {
     const D = EF[id];
     if (!D) return false;
     let i = Math.floor(t * 1000 / D.ms);
     i = bucle ? i % D.cuadros.length : Math.min(D.cuadros.length - 1, i);
     const [fx, fy, w, h, ox, oy, pg] = D.cuadros[i], im = pg ? PAG_EF[id][pg - 1] : HOJAS_EF[id];
     if (!im || !im.complete || !im.naturalWidth) return false;
-    const k = E * esc, z = zEf(im);
+    let k = E * ev; const z = zEf(im);
     if (w <= 1) return true;
+    const lim = (W / esc) * 0.8, mx = Math.max(w, h) * k; if (mx > lim) k *= lim / mx;   // 0.52.2: tope visual (el área de daño no cambia)
     ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(im, fx * z, fy * z, w * z, h * z, x - ox * k, y - oy * k, w * k, h * k);
     ctx.globalCompositeOperation = 'source-over';
@@ -502,7 +503,7 @@ const RENDER = (() => {
       }
     }
     // 0.52: tope de superficie de efectos aditivos por cuadro (varios Storm Gust/Meteor/Lord evolucionados a la vez llenaban la pantalla 6-8 veces y bajaban a 12 FPS): se atienden primero los más nuevos
-    const tope = W * H * 2.2 * (window.FXESC || 1); let presup = tope;
+    const tope = W * H * 1.0 * (window.FXESC || 1); let presup = tope;
     for (let i = G.fx.length - 1; i >= 0; i--) {
       const f = G.fx[i]; if (f.tipo !== 'ro') continue;
       const a = areaEf(f); if (a > presup && presup < tope) f.omitir = true; else { f.omitir = false; presup -= a; }
