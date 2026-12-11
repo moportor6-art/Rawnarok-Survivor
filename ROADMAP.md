@@ -13,6 +13,13 @@
 - 🟡 0.15.5 Equipar lo mejor y vender sobrantes
 - 🟡 0.15.6 Balance primera pasada + flechas que atraviesan + MVP más duros
 
+### SIGUIENTE (dic 2026)
+- 🟡 0.42-0.47 hechas y subidas (armas al atacar, pausa global de habilidades, atributos, ataques de monstruos, 25 monstruos de rango): faltan probar en el celular.
+- ✅ **0.48 · Mega ampliación HD (personaje):** 1199 capas (cuerpos, cabezas, armas, sombreros, escudos, custom) ampliadas 2× con Real-ESRGAN conservando los índices de paleta (`tools/upscale_pj.py`, `assets/hd/pj/`, `js/hd-pj.js`): los colores de pelo, ropa y tintes siguen funcionando; con «Calidad Mejorada» `personaje.js` usa la hoja 2× (`canvas.k`). Pendiente: marcos de la interfaz.
+- ⬜ **0.49 · Balance medido** con `tools/simular.cjs` (por clase y mundo) y ajuste de economía.
+- ⬜ Contenido a medias: paletas Royal Guard/Ranger, cartas custom, íconos custom, Violy/Dimik/Mavka.
+- ⬜ 0.99 pulido y pruebas de FPS (dueño) → 1.0 → modo clásico MMO.
+
 ### 🔴 URGENTE / ALTA (para llegar a la 1.0)
 - ✅ **0.16.0 · Evoluciones de habilidades** (habilidad al máximo + pasiva nv 3+ = versión evolucionada: ×2 daño, −20% recarga, más proyectiles/rebotes/área; 25 evoluciones en `EVOLUCIONES`, `habEf` en juego.js)
 - ✅ **0.16.1 · Objetos del suelo y descartar:** Carne (cura 50%), Lupa (imán de botín), Botella de fuego (bomba de pantalla), íconos originales (`tools/hacer_objetos.py`) · botón Descartar (3 por salida) al subir de nivel

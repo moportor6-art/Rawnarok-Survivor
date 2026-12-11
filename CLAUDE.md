@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.47.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.48.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -143,16 +143,16 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Todo en `ROADMAP.md`, en pasos chicos con causas, archivos y prueba de cada uno. Hechos: 0.9.1 a 0.9.6 (fase A completa). Fase R hecha (materia prima en `recursos/`, ver `recursos/LEEME.md`). Hechas 0.10.1 (9 personajes), 0.10.2 (Prontera), 0.10.3 (NPCs), 0.10.4 (minimapa y Navegación, provisional) y 0.10.5 (inventario y vendedor). Hechas la 0.10.6 (salidas sin límite, nivel base permanente, maestros de clase) y la 0.11.2 (Status y puntos). Hechas también la fase C completa: 0.11.1 (Job), 0.11.3 (SP) y 0.11.4 (Skill y pasivas). Hechos 0.12.1-0.12.4 y 0.13.3 (equipo, DEF real, cartas en ranuras, refinar piezas, tiendas, botín) junto con los servicios de ciudad (almacén, misiones, buzón, subasta, chef, mercenario). Hechas también 0.13.1 y 0.13.2 (sombreros y escudos visibles). Hecho también el combate de RO (0.14.0: `combate.js`, `combate-datos.js`, `tools/hacer_combate.py`). Hecho el pulido visual 0.14.1 (dígitos originales, rayos, barras, banner). Hechos los ataques de los 9 MVP (0.14.2). Hechos los logros (0.15.1, `logros.js`, tecla L). Hecha 0.15.2 (armas visibles y vibración). Hecha 0.15.6 (balance, primera pasada). **Al final (después de la 1.0): arte de menú/carga en mayor calidad, ya guardado en `arte-menu-hd/`, ver ROADMAP.** Hecha 0.15.3 (editor del HUD) y 0.15.5 (equipar lo mejor y vender sobrantes: `EQUIPO.planMejor/equiparMejor/planVenta/limpieza`). Siguiente: ver «PLAN POR VERSIONES» al inicio de ROADMAP.md (0.16.0 evoluciones de habilidades…). El test de balance y FPS lo hace el dueño al final (0.99) (editor del HUD) y balance; ver `ROADMAP.md`. Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
+Detalle por versiones en `ROADMAP.md` (arriba del todo: «PLAN POR VERSIONES»). Estado (dic 2026): hecho hasta la **0.47** (fases A-E, contenido 0.16-0.41: clases 2-2, 3ªs, extra, ciudades, mazmorras, monturas, mundo vivo, Arena/Emperium, casino, temporadas, tutorial, modo clásico, calidad Mejorada y mapas HD, presets gráficos, guardar y salir; 0.42 armas visibles al atacar; 0.43 pausa global entre habilidades `gcdDe`; 0.44 atributos con efecto real; 0.45 ataques de monstruos normales `ATQ` con datos de `mob_skill_db`; 0.46/0.47 25 monstruos de rango nuevos `RANGO`).
 
-- **A · Arreglos y comodidad:** 0.9.1 animación (cabeza en quieto, guardia que tapa el andar) · 0.9.2 monstruos/jefes atascados y Angeling · 0.9.3 opciones gráficos/FPS/sonido · 0.9.4 mapas (textura, carga, Alcantarillas) y mascota · 0.9.5 atributos y cartas claros + Auto · 0.9.6 menú estilo RO, cómodo en PC, ícono del dueño.
-- **R · Recursos:** sacar del `data.grf` de una vez todo lo de B a E (el dueño ya entregó el RAR de 13 partes en dic 2026).
-- **B · Personaje que vive:** 0.10.1 9 personajes + migración + exportar/importar · 0.10.2 Prontera · 0.10.3 NPCs (los sin función dicen "Próximamente") · 0.10.4 minimapa y Navegación original de RO con flecha guía · 0.10.5 consumibles y vendedor · 0.10.6 salidas sin límite, nivel permanente, −1% exp, alas, maestros de clase, bajar zeny/exp.
-- **C · 0.11.1-0.11.4:** Job, Status + Auto, SP, Skill + pasivas.
-- **D · 0.12.1-0.13.3:** equipo rAthena por tipo, tiendas y botín, sombreros y escudos visibles, slots y refinar piezas.
-- **E · 0.14.1-1.0:** ataques de los 9 MVP, logros, opciones restantes (vibración, joystick fijo), 0.15.3 editor del HUD (mover, escalar, ocultar, presets, por dispositivo), balance y pruebas.
-- El tamaño de la APK no es prioridad para el dueño: no se recorta contenido por peso.
-- Detalle: la carta de Andre usa la ilustración "Diligent Andre" (la única que trae el cliente).
+Pendiente, por prioridad:
+1. **Ampliación HD (calidad Mejorada)** de las capas del personaje (`assets/pj`, imágenes en índices de paleta: ampliar con ESRGAN y recuantizar a la paleta, rects ×2 en `personaje.js`) y de los marcos de la interfaz. Ya hechos: mapas, efectos, íconos, sprites de monstruos.
+2. **Balance** con `tools/simular.cjs` por clase y mundo (cambios sin medir: pausa global, atributos, enemigos a distancia, reinicio por salida, economía: el dueño vio ~200 ítems y 500 mil zeny en 10 min). Después, pruebas de FPS del dueño (0.99).
+3. Contenido a medias: Royal Guard/Ranger sin paletas de ropa; 231 cartas custom sin interpretar; ~430 ítems custom sin ícono; monstruos Violy/Dimik/Mavka y habilidades de monstruo sin mostrar (Cloaking, Autoguard).
+4. Pulido 0.99 (fondos de carga, etc.) → **1.0**. Después de la 1.0: modo clásico fiel al MMO (munición, peso) y arte de menú/carga en mayor calidad (`arte-menu-hd/`).
+5. El dueño no quiere automatizar imán de botín, pociones ni cartas: «lo dejamos como desafío».
+
+Clase meta y Auto: `METAS` en `datos.js`, `metaActual`/`elegirAuto` en `juego.js`; se guardan en el personaje (`OPC.dePersonaje`).
 
 ## Estado del jugador (localStorage)
 

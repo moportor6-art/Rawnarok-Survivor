@@ -29,11 +29,13 @@ const PERSONAJE = (() => {
   }
   const tinteDe = (hex, capa, lista) => /^#[0-9a-f]{6}$/i.test(hex || '') ? { hex, m: mascara(capa, lista) } : null;
   function hoja(capa, pal, tinte) {
-    const k = capa.img + '|' + pal + (tinte ? '|' + tinte.hex : '');
+    const hd = typeof HD_PJ !== 'undefined' && HD_PJ.has(capa.img) && typeof CALIDAD !== 'undefined' && CALIDAD.activa();   // 0.48: capas ampliadas 2× (Calidad Mejorada)
+    const k = (hd ? 'hd|' : '') + capa.img + '|' + pal + (tinte ? '|' + tinte.hex : '');
     let c = pintadas.get(k);
     if (c) return c;
-    let g = grises[capa.img];
-    if (!g) { g = grises[capa.img] = new Image(); g.src = 'assets/pj/' + capa.img; }
+    const ck = (hd ? 'hd|' : '') + capa.img;
+    let g = grises[ck];
+    if (!g) { g = grises[ck] = new Image(); g.src = (hd ? 'assets/hd/pj/' : 'assets/pj/') + capa.img; }
     if (!g.complete || !g.naturalWidth || falla) return null;
     c = document.createElement('canvas'); c.width = g.naturalWidth; c.height = g.naturalHeight;
     const x = c.getContext('2d', { willReadFrequently: true });
@@ -48,6 +50,7 @@ const PERSONAJE = (() => {
       if (tinte && tinte.m[v]) { const f = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 105; d[i] = Math.min(255, tr * f) * 0.9 + d[i] * 0.1; d[i + 1] = Math.min(255, tg * f) * 0.9 + d[i + 1] * 0.1; d[i + 2] = Math.min(255, tb * f) * 0.9 + d[i + 2] * 0.1; }
     }
     x.putImageData(px, 0, 0);
+    c.k = hd ? 2 : 1;
     pintadas.set(k, c);
     return c;
   }
@@ -97,7 +100,7 @@ const PERSONAJE = (() => {
     if (acc === 0 || acc === 2) i = 0;
     const b = C.cuerpo.cuadros[fila[i]];
     if (!b) return true;
-    const pinta = (h, q, dx = 0, dy = 0) => { if (h && q) ctx.drawImage(h, q[0], q[1], q[2], q[3], x + (dx - q[4]) * E, y + (dy - q[5]) * E, q[2] * E, q[3] * E); };
+    const pinta = (h, q, dx = 0, dy = 0) => { if (h && q) { const z = h.k || 1; ctx.drawImage(h, q[0] * z, q[1] * z, q[2] * z, q[3] * z, x + (dx - q[4]) * E, y + (dy - q[5]) * E, q[2] * E, q[3] * E); } };
     const deLista = (capa, h) => { if (!capa || !h) return null; const f = (capa.acciones[acc] || [])[dir]; return f && f.length ? capa.cuadros[f[i % f.length]] : null; };
     const qa = ha ? deLista(C.arma, ha) : null, qh = deLista(C.cabeza, hh);
     const detras = dir >= 2 && dir <= 5;   // de espaldas el arma queda detrás del cuerpo
