@@ -177,7 +177,7 @@ const EQUIPO = (() => {
     if (d.lv) l.push(`Nv. ${d.lv}`);
     if (d.j) { const nn = d.j.map(k => (CLASES[k] || {}).nombre).filter(Boolean); l.push(nn.length > 4 ? nn.length + ' clases' : nn.join('/')); }
     if (d.mod) l.push(modTxt(d.mod));
-    if (it.c && it.c.length) l.push('Cartas: ' + it.c.map(c => carta(c) ? carta(c).nombre : c).join(', '));
+    if (it.c && it.c.length) l.push('✦ Cartas: ' + it.c.map(c => carta(c) ? carta(c).nombre + (carta(c).desc ? ' (' + carta(c).desc + ')' : '') : c).join('; '));   // 0.51: muestra qué da cada carta insertada
     return l.join(' · ');
   }
 

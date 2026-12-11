@@ -1759,6 +1759,13 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     return r;
   });
   if (!n51.mod || n51.cartas < 370 || !n51.atk || !n51.res || !n51.mini || n51.mundos < 3 || !n51.paletas || !n51.vel || !n51.velHud || !n51.guardia || !n51.cloak || !n51.revela) throw new Error('0.51 mal: ' + JSON.stringify(n51));
+  const brillo = await page.evaluate(async () => {   // 0.51: arma con carta insertada: destello en el juego sin errores
+    const eq = GUARDADO.pj.equipment, antes = eq.rightHand, cid = Object.keys(CARTAS_EQ).find(k => CARTAS_EQ[k].en.includes('arma'));
+    eq.rightHand = { id: 1201, r: 0, c: [cid] };
+    const t0 = G.t; for (let i = 0; i < 120; i++) { G.t += 0.05; RENDER.dibujar(); }
+    eq.rightHand = antes; G.t = t0; return !!cid;
+  });
+  if (!brillo) throw new Error('0.51 destello del arma mal');
   console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger y botones de velocidad');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }

@@ -245,7 +245,20 @@ const RENDER = (() => {
   }
   const CARGA = [...[0, 1, 2, 3].map(i => `assets/ui/carga/${i}.webp`), ...Array.from({ length: 19 }, (_, i) => `assets/ui/menu/${i}.webp`)].map(s => { const im = new Image(); im.src = s; im.dataset.ruta = s; return im; });   // 0.32: + 19 ilustraciones oficiales en alta calidad
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
-  function jugador(P) {
+  function jugador(P) {   // 0.51: el arma con cartas insertadas suelta un destello cada tanto
+    jugador0(P);
+    const w = GUARDADO.pj && GUARDADO.pj.equipment && GUARDADO.pj.equipment.rightHand, n = w && w.c ? w.c.length : 0;
+    if (!n || G.fin) return;
+    const ciclo = 2.6 - Math.min(1, n * 0.3), f = (G.t % ciclo) / 0.55;
+    if (f >= 1) return;
+    const lado = (P.fx || P.dx || 1) >= 0 ? 1 : -1, sx = P.x + lado * 15, sy = P.y - 24 - f * 6, s = Math.sin(f * Math.PI) * (7 + n * 2);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.sin(f * Math.PI);
+    const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, s * 1.6); g.addColorStop(0, 'rgba(255,248,200,0.9)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx - s * 2, sy - s * 2, s * 4, s * 4);
+    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(sx - s, sy); ctx.lineTo(sx + s, sy); ctx.moveTo(sx, sy - s * 1.2); ctx.lineTo(sx, sy + s * 1.2); ctx.stroke();
+    ctx.restore();
+  }
+  function jugador0(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
     if (P.inv > 0 && Math.floor(P.inv * 20) % 2) ctx.globalAlpha = 0.5;
     sombra(x, y + 2, 11);
