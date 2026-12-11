@@ -40,7 +40,8 @@ const RENDER = (() => {
     let i = Math.floor(t * 1000 / ms);
     i = unaVez ? Math.min(fr.length - 1, i) : i % fr.length;
     if (fr[i] < 0) return true;
-    const [fx, fy, w, h, ox, oy] = S.cuadros[fr[i]];
+    const cu = S.cuadros[fr[i]]; if (!cu) return false;   // 0.51: tiempo negativo o cuadro fuera de rango (fallaba al azar al terminar un ataque)
+    const [fx, fy, w, h, ox, oy] = cu;
     const k = E * esc;
     const hj = hojaDe(id), z = hj === HOJAS[id] ? 1 : hj.naturalWidth / HOJAS[id].naturalWidth;   // z = factor de la hoja ampliada (2)
     ctx.imageSmoothingEnabled = OPC.datos.nitidez !== 'nitida';

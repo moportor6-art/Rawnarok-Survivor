@@ -1427,8 +1427,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       const o = {}, S = G.sinred, e = S.emp, P = G.P; o.grupo = G.grupoE.length; o.cerca = Math.hypot(P.x - e.x, P.y - e.y) < 90; o.libre = MAPA.libre(P.x, P.y);
       S.prox = 0; SINRED.actualizar(0.1); o.ola = S.ola === 1 && G.enemigos.some(x => x.sitio);
       // un atacante junto al cristal lo daña
-      G.enemigos.length = 0; const at = crearMonstruo('ork_warrior'); at.sitio = true; at.x = e.x + 20; at.y = e.y; at.ataca = 0;
-      const v0 = e.vida; SINRED.paso(at, 1, 20, P.x - at.x, P.y - at.y); o.dana = e.vida < v0;
+      G.enemigos.length = 0; let at = null; for (let i = 0; i < 80 && !at; i++) at = crearMonstruo('ork_warrior');   /* reintenta: devuelve null si no halla punto de aparición */ at.sitio = true; at.x = e.x + 20; at.y = e.y; at.ataca = 0;
+      e.vida = e.vidaMax; const v0 = e.vida; SINRED.paso(at, 1, 20, P.x - at.x, P.y - at.y); o.dana = e.vida < v0;
       // y estar cerca lo repara
       e.vida = e.vidaMax * 0.5; P.x = e.x + 30; P.y = e.y; SINRED.actualizar(1); o.repara = e.vida > e.vidaMax * 0.5;
       o.hudTxt = !!document.getElementById('juego');
@@ -1748,6 +1748,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     r.mini = ['mavka', 'violy', 'dimik'].every(k => MONSTRUOS[k] && MONSTRUOS[k].jefe && SPRITES[k] && MOB_RO[k] && COMBATE.ATQ[k]);
     r.mundos = MUNDOS.filter(m => m.jefes.some(j => ['mavka', 'violy', 'dimik'].includes(j.id))).length;
     r.paletas = ['royalguard_m', 'royalguard_f', 'ranger_m', 'ranger_f'].every(k => PJ.cuerpo[k].ropa.length >= 7);
+    const bv = [...document.querySelectorAll('#h-vel button')].map(b => +b.dataset.v); document.querySelector('#h-vel button[data-v="5"]').click(); r.vel = bv.join() === '1,2,4,5,10' && G.velJuego === 5; document.querySelector('#h-vel button[data-v="1"]').click(); r.vel = r.vel && G.velJuego === 1;
+    r.velHud = getComputedStyle(document.getElementById('h-vel')).position === 'absolute';
     const e = crearMonstruo('golem'); e.x = G.P.x + 400; e.y = G.P.y; e.vida = e.vidaMax = 1e9; G.enemigos.push(e);
     const v0 = e.vida; golpear(e, 100, true, {}); const normal = v0 - e.vida;
     COMBATE.lanzar(e, COMBATE.ATQ.dimik[1]); const v1 = e.vida; golpear(e, 100, true, {}); const guard = v1 - e.vida;
@@ -1756,8 +1758,8 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     G.enemigos = G.enemigos.filter(x => x !== e);
     return r;
   });
-  if (!n51.mod || n51.cartas < 370 || !n51.atk || !n51.res || !n51.mini || n51.mundos < 3 || !n51.paletas || !n51.guardia || !n51.cloak || !n51.revela) throw new Error('0.51 mal: ' + JSON.stringify(n51));
-  console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger');
+  if (!n51.mod || n51.cartas < 370 || !n51.atk || !n51.res || !n51.mini || n51.mundos < 3 || !n51.paletas || !n51.vel || !n51.velHud || !n51.guardia || !n51.cloak || !n51.revela) throw new Error('0.51 mal: ' + JSON.stringify(n51));
+  console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger y botones de velocidad');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

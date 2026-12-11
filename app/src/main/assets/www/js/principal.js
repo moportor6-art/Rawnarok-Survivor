@@ -12,11 +12,17 @@ function bucle(ahora) {
   fpsN++;
   if (ahora - fpsT >= 500) { fpsCaja.textContent = Math.round(fpsN * 1000 / (ahora - fpsT)) + ' FPS'; fpsN = 0; fpsT = ahora; }
   fpsCaja.style.display = OPC.datos.verFps ? 'block' : 'none';
-  if (G && !G.pausa && !G.fin && !G.modal && MAPA.listo) actualizar(dt);   // espera a que el mapa termine de cargar
+  if (G && !G.pausa && !G.fin && !G.modal && MAPA.listo) {   // espera a que el mapa termine de cargar
+    const n = G.ciudad ? 1 : (G.velJuego || 1);   // 0.51: x2/x4/x5/x10 = varios pasos de simulación por cuadro (mismo dt, nada se salta)
+    for (let i = 0; i < n && G && !G.pausa && !G.fin && !G.modal; i++) actualizar(dt);
+  }
   RENDER.dibujar();
   UI.hud(dt);
 }
 requestAnimationFrame(bucle);
+// 0.51: botones de velocidad del juego (para pruebas y para pasar rápido los tramos tranquilos)
+for (const b of document.querySelectorAll('#h-vel button')) b.addEventListener('click', e => { e.stopPropagation(); if (G) G.velJuego = +b.dataset.v; });
+setInterval(() => { for (const b of document.querySelectorAll('#h-vel button')) b.classList.toggle('on', +b.dataset.v === ((G && G.velJuego) || 1)); }, 200);
 
 // Botón atrás de Android: en partida pausa; en una ventana vuelve al menú; en el menú pregunta si salir
 window.psBack = () => {

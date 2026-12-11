@@ -398,3 +398,10 @@ html.hd #panel.nav-orig #pn-pie button:last-child { background-image: url(../ass
 html.hd #panel.nav-orig #pn-pie button:last-child:hover { background-image: url(../assets/hd/ui/navegacion/cerrar_over.webp); }
 html.hd #h-jefe.mvp #h-jefe-nombre::before { background-image: url(../assets/hd/ui/mvp.webp); image-rendering: auto; }
 html.hd #menu, html.hd #seleccion { background-image: url(../assets/hd/ui/inicio.webp); }
+
+/* 0.51: botones de velocidad del juego (x1 x2 x4 x5 x10), una pieza del editor del HUD ('h-vel') */
+#h-vel { position: absolute; left: 38%; top: calc(46px + env(safe-area-inset-top)); display: flex; gap: 2px; pointer-events: auto; z-index: 3; }
+#h-vel button { min-width: 34px; height: 24px; padding: 0 4px; font: bold 12px sans-serif; color: #fff; background: rgba(20,28,52,.78); border: 1px solid #7b88aa; border-radius: 5px; cursor: pointer; }
+#h-vel button.on { background: #e0a800; color: #1a1a1a; border-color: #ffe27a; }
+#hud.ciudad #h-vel { display: none; }
+body.hud-editando #hud #h-vel { outline: 1px dashed #ffd84a; }
