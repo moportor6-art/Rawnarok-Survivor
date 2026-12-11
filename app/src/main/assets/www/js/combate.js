@@ -136,11 +136,16 @@ const COMBATE = (() => {
 
   // ---- Monstruos de ataque a distancia (arqueros y magos) ----
   const RANGO = { orc_archer: { rango: 300, cd: 1.7, mag: false, k: 1.0, color: '#d9c27a' }, evil_druid: { rango: 330, cd: 2.2, mag: true, k: 1.2, color: '#b36bff' },
-                  dark_lord: { rango: 380, cd: 2.4, mag: true, k: 0.9, color: '#6a2fb0' } };
+                  dark_lord: { rango: 380, cd: 2.4, mag: true, k: 0.9, color: '#6a2fb0' },
+                  // 0.46: rango real de rAthena (celdas) → píxeles ≈ celdas × 19 × 0.6; arqueros con flecha, el resto con proyectil mágico
+                  goblin_archer: { rango: 280, cd: 1.8, mag: false, k: 1.0, color: '#d9c27a' }, kobold_archer: { rango: 280, cd: 1.7, mag: false, k: 1.0, color: '#d9c27a' },
+                  raydric_archer: { rango: 300, cd: 1.6, mag: false, k: 1.1, color: '#c9b27a' }, wootan_shooter: { rango: 310, cd: 2.0, mag: false, k: 1.0, color: '#d9a27a', est: ['aturdir', 0.1] },
+                  stone_shooter: { rango: 310, cd: 2.2, mag: false, k: 1.2, color: '#9a8a7a', est: ['aturdir', 0.15] }, gargoyle: { rango: 290, cd: 1.9, mag: false, k: 1.0, color: '#8aa0d0' },
+                  penomena: { rango: 220, cd: 2.0, mag: true, k: 0.9, color: '#9a5ad0', est: ['veneno', 0.3] }, evil_cloud_hermit: { rango: 330, cd: 2.4, mag: true, k: 1.0, color: '#b0b0c8' } };
   const rango = e => RANGO[e.spr] || null;
   function disparar(e, rg) {
     const P = G.P, a = Math.atan2(P.y - e.y, P.x - e.x), v = rg.mag ? 230 : 320;
-    (G.proyMon || (G.proyMon = [])).push({ x: e.x, y: e.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1.6, dano: e.dano * rg.k, mag: rg.mag, flecha: !rg.mag, color: rg.color, r: rg.mag ? 7 : 3, e });
+    (G.proyMon || (G.proyMon = [])).push({ x: e.x, y: e.y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1.6, dano: e.dano * rg.k, mag: rg.mag, flecha: !rg.mag, color: rg.color, r: rg.mag ? 7 : 3, e, est: rg.est });
     AUDIO.sfx(AUDIO.sonidoDe(e.spr, 2), 0.4, 'monstruo');
   }
   function proyectiles(dt) {
@@ -208,6 +213,7 @@ const COMBATE = (() => {
   const NAT = (tipo, o) => A(tipo, Object.assign({ cd: 11, k: 1.1, dem: 1.0 }, o));
   const VENENO = NAT('meteoros', { nom: 'Poison', n: 1, r: 48, k: 0.8, fx: 'poison_mist', esc: 0.8, son: 'assasin_venomdust.wav', est: ['veneno', 0.8], cd: 12 });
   Object.assign(ATQ, {
+    dark_priest: [NAT('orbes', { nom: 'Dark Strike', n: 8, k: 1.0, mag: true, color: '#5a2a8a', est: ['maldicion', 0.4], cd: 10 }), NAT('meteoros', { nom: 'Lord of Vermilion', n: 4, r: 55, k: 1.3, mag: true, fx: 'thunderstorm', esc: 0.6, son: 'ef_thunderstorm.wav' }), NAT('curar', { nom: 'Heal', cd: 12 })],
     strouf: [NAT('meteoros', { nom: 'Lightning Bolt', n: 2, r: 42, k: 1.2, mag: true, fx: 'lightning', esc: 0.8, son: 'ef_thunderstorm.wav' }), NAT('meteoros', { nom: 'Frost Diver', n: 1, r: 50, k: 1.0, mag: true, fx: 'icecrash', esc: 0.8, son: 'ef_icearrow.wav', est: ['congelar', 0.5] })],
     anubis: [NAT('meteoros', { nom: 'Jupitel Thunder', n: 3, r: 40, k: 1.3, mag: true, fx: 'thunderstorm', esc: 0.6, son: 'ef_thunderstorm.wav' }), NAT('carga', { nom: 'Sonic Blow', k: 1.4, cd: 12 }), NAT('curar', { nom: 'Heal' })],
     merman: [NAT('carga', { nom: 'Pierce', k: 1.2, cd: 10 }), NAT('meteoros', { nom: 'Water Attack', n: 1, r: 50, k: 1.0, fx: 'icecrash', esc: 0.7 })],

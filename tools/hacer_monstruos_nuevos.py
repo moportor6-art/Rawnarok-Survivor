@@ -11,7 +11,10 @@ NUEVOS = ['matyr', 'drainliar', 'requiem', 'isis', 'anubis', 'pharaoh',
           'kukre', 'cornutus', 'strouf', 'merman', 'pasana', 'drake']
 # 0.24: homúnculos (carpeta homun/): id del juego -> ruta sin extensión
 HOMUN = {'h_lif': 'homun/lif', 'h_amistr': 'homun/amistr', 'h_filir': 'homun/filir', 'h_vanilmirth': 'homun/vanilmirth'}
+# 0.46: arqueros y magos de RO (`... arq`)
+ARQ = ['goblin_archer', 'kobold_archer', 'raydric_archer', 'wootan_shooter', 'stone_shooter', 'gargoyle', 'penomena', 'evil_cloud_hermit', 'dark_priest']
 if len(sys.argv) > 3 and sys.argv[3] == 'homun': NUEVOS = []
+if len(sys.argv) > 3 and sys.argv[3] == 'arq': NUEVOS = ARQ
 f, _, ents = indice(GRF)
 pd = lambda l: [l[i:i + 8] for i in range(0, len(l) // 8 * 8, 8)]
 p = os.path.join(WWW, 'js/sprites-datos.js'); t = open(p, encoding='utf-8').read()
