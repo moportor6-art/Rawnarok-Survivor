@@ -25,7 +25,16 @@ const UI = (() => {
     const pj = GUARDADO.pj, recs = leerRecords(), ganados = MUNDOS.filter(m => recs[m.id] && recs[m.id].gano).length;
     $('record').textContent = pj ? `${pj.apariencia.nombre} · Mundos superados: ${ganados} / ${MUNDOS.length}` : '';
   }
-  function empezar() { seleccion(() => aCiudad('prontera')); }
+  function empezar() { seleccion(() => { aCiudad('prontera'); ofrecerSalida(); }); }
+  // 0.41: salida guardada («Guardar y salir»): se ofrece al entrar a la ciudad con ese personaje y desde el Guardián de los Mundos
+  function ofrecerSalida() {
+    const pj = GUARDADO.pj, s = pj && pj.salida; if (!G || !G.ciudad || !s) return;
+    const w = MUNDOS.find(m => m.id === s.mapa), m = Math.floor(s.t / 60), seg = String(Math.floor(s.t % 60)).padStart(2, '0');
+    PANEL.abrir({ titulo: 'Salida guardada', sprite: 'npc_4_m_job_wizard', texto: `Dejaste una salida a medias en ${w ? w.nombre : s.mapa}: minuto ${m}:${seg}, nivel de salida ${s.P.nivel}, ${Math.floor(s.zeny).toLocaleString('es-MX')} zeny ganados. ¿La continúas?`,
+      opciones: [{ txt: 'Continuar salida', fn: () => { PANEL.cerrar(); if (continuarSalida()) { ver(null); AUDIO.tema(G.mundo.bgm); } } },
+                 { txt: 'Descartarla', fn: () => { pj.salida = null; GUARDADO.guardar(); PANEL.cerrar(); } }], cerrar: 'Más tarde' });
+  }
+  function guardarYSalir() { if (guardarSalida()) menu(); }
   // ---- Ciudad y mundos (0.10.2) ----
   function aCiudad(id = 'prontera', llegada = null, msg = null) {
     entrarCiudad(id, llegada); ver(null); AUDIO.tema(G.mundo.bgm);
@@ -288,6 +297,7 @@ const UI = (() => {
     pintarPausa();
     $('p-mundos').style.display = G.ciudad ? '' : 'none';
     $('p-salir').textContent = G.ciudad ? 'Menú principal' : 'Abandonar';
+    $('p-guardar').style.display = G.ciudad || G.sinred ? 'none' : '';
     ver('pausa');
   }
   function pintarPausa() {
@@ -645,10 +655,11 @@ const UI = (() => {
   $('h-pausa').onclick = pausa;
   $('p-seguir').onclick = pausa;
   $('p-salir').onclick = menu;
+  $('p-guardar').onclick = guardarYSalir;
   $('p-mundos').onclick = () => { if (G && G.ciudad) mundos(); };
   $('f-otra').onclick = () => aCiudad('prontera', 'llegada_sur');
   $('mundos-volver').onclick = () => { if (G && G.ciudad) { G.modal = null; G.pausa = false; ver(null); } else menu(); };
   $('f-menu').onclick = menu;
 
-  return { menu, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, kafraDe, estilista, opciones, volverOpciones, seleccion, aCiudad, irAMundo };
+  return { menu, ofrecerSalida, guardarYSalir, pausa, subida, cambioClase, fin, hud, ver, crear, mundos, jugarEn, kafra, kafraDe, estilista, opciones, volverOpciones, seleccion, aCiudad, irAMundo };
 })();

@@ -460,6 +460,28 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       return { n, libres: pj.skillPoints, gastado, tabs };
     });
     if (sk.n < 1 || sk.libres !== 0 || sk.gastado < 1 || sk.tabs.join() !== 'Subir Auto,Subir Manual') throw new Error('Skill Auto mal: ' + JSON.stringify(sk));
+    // 0.41: guardar partida y salir, y continuar la salida
+    await page.evaluate(() => { OPC.poner('reiniciar', false); UI.jugarEn('prt_fild08'); });
+    await page.waitForFunction(() => G && G.mapa === 'prt_fild08' && MAPA.listo && !G.ciudad, null, { timeout: 60000 });
+    const gs = await page.evaluate(async () => {
+      for (let i = 0; i < 300; i++) { G.P.vida = G.D.vidaMax; actualizar(1 / 30); while (G.modal === 'subir') document.querySelector('#subir-ops button').click(); }
+      G.P.cartas.poring = 2; G.zeny = 1234; const t0 = G.t, nv = G.P.nivel;
+      UI.pausa(); const visible = document.getElementById('p-guardar').style.display !== 'none'; document.getElementById('p-guardar').click();
+      const s = GUARDADO.pj.salida;
+      return { visible, guardada: !!s && s.t === t0 && s.zeny === 1234, t0, nv };
+    });
+    await page.evaluate(() => { UI.aCiudad('prontera'); });
+    const gc = await page.evaluate(() => {
+      const r = {}; UI.ofrecerSalida(); r.oferta = document.getElementById('pn-titulo').textContent === 'Salida guardada';
+      [...document.querySelectorAll('#pn-pie button')].find(b => b.textContent === 'Continuar salida').click();
+      r.mapa = G.mapa; r.t = Math.round(G.t); r.zeny = G.zeny; r.poring = G.P.cartas.poring; r.nivel = G.P.nivel; r.quedo = !!GUARDADO.pj.salida;
+      for (let i = 0; i < 90; i++) actualizar(1 / 30);
+      r.sigue = G.t > 8 && !G.ciudad;
+      UI.jugarEn('prt_fild08'); r.descarta = !GUARDADO.pj.salida;
+      return r;
+    });
+    console.log('   ', JSON.stringify({ gs, gc }));
+    if (!gs.visible || !gs.guardada || !gc.oferta || gc.mapa !== 'prt_fild08' || Math.abs(gc.t - gs.t0) > 1 || gc.zeny !== 1234 || gc.poring !== 2 || gc.nivel !== gs.nv || gc.quedo || !gc.sigue || !gc.descarta) throw new Error('guardar y salir mal: ' + JSON.stringify({ gs, gc }));
     // 0.39: cada salida empieza de cero (se conserva el equipo)
     const rr = await page.evaluate(() => {
       const pj = GUARDADO.pj, ant = JSON.stringify([pj.class, pj.baseLevel, pj.exp, pj.jobLevel, pj.jobExp, pj.stats, pj.statPoints, pj.skills, pj.skillPoints]); pj.class = 'mage'; pj.baseLevel = 30; pj.jobLevel = 25; pj.skills = { firebolt: 3 }; pj.skillPoints = 4; pj.inventory.push(EQUIPO.nuevo(1101));

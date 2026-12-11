@@ -14,7 +14,8 @@ function efecto(id, x, y, esc = 1) {
   return true;
 }
 
-function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
+function nuevaPartida(mapa = 'prt_fild08', llegada = null, reanuda = false) {
+  if (!reanuda && GUARDADO.pj && GUARDADO.pj.salida && !CIUDADES[mapa]) { GUARDADO.pj.salida = null; GUARDADO.guardar(); }   // 0.41: empezar otra salida descarta la guardada
   G = {
     t: 0, muertes: 0, pausa: false, fin: null, modal: null, pendientes: 0, cofres: [], mald: 0, cambioClase: false,
     P: { x: 0, y: 0, vida: 100, clase: 'novice', nivel: 1, exp: 0, expSig: 6, dx: 0, dy: 1, inv: 0, anda: 0, golpe: 0,
@@ -51,6 +52,34 @@ function nuevaPartida(mapa = 'prt_fild08', llegada = null) {
   if (G.mascota) { G.mascota.x = G.P.x - 20; G.mascota.y = G.P.y + 10; }
 }
 
+// ---- 0.41: guardar partida y salir / continuar la salida guardada del personaje ----
+// Se guarda lo esencial de la salida (reloj, posición, vida/SP, nivel de salida, habilidades, cartas, atributos, zeny, jefes ya vistos); los monstruos reaparecen según el reloj.
+function guardarSalida() {
+  const pj = GUARDADO.pj; if (!G || !pj || G.ciudad || G.fin || G.sinred) return false;
+  const P = G.P;
+  pj.salida = {
+    mapa: G.mapa, t: G.t, muertes: G.muertes, zeny: G.zeny, ciclo: G.ciclo, jefesHechos: G.jefesHechos, mvps: G.mvps || 0, mald: G.mald, destierros: G.destierros, desterradas: [...G.desterradas],
+    rerolls: G.rerolls, revivir: G.revivir, combos: [...G.combos],
+    P: { x: P.x, y: P.y, vida: P.vida, sp: P.sp, nivel: P.nivel, exp: P.exp, expSig: P.expSig, attr: Object.assign({}, P.attr), habs: Object.assign({}, P.habs), cartas: Object.assign({}, P.cartas) },
+    fecha: Date.now(),
+  };
+  GUARDADO.guardar(); return true;
+}
+function continuarSalida() {
+  const pj = GUARDADO.pj, s = pj && pj.salida; if (!s || !MUNDOS.find(m => m.id === s.mapa)) { if (pj) pj.salida = null; return false; }
+  nuevaPartida(s.mapa, null, true);
+  Object.assign(G, { t: s.t, muertes: s.muertes, zeny: s.zeny, ciclo: s.ciclo, jefesHechos: s.jefesHechos, mvps: s.mvps, mald: s.mald, destierros: s.destierros, desterradas: new Set(s.desterradas), rerolls: s.rerolls, revivir: s.revivir, combos: new Set(s.combos) });
+  Object.assign(G.P, { nivel: s.P.nivel, exp: s.P.exp, expSig: s.P.expSig, attr: Object.assign({}, s.P.attr), habs: Object.assign({}, s.P.habs), cartas: Object.assign({}, s.P.cartas) });
+  const ps = G.mundo.pisos;
+  if (ps) { const tc = G.t - G.ciclo * DURACION; let i = 0; ps.forEach((p, k) => { if (tc >= p.desde) i = k; }); G.piso = i; MAPA.cargar(ps[i].mapa); }
+  recalcular();
+  if (MAPA.libre(s.P.x, s.P.y)) { G.P.x = s.P.x; G.P.y = s.P.y; }
+  G.P.vida = Math.min(G.D.vidaMax, Math.max(1, s.P.vida)); G.P.sp = Math.min(G.D.spMax, s.P.sp === undefined ? G.D.spMax : s.P.sp);
+  if (G.mascota) { G.mascota.x = G.P.x - 20; G.mascota.y = G.P.y + 10; }
+  pj.salida = null; GUARDADO.guardar();
+  G.aviso = { txt: 'Salida retomada: ' + G.mundo.nombre, t: 3, chico: true };
+  return true;
+}
 // ---- Ciudad (0.10.2): zona segura, sin monstruos ni habilidades; las puertas llevan a los mundos ----
 function entrarCiudad(id = 'prontera', llegada = null) {
   const C = CIUDADES[id];

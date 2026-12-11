@@ -301,7 +301,7 @@ const NPC = (() => {
           c.appendChild(f);
         }
       },
-      opciones: [{ txt: pend.length ? `Cobrar premios (${pend.length}) · +${pend.reduce((s, m) => s + premio(m), 0).toLocaleString('es-MX')} z` : 'Sin premios por cobrar', off: !pend.length, fn: () => {
+      opciones: [...(pj.salida ? [{ txt: '▶ Continuar salida guardada', fn: () => { PANEL.cerrar(); UI.ofrecerSalida(); } }] : []), { txt: pend.length ? `Cobrar premios (${pend.length}) · +${pend.reduce((s, m) => s + premio(m), 0).toLocaleString('es-MX')} z` : 'Sin premios por cobrar', off: !pend.length, fn: () => {
         const tot = pend.reduce((s, m) => s + premio(m), 0); for (const m of pend) g.cobrado[m.id] = true;
         CUENTA.datos.zeny += tot; GUARDADO.guardar(); if (typeof AUDIO !== 'undefined') AUDIO.sfx('ef_coin.wav', 0.9);
         PANEL.cerrar(); guardian(n, base);
