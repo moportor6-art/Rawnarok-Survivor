@@ -777,7 +777,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });
     await page.waitForFunction(() => MAPA.listo && G && !G.ciudad && G.t > 0.2, null, { timeout: 60000 });
     const r = await page.evaluate(() => {
-      const o = { mvps: Object.keys(COMBATE.ATQ).length, ataques: 0, avisos: 0, danio: 0, invocados: 0, proy: 0 };
+      const o = { mvps: Object.keys(COMBATE.ATQ).filter(k => MONSTRUOS[k] && MONSTRUOS[k].mvp).length, normales: Object.keys(COMBATE.ATQ).filter(k => MONSTRUOS[k] && !MONSTRUOS[k].mvp).length, ataques: 0, avisos: 0, danio: 0, invocados: 0, proy: 0 };
       G.D.esquiva = 0; G.P.inv = 0; G.revivir = 9; G.P.vida = G.D.vidaMax = 1e6;
       for (const id of Object.keys(COMBATE.ATQ)) {
         const e = crearMonstruo(id); if (!e) continue; e.x = G.P.x + 80; e.y = G.P.y;
@@ -795,7 +795,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       G.P.est = {}; G.enemigos = G.enemigos.filter(e => e.vida > 0);
       return o;
     });
-    if (r.mvps !== 13 || r.ataques < 26 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
+    if (r.mvps !== 13 || r.normales < 28 || r.ataques < 60 || r.avisos < 20 || !(r.danio > 0) || r.invocados < 8 || r.proy < 20) throw new Error('ataques de MVP mal: ' + JSON.stringify(r));
     await page.screenshot({ path: `${OUT}/16-mvp-ataques.png` });
   });
   await paso('logros: contadores, desbloqueo, aviso y ventana', async () => {

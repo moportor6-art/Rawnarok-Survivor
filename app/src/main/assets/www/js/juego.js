@@ -519,7 +519,7 @@ function actualizar(dt) {
     if (e.veneno) { e.veneno.t -= dt; e.vida -= e.veneno.dps * dt; if (e.vida <= 0) { morir(e); continue; } if (e.veneno.t <= 0) e.veneno = null; }
     e.golpe -= dt; e.lento -= dt; e.anim += dt; e.ataca -= dt;
     if (e.aturdido > 0) { e.aturdido -= dt; continue; }   // aturdido: ni se mueve ni ataca
-    if (e.m.mvp && COMBATE.mvp(e, dt)) continue;           // ataques de MVP (0.14.2)
+    if ((e.m.mvp || COMBATE.ATQ[e.spr]) && COMBATE.mvp(e, dt)) continue;           // ataques de MVP (0.14.2)
     const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy) || 1;
     if ((e.duel || e.sitio) && SINRED.paso(e, dt, d, dx, dy)) continue;   // 0.27: jugadores de IA y atacantes del Emperium
     if (typeof COMP !== 'undefined' && COMP.paso(e, dt, d, dx, dy)) continue;   // 0.19: pasivos, huidas, invocadores y ladrones
