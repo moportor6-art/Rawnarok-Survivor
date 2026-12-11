@@ -57,6 +57,12 @@ const RENDER = (() => {
   for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = srcEf(id); if (EF[id].pag > 1) PAG_EF[id] = Array.from({ length: EF[id].pag - 1 }, (_, k) => Object.assign(new Image(), { src: srcPag(id, k + 1) })); }
   const zEf = im => (im.src.indexOf('/assets/hd/') >= 0 ? 2 : 1);   // 0.39: la hoja ampliada 2× usa los mismos cuadros multiplicados por 2
   if (typeof OPC !== 'undefined') OPC.alCambiar(k => { if (k === 'calidadImg') for (const id in EF) { const n = srcEf(id); if (!HOJAS_EF[id].src.endsWith(n)) HOJAS_EF[id].src = n; (PAG_EF[id] || []).forEach((im, j) => { const m = srcPag(id, j + 1); if (!im.src.endsWith(m)) im.src = m; }); } });
+  function areaEf(f) {   // superficie en pantalla (px²) del cuadro actual de un efecto
+    const D = EF[f.ef]; if (!D) return 0;
+    const q = D.cuadros[Math.min(D.cuadros.length - 1, Math.max(0, Math.floor((f.d - f.t) * 1000 / D.ms)))];
+    if (!q || q[2] <= 1) return 0;
+    const k = E * f.esc * esc; return q[2] * k * q[3] * k;
+  }
   function cuadroEf(id, t, x, y, esc, bucle) {
     const D = EF[id];
     if (!D) return false;
@@ -352,7 +358,7 @@ const RENDER = (() => {
   }
 
   function efecto(f) {
-    if (f.tipo === 'ro') { cuadroEf(f.ef, f.d - f.t, f.x, f.y, f.esc, false); return; }
+    if (f.tipo === 'ro') { if (!f.omitir) cuadroEf(f.ef, f.d - f.t, f.x, f.y, f.esc, false); return; }
     const k = f.t / f.d;
     if (f.tipo === 'circulo') {   // círculo mágico al lanzar una habilidad de área: crece y se desvanece
       const k = 1 - f.t / f.d; circuloMagico(f.x, f.y, f.r * (0.55 + k * 0.5), f.color, G.t * 3, 0.5 * (1 - k * k)); return;
@@ -494,6 +500,12 @@ const RENDER = (() => {
         ctx.fillStyle = p.color; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(p.x - p.vx * 0.03, p.y - p.vy * 0.03, p.r * 1.7, 0, 7); ctx.fill();
         ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
       }
+    }
+    // 0.52: tope de superficie de efectos aditivos por cuadro (varios Storm Gust/Meteor/Lord evolucionados a la vez llenaban la pantalla 6-8 veces y bajaban a 12 FPS): se atienden primero los más nuevos
+    const tope = W * H * 2.2 * (window.FXESC || 1); let presup = tope;
+    for (let i = G.fx.length - 1; i >= 0; i--) {
+      const f = G.fx[i]; if (f.tipo !== 'ro') continue;
+      const a = areaEf(f); if (a > presup && presup < tope) f.omitir = true; else { f.omitir = false; presup -= a; }
     }
     for (const f of G.fx) efecto(f);
     if (G.clasico && !G.sinred) {   // 0.29: marca del destino y anillo del objetivo

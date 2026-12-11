@@ -10,7 +10,12 @@ function bucle(ahora) {
   const dt = Math.min(0.05, (ahora - ultimoT) / 1000);
   ultimoT = ahora;
   fpsN++;
-  if (ahora - fpsT >= 500) { fpsCaja.textContent = Math.round(fpsN * 1000 / (ahora - fpsT)) + ' FPS'; fpsN = 0; fpsT = ahora; }
+  if (ahora - fpsT >= 500) {
+    const fps = fpsN * 1000 / (ahora - fpsT); fpsCaja.textContent = Math.round(fps) + ' FPS'; fpsN = 0; fpsT = ahora;
+    // 0.52: si la pantalla se llena de efectos y los FPS caen, se reduce solo la superficie de efectos aditivos que se dibuja (el daño no cambia); al recuperarse vuelve a subir
+    const meta = lim || 60;   // por debajo de ~50 FPS (o 25 con el límite en 30) empieza a recortar
+    if (G && !G.pausa && !document.hidden) window.FXESC = fps < meta * 0.6 ? Math.max(0.2, (window.FXESC || 1) * 0.7) : fps < meta * 0.85 ? Math.max(0.2, (window.FXESC || 1) * 0.9) : Math.min(1, (window.FXESC || 1) + 0.1);
+  }
   fpsCaja.style.display = OPC.datos.verFps ? 'block' : 'none';
   if (G && !G.pausa && !G.fin && !G.modal && MAPA.listo) {   // espera a que el mapa termine de cargar
     const n = G.ciudad ? 1 : (G.velJuego || 1);   // 0.51: x2/x4/x5/x10 = varios pasos de simulación por cuadro (mismo dt, nada se salta)

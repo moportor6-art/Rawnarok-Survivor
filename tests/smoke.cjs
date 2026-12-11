@@ -1775,6 +1775,13 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     return r;
   });
   if (e52.multi.length < 9 || !e52.multi.includes('stormgust') || e52.cargadas < 14 || e52.grandes) throw new Error('0.52 efectos en varias hojas mal: ' + JSON.stringify(e52));
+  const p52 = await page.evaluate(async () => {   // 0.52: tope de superficie de efectos por cuadro
+    G.fx.length = 0; for (let i = 0; i < 40; i++) efecto('stormgust', G.P.x + i * 5, G.P.y, 4);
+    for (const f of G.fx) f.t = f.d * 0.45;   // a mitad de la animación (al principio los cuadros son vacíos)
+    window.FXESC = 1; const t0 = performance.now(); for (let i = 0; i < 20; i++) RENDER.dibujar(); const ms = (performance.now() - t0) / 20;
+    const omitidos = G.fx.filter(f => f.omitir).length; G.fx.length = 0; return { omitidos, ms };
+  });
+  if (p52.omitidos < 20) throw new Error('0.52 tope de efectos mal: ' + JSON.stringify(p52));
   console.log('ok · 0.52: efectos largos en hojas de 2048 (Storm Gust y otros 11)');
   console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger y botones de velocidad');
   await browser.close();
