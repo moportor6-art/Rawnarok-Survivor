@@ -54,11 +54,13 @@ const EQUIPO = (() => {
   // ---- Reglas de uso ----
   function puedeBase(id, clase, nivel) {
     const d = def(id);
-    if (nivel < d.lv) return { ok: false, motivo: `Nivel base ${d.lv}` };
+    if (nivel < d.lv) return { ok: false, motivo: `Nivel base ${d.lv} (o nivel de salida ${Math.ceil(d.lv / 0.8)})` };
     if (d.j && !d.j.includes(claveClase(clase))) return { ok: false, motivo: 'Tu clase no puede usarlo' };
     return { ok: true };
   }
-  const puede = it => { const p = pj(); return puedeBase(it.id, p ? p.class : 'novice', nivelBase()); };
+  // 0.54.2: el nivel base solo sube hasta ~50 en una salida, y las piezas del servidor piden 99: cuenta también el nivel de salida (80%): el de la salida en curso o el mejor que hayas alcanzado
+  const nivelUso = () => { const p = pj(); return Math.max(nivelBase(), G && !G.ciudad && G.P ? Math.floor(G.P.nivel * 0.8) : 0, p ? Math.floor((p.nivelMax || 0) * 0.8) : 0); };
+  const puede = it => { const p = pj(); return puedeBase(it.id, p ? p.class : 'novice', nivelUso()); };
   const carta = id => CARTAS[id] || (typeof CARTAS_EQ !== 'undefined' ? CARTAS_EQ[id] : null);   // 0.33: cartas de equipo del servidor
   const hechos = it => !!def(it.id);
   // 0.19: prefijo (1ª carta) y sufijo (2ª carta) según las cartas insertadas

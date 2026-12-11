@@ -1022,6 +1022,7 @@ function registrarRecord(supero) {
   recs[G.mapa] = Object.assign({}, r, { mvps: (r.mvps || 0) + (G.mvps - (G.mvpsReg || 0)), gano: !!(supero || r.gano) },
     nuevo ? { t: G.t, nivel: G.P.nivel, clase: G.P.clase, muertes: G.muertes } : {});
   G.mvpsReg = G.mvps;
+  if (GUARDADO.pj) GUARDADO.pj.nivelMax = Math.max(GUARDADO.pj.nivelMax || 0, G.P.nivel);   // 0.54.2: sirve para poder equipar piezas de nivel alto
   if (GUARDADO.pj) { GUARDADO.pj.records = recs; GUARDADO.guardar(); }
   return nuevo;
 }
