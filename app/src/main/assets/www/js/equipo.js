@@ -24,6 +24,7 @@ const EQUIPO = (() => {
   const def = id => ITEMS_EQ[id];
   const fmt = n => Math.floor(n).toLocaleString('es-MX');
   const claveClase = c => TRANS[c] || c;
+  const venta = id => Math.floor(precio(id) * (id >= 100000 ? 0.04 : 0.25));   // 0.54.1: lo que te pagan por una pieza (las del servidor valían ~30 mil z cada una y rompían la economía)
   const precio = id => Math.max(5, Math.round(def(id).p * 0.3));   // los precios de rAthena × 0.3 (aquí el zeny rinde menos que en RO)
   const nuevo = id => ({ id, r: 0, c: [] });
   const aviso = (t, s = 2) => { if (G) G.aviso = { txt: t, t: s, chico: true }; };
@@ -157,7 +158,7 @@ const EQUIPO = (() => {
   }
   function recibir(id) {   // recoger del suelo: a la mochila (o se vende solo si está llena)
     const p = asegurar(), d = def(id);
-    if (p.inventory.length >= MAX_MOCHILA) { if (G) G.zeny += Math.floor(precio(id) / 2); return false; }
+    if (p.inventory.length >= MAX_MOCHILA) { if (G) G.zeny += venta(id); return false; }
     p.inventory.push(nuevo(id)); return d;
   }
 
@@ -256,7 +257,7 @@ const EQUIPO = (() => {
     }
     return new Set(Object.values(mejor));
   }
-  const valorVenta = it => Math.floor(precio(it.id) / 2) + it.r * 40;
+  const valorVenta = it => venta(it.id) + it.r * 20;
   function planVenta(plan = planMejor()) {   // piezas de la mochila que sobran (las que el plan pondría no se tocan)
     const p = pj(), puestas = new Set(Object.values(plan.E).filter(Boolean)), fut = futuras();
     return p.inventory.filter(it => hechos(it) && !puestas.has(it) && !valiosa(it) && !fut.has(it));
@@ -424,7 +425,7 @@ const EQUIPO = (() => {
     const p = asegurar(), lista = STOCK[kind].filter(id => def(id));
     if (!tiendaFiltro || tiendaFiltro === 'vender') { /* todas */ }
     const repintar2 = () => { PANEL.cerrar(); tienda(n, kind); };
-    PANEL.abrir({ titulo: `${TITULO[kind]} · ${fmt(CUENTA.datos.zeny)} z`, sprite: n && n.sprite, texto: 'Pagas con tu zeny guardado. Vender te da la mitad del precio.', cuerpo: c => {
+    PANEL.abrir({ titulo: `${TITULO[kind]} · ${fmt(CUENTA.datos.zeny)} z`, sprite: n && n.sprite, texto: 'Pagas con tu zeny guardado. Vender te da solo una parte del valor.', cuerpo: c => {
       const tabs = document.createElement('div'); tabs.className = 'eq-tabs';
       const subs = kind === 'armas' ? [...new Set(lista.map(id => def(id).s))] : kind === 'armaduras' ? ['escudo', 'armadura', 'capa', 'zapatos'] : ['sombrero', 'acc'];
       const nombreSub = k => SUB[k] || TIPO[k] || k;
@@ -434,7 +435,7 @@ const EQUIPO = (() => {
       const l = document.createElement('div'); l.className = 'lista-inv'; c.appendChild(l);
       if (tiendaFiltro === 'vender') {
         if (!p.inventory.length) l.innerHTML = '<div class="k-txt" style="padding:8px">No llevas nada para vender en la mochila.</div>';
-        p.inventory.forEach((it, i) => { if (hechos(it)) { const v = Math.floor(precio(it.id) / 2) + it.r * 40; fila(l, it, descr(it), [[`Vender ${fmt(v)} z`, () => { p.inventory.splice(i, 1); CUENTA.datos.zeny += v; GUARDADO.guardar(); AUDIO.sfx('ef_coin.wav', 0.8); repintar2(); }]]); } });
+        p.inventory.forEach((it, i) => { if (hechos(it)) { const v = valorVenta(it); fila(l, it, descr(it), [[`Vender ${fmt(v)} z`, () => { p.inventory.splice(i, 1); CUENTA.datos.zeny += v; GUARDADO.guardar(); AUDIO.sfx('ef_coin.wav', 0.8); repintar2(); }]]); } });
         return;
       }
       for (const id of lista.filter(id => (kind === 'armas' ? def(id).s : def(id).t) === tiendaFiltro).sort((a, b) => def(a).p - def(b).p)) {

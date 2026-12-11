@@ -6,7 +6,7 @@ const ARTE = (() => {
   const pj = () => GUARDADO.pj;
   const fmt = n => Math.floor(n).toLocaleString('es-MX');
   // Materiales comunes: % por monstruo muerto. auto = va directo a tu bolsa (sin botín en el suelo para no llenar la pantalla)
-  const COMUN = { 1002: { p: 1.5, auto: 1 }, 998: { p: 0.8, auto: 1 }, 1003: { p: 0.8, auto: 1 }, 999: { p: 0.25 }, 984: { p: 0.12 }, 985: { p: 0.12 }, 1000: { p: 0.05 }, 991: { p: 0.05 }, 1001: { p: 0.05 } };
+  const COMUN = { 1002: { p: 0.35, auto: 1 }, 998: { p: 0.15, auto: 1 }, 1003: { p: 0.15, auto: 1 }, 999: { p: 0.06 }, 984: { p: 0.03 }, 985: { p: 0.03 }, 1000: { p: 0.012 }, 991: { p: 0.012 }, 1001: { p: 0.012 } };
   const CATS = [['arma', 'Armas'], ['armadura', 'Armaduras'], ['escudo', 'Escudos'], ['capa', 'Capas'], ['zapatos', 'Zapatos'], ['sombrero', 'Sombreros'], ['acc', 'Accesorios']];
   const mat = id => (typeof MATERIALES !== 'undefined' && MATERIALES[id]) || { n: '#' + id };
   const bolsa = () => { const p = pj(); return p ? (p.materiales || (p.materiales = {})) : {}; };

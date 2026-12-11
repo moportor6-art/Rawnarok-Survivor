@@ -90,6 +90,18 @@ const INV = (() => {
     PANEL.abrir({ titulo: `Inventario · ${fmt(CUENTA.datos.zeny)} z`, texto: '', cuerpo: c => {
       c.classList.add('lista-inv');
       for (const id of ORDEN) fila(c, id, { txt: 'Usar', off: cant(id) < 1 }, () => { usar(id); if (G && G.modal === 'panel') repintar(); }, ITEMS[id].tecla);
+      if (typeof ARTE !== 'undefined') {   // 0.54.1: materiales de artesanía (no se venden; sirven para el Herrero de leyendas)
+        const b = ARTE.bolsa(), ids = Object.keys(b).filter(i => b[i] > 0).sort((x, y) => x - y);
+        if (ids.length) {
+          const t = document.createElement('div'); t.className = 'k-txt'; t.style.cssText = 'padding:8px 4px 2px;font-weight:bold'; t.textContent = 'Materiales (no se venden)'; c.appendChild(t);
+          for (const id of ids) {
+            const d = document.createElement('div'); d.className = 'k-fila';
+            d.innerHTML = `<img class="inv-ico" src="assets/ui/items/mat/${id}.png" alt=""><div class="k-txt"><b></b><br><span></span></div>`;
+            d.querySelector('b').textContent = `${ARTE.mat(id).n} ×${b[id]}`; d.querySelector('span').textContent = 'Material de artesanía: se gasta en el Herrero de leyendas.';
+            c.appendChild(d);
+          }
+        }
+      }
     } });
   }
   function tienda(n) {
