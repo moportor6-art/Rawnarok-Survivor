@@ -155,7 +155,7 @@ function recalcular() {
   const antes = G.D ? G.D.vidaMax : 0, defTotal = (m.def || 0) + a.vit * 0.5;
   G.D = {
     a,
-    fis: 1 + a.str * 0.03 + a.dex * 0.02 + (m.danoFis || 0) + (m.dano || 0),
+    fis: 1 + a.str * 0.03 + a.dex * 0.03 + (m.danoFis || 0) + (m.dano || 0),
     mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.dano || 0),
     cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
@@ -168,7 +168,7 @@ function recalcular() {
     area: 1 + a.int * 0.02 + (m.area || 0),
     velProy: 1 + a.dex * 0.03 + (m.velProy || 0),
     crit: Math.min(0.75, 0.03 + a.luk * 0.015 + (m.crit || 0)),
-    esquiva: Math.min(0.5, m.esquiva || 0),
+    esquiva: Math.min(0.5, (m.esquiva || 0) + a.agi * 0.003),   // 0.44: AGI da esquiva (Flee), como en RO
     iman: 55 * (1 + (m.iman || 0)),
     botin: 1 + (m.botin || 0),
     doble: Math.min(0.8, m.doble || 0),
