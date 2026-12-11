@@ -127,7 +127,7 @@ const EQUIPO = (() => {
   function costoRefino(slot) {
     const p = pj(), it = p && p.equipment[slot]; if (!it) return 0;
     const d = def(it.id), mult = d.t === 'arma' ? [0, 1, 1.6, 2.6, 4][Math.min(4, d.w)] : 0.6;
-    return Math.round(400 * Math.pow(it.r + 1, 1.8) * mult);
+    return Math.round(650 * Math.pow(it.r + 1, 1.9) * mult);   // 0.54: refinar cuesta ~2× más
   }
   function refinar(slot) {
     const p = asegurar(), it = p.equipment[slot];
@@ -403,6 +403,21 @@ const EQUIPO = (() => {
     armaduras: [2101, 2103, 2105, 2107, 2301, 2303, 2305, 2307, 2309, 2311, 2312, 2314, 2316, 2319, 2320, 2321, 2323, 2325, 2327, 2328, 2330, 2332, 2334, 2335, 2337, 2401, 2403, 2405, 2407, 2409, 2413, 2415, 2501, 2503, 2505],
     sombreros: [2201, 2203, 2205, 2208, 2210, 2211, 2213, 2214, 2215, 2216, 2218, 2220, 2222, 2224, 2226, 2228, 2230, 2232, 2234, 2240, 2249, 2250, 2601, 2602, 2603, 2604, 2605, 2607, 2608, 2610, 2611, 2615, 2616],
   };
+  // 0.54: tandas nuevas. Las piezas originales de RO que no tenían ruta: las de precio normal entran a las tiendas; las que en RO son de misión o de MVP (precio simbólico)
+  // caen de los jefes y MVP, de los más flojos a los más duros según su nivel.
+  (function () {
+    const ya = new Set(); for (const k in STOCK) STOCK[k].forEach(i => ya.add(i)); for (const s in DROPS_EQ) DROPS_EQ[s].forEach(x => ya.add(x[0]));
+    const raros = [];
+    for (const k of Object.keys(ITEMS_EQ).map(Number).sort((a, b) => a - b)) {
+      const d = ITEMS_EQ[k]; if (k >= 100000 || ya.has(k) || !d.n) continue;
+      if (d.p > 100) STOCK[d.t === 'arma' ? 'armas' : d.t === 'sombrero' || d.t === 'acc' ? 'sombreros' : 'armaduras'].push(k);
+      else if (d.lv >= 20 && (d.a > 30 || d.d > 5 || d.mod) && !/^(Novice|Tourist)/.test(d.n)) raros.push(k);
+    }
+    if (typeof MONSTRUOS === 'undefined') return;
+    const js = Object.keys(MONSTRUOS).filter(k => MONSTRUOS[k].jefe && DROPS_EQ[k] !== undefined || MONSTRUOS[k].jefe).sort((a, b) => MONSTRUOS[a].exp - MONSTRUOS[b].exp);
+    raros.sort((a, b) => ITEMS_EQ[a].lv - ITEMS_EQ[b].lv);
+    raros.forEach((id, i) => { const j = js[Math.min(js.length - 1, Math.floor(i * js.length / raros.length))]; const sp = MONSTRUOS[j].spr || j; (DROPS_EQ[sp] || (DROPS_EQ[sp] = [])).push([id, MONSTRUOS[j].mvp ? 5 : 8]); });
+  })();
   const TITULO = { armas: 'Tienda de armas', armaduras: 'Tienda de armaduras', sombreros: 'Sombreros y accesorios' };
   let tiendaFiltro = '';
   function tienda(n, kind) {
@@ -423,7 +438,7 @@ const EQUIPO = (() => {
         return;
       }
       for (const id of lista.filter(id => (kind === 'armas' ? def(id).s : def(id).t) === tiendaFiltro).sort((a, b) => def(a).p - def(b).p)) {
-        const it = nuevo(id), pr = precio(id), ck = puede(it);
+        const it = nuevo(id), pr = precio(id) * 2, ck = puede(it);   // 0.54: comprar cuesta el doble del valor (vender sigue dando la mitad del valor)
         fila(l, it, descr(it) + (ck.ok ? '' : ' · ✖ ' + ck.motivo), [[`Comprar ${fmt(pr)} z`, () => {
           if (CUENTA.datos.zeny < pr) return aviso('No te alcanza el zeny');
           if (p.inventory.length >= MAX_MOCHILA) return aviso('La mochila está llena');

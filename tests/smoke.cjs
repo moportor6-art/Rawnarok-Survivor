@@ -1784,6 +1784,29 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   if (p52.omitidos < 20) throw new Error('0.52 tope de efectos mal: ' + JSON.stringify(p52));
   console.log('ok · 0.52: efectos largos en hojas de 2048 (Storm Gust y otros 11)');
   console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger y botones de velocidad');
+  const a54 = await page.evaluate(async () => {   // 0.54: herrero de artesanía, materiales, recetas y tandas de tiendas
+    const r = {}; const p = GUARDADO.pj;
+    r.npc = (await (await fetch('js/npc.js')).text()).includes("rol: 'artesano'");
+    r.recetas = ARTE.RECETAS.length; r.niveles = [1, 2, 3].every(n => ARTE.RECETAS.some(x => x.nivel === n));
+    r.sinDrop = ARTE.RECETAS.every(x => !Object.values(DROPS_EQ).some(l => l.some(q => q[0] === x.id)));
+    r.tienda = EQUIPO.STOCK.armas.length > 150 && EQUIPO.STOCK.armaduras.length > 70 && EQUIPO.STOCK.sombreros.length > 90;
+    const rc = ARTE.RECETAS.find(x => x.nivel === 1 && x.cat === 'arma');
+    p.materiales = {}; CUENTA.datos.zeny = 1e6; const n0 = p.inventory.length;
+    r.sinMats = ARTE.fabricar(rc) === false;
+    for (const [id, n] of rc.mats) ARTE.dar(id, n);
+    r.fabrica = ARTE.fabricar(rc) === true && p.inventory.length === n0 + 1 && p.inventory[p.inventory.length - 1].id === rc.id && ARTE.tiene(rc.mats[0][0]) === 0;
+    r.menu = (() => { ARTE.herrero({ sprite: 'npc_4_m_job_blacksmith' }); const ok = !!document.querySelector('#pn-cuerpo .k-fila'); PANEL.cerrar(); return ok; })();
+    // materiales como botín
+    p.materiales = {}; const sav = Math.random; Math.random = () => 0;   // fuerza todos los drops
+    const e = { x: 0, y: 0, id: 'baphomet', spr: 'baphomet', m: Object.assign({}, MONSTRUOS.baphomet) };
+    G.botin.length = 0; ARTE.soltar(e); Math.random = sav;
+    r.botinMat = G.botin.filter(b => b.tipo === 'mat').length; r.auto = Object.keys(p.materiales).length;
+    const b = G.botin.find(b => b.tipo === 'mat'); if (b) { ARTE.recoger(b); r.recogido = ARTE.tiene(b.id) >= 1; }
+    G.botin.length = 0; for (let i = 0; i < 60; i++) { G.botin.push({ x: G.P.x + i, y: G.P.y, tipo: 'mat', id: 984 }); } RENDER.dibujar(); G.botin.length = 0;
+    return r;
+  });
+  if (!a54.npc || a54.recetas < 100 || !a54.niveles || !a54.sinDrop || !a54.tienda || !a54.sinMats || !a54.fabrica || !a54.menu || a54.botinMat < 2 || !a54.auto || !a54.recogido) throw new Error('0.54 artesanía mal: ' + JSON.stringify(a54));
+  console.log('ok · 0.54: herrero de artesanía (' + a54.recetas + ' recetas), materiales de jefes y tandas de tiendas');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');

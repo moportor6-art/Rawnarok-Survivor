@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.53.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.54.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -42,6 +42,7 @@ app/src/main/assets/www/       el juego (se abre index.html)
   js/desbloqueos.js            DESB: mundos, ranuras y clases extra que se abren con logros, arcanas
   js/clases2.js                0.20/0.21: 2ª clases 2-2 (Cruzado, Sabio, Bardo, Monje, Pícaro, Alquimista) con sus trans, 5 clases extra y 41 habilidades nuevas
   js/clases3.js                0.36: 12 terceras clases (desde las trans, Job 40) con 48 habilidades nuevas; `TERCERA` = trans → tercera
+  js/artesania.js              ARTE (0.54): Herrero de leyendas, materiales (botín) y recetas de piezas únicas del servidor; datos en materiales-datos.js (GENERADO)
   js/monturas.js               MONT (0.24): Peco Peco, Carro, compañeros (Homúnculo, Lobo), Forja y Alquimia
   js/mundo.js                  MUNDO (0.25): hora del día, clima y elemento de cada mapa
   js/sinred.js                 SINRED (0.27): grupo de IA, Arena de duelos, defensa del Emperium (payg_cas01) y ranking local
@@ -124,6 +125,7 @@ El `data.grf` (4.5 GB) **no está en el repo** (el dueño lo entregó de nuevo e
 | `hacer_segador.py` | agrega el sprite del Segador (`wraith_dead`) a `sprites-datos.js` sin regenerar el resto |
 | `perfil.cjs` | perfila el dibujo: `node tools/perfil.cjs wizard 1500 pay_fild08` (ms por cuadro, drawImage por imagen, efectos) |
 | `jefes.cjs` | mide segundos para matar un jefe: `node tools/jefes.cjs wizard pay_fild08 baphomet 1500 2400` (el daño recibido sale inflado por el Segador; ojo: varía mucho entre corridas) |
+| `hacer_materiales.py` | 0.54: objetos Etc de rAthena (drops de jefes/MVP + comunes) + íconos del .grf → `js/materiales-datos.js` (MATERIALES, DROPS_MAT, JEFES_MAT) y `assets/ui/items/mat/` |
 | `vista.py` | vista previa de una hoja de sprites |
 
 Notas técnicas que costó descubrir:

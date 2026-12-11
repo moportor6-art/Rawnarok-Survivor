@@ -34,6 +34,7 @@ const NPC = (() => {
   // Servicios añadidos junto a la plaza (celdas de rAthena; se ajustan a la celda caminable más cercana)
   const EXTRA = [
     { nombre: 'Hollegren', sprite: 'npc_4_m_repair', c: [140, 194], rol: 'herrero', cat: 'Servicios', dir: 4 },
+    { nombre: 'Herrero de leyendas', sprite: 'npc_4_m_job_blacksmith', c: [132, 199], rol: 'artesano', cat: 'Servicios', dir: 4, esc: 1.2 },
     { nombre: 'Estilista', sprite: 'npc_4_m_barber', c: [148, 194], rol: 'estilista', cat: 'Servicios', dir: 4 },
     { nombre: 'Líder de aventureros', sprite: 'npc_4_m_job_hunter', c: [140, 202], rol: 'grupo', cat: 'Modo sin red', dir: 4 },
     { nombre: 'Maestro de la Arena', sprite: 'npc_4_m_job_knight2', c: [148, 202], rol: 'arena', cat: 'Modo sin red', dir: 4 },
@@ -198,6 +199,7 @@ const NPC = (() => {
           { txt: 'Almacén', fn: () => { PANEL.cerrar(); SERV.almacen(n); } },
           { txt: 'Guardar posición', fn: () => { SERV.guardarPosicion(); } },
         ] }));
+      case 'artesano': return ARTE.herrero(n);
       case 'montura': return MONT.criador(n);
       case 'alquimia': return MONT.alquimia(n);
       case 'herrero':

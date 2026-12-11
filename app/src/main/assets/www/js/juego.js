@@ -260,6 +260,7 @@ function morir(e) {
     else if (r < 0.009 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'iman' });
     else if (r < 0.0105 * k) G.botin.push({ x: e.x, y: e.y + 10, tipo: 'bomba' }); }
   EQUIPO.soltar(e);   // 0.12: equipo de rAthena
+  if (typeof ARTE !== 'undefined') ARTE.soltar(e);   // 0.54: materiales de artesanía
   SERV.alMatar(e);    // misiones del tablón
   if (typeof TEMPO !== 'undefined') TEMPO.alMatar(e);   // 0.28: fichas del evento
 }
@@ -706,6 +707,7 @@ function recoger(b) {
     const c = Math.round(G.D.vidaMax * 0.3); P.vida = Math.min(G.D.vidaMax, P.vida + c);
     G.textos.push({ x: P.x, y: P.y - 30, v: '+' + c, t: 0.9, cura: true });
   } else if (b.tipo === 'caja') G.cofres.push(b);   // 0.16.2: se abre cuando no hay otra ventana (premios múltiples)
+  else if (b.tipo === 'mat') ARTE.recoger(b);   // 0.54
   else if (b.tipo === 'equipo') {
     const d = EQUIPO.recibir(b.id);
     G.textos.push({ x: P.x, y: P.y - 62, v: '¡' + EQUIPO.def(b.id).n + (d ? '' : ' (vendido)') + '!', t: 1.6, hab: true });

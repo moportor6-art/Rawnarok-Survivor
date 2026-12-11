@@ -187,9 +187,9 @@ const SERV = (() => {
 
   // ================= Administrador de mercenarios (contrato de 3 salidas) =================
   const CONTRATOS = {
-    arquero: { nombre: 'Mercenario arquero', precio: 2500, mods: { dano: 0.12, crit: 0.03 }, desc: '+12% de daño y +3% de crítico.' },
-    lancero: { nombre: 'Mercenario lancero', precio: 3000, mods: { reduc: 0.08, vidaPct: 0.1 }, desc: '-8% de daño recibido y +10% de vida.' },
-    espadachin: { nombre: 'Mercenario espadachín', precio: 4000, mods: { dano: 0.18, aspd: 0.05 }, desc: '+18% de daño y +5% de velocidad de ataque.' },
+    arquero: { nombre: 'Mercenario arquero', precio: 5000, mods: { dano: 0.12, crit: 0.03 }, desc: '+12% de daño y +3% de crítico.' },
+    lancero: { nombre: 'Mercenario lancero', precio: 6000, mods: { reduc: 0.08, vidaPct: 0.1 }, desc: '-8% de daño recibido y +10% de vida.' },
+    espadachin: { nombre: 'Mercenario espadachín', precio: 8000, mods: { dano: 0.18, aspd: 0.05 }, desc: '+18% de daño y +5% de velocidad de ataque.' },
   };
   const SALIDAS_CONTRATO = 3;
   function mercenarios(n) {
