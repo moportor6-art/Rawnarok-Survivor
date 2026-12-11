@@ -141,7 +141,16 @@ const COMBATE = (() => {
                   goblin_archer: { rango: 280, cd: 1.8, mag: false, k: 1.0, color: '#d9c27a' }, kobold_archer: { rango: 280, cd: 1.7, mag: false, k: 1.0, color: '#d9c27a' },
                   raydric_archer: { rango: 300, cd: 1.6, mag: false, k: 1.1, color: '#c9b27a' }, wootan_shooter: { rango: 310, cd: 2.0, mag: false, k: 1.0, color: '#d9a27a', est: ['aturdir', 0.1] },
                   stone_shooter: { rango: 310, cd: 2.2, mag: false, k: 1.2, color: '#9a8a7a', est: ['aturdir', 0.15] }, gargoyle: { rango: 290, cd: 1.9, mag: false, k: 1.0, color: '#8aa0d0' },
-                  penomena: { rango: 220, cd: 2.0, mag: true, k: 0.9, color: '#9a5ad0', est: ['veneno', 0.3] }, evil_cloud_hermit: { rango: 330, cd: 2.4, mag: true, k: 1.0, color: '#b0b0c8' } };
+                  penomena: { rango: 220, cd: 2.0, mag: true, k: 0.9, color: '#9a5ad0', est: ['veneno', 0.3] }, evil_cloud_hermit: { rango: 330, cd: 2.4, mag: true, k: 1.0, color: '#b0b0c8' },
+                  // 0.47: resto de los de rango de rAthena
+                  mandragora: { rango: 140, cd: 2.0, mag: true, k: 0.9, color: '#7ac05a' }, hydra: { rango: 220, cd: 2.2, mag: true, k: 0.9, color: '#5aa0d0', est: ['veneno', 0.15] },
+                  rotar_zairo: { rango: 330, cd: 1.8, mag: false, k: 1.0, color: '#aac0e8' }, cruiser: { rango: 240, cd: 2.0, mag: false, k: 1.0, color: '#c0c0c8' },
+                  mole: { rango: 290, cd: 2.0, mag: false, k: 1.0, color: '#b09a7a' }, megalith: { rango: 300, cd: 2.4, mag: false, k: 1.3, color: '#a0a0a0', est: ['aturdir', 0.1] },
+                  antique_firelock: { rango: 340, cd: 2.2, mag: false, k: 1.3, color: '#e0d090' }, live_peach_tree: { rango: 230, cd: 2.2, mag: false, k: 1.0, color: '#e0a0a0' },
+                  parasite: { rango: 260, cd: 2.0, mag: true, k: 0.9, color: '#c070b0', est: ['veneno', 0.2] }, drosera: { rango: 230, cd: 2.0, mag: false, k: 1.0, color: '#80c060' },
+                  kavac: { rango: 290, cd: 1.8, mag: false, k: 1.2, color: '#a0c0f0' }, gazeti: { rango: 340, cd: 2.2, mag: true, k: 1.1, color: '#6ab0f0' },
+                  beholder: { rango: 200, cd: 2.2, mag: true, k: 1.2, color: '#c0a070' }, seeker: { rango: 200, cd: 2.2, mag: true, k: 1.2, color: '#a080d0' },
+                  nepenthes: { rango: 230, cd: 2.2, mag: true, k: 1.0, color: '#9060c0', est: ['veneno', 0.25] }, ragged_zombie: { rango: 290, cd: 2.2, mag: false, k: 1.2, color: '#a0b090' } };
   const rango = e => RANGO[e.spr] || null;
   function disparar(e, rg) {
     const P = G.P, a = Math.atan2(P.y - e.y, P.x - e.x), v = rg.mag ? 230 : 320;

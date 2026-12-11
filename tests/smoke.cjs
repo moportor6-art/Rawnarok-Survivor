@@ -775,7 +775,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   await paso('0.46: arqueros y magos nuevos disparan, tienen sprite y aparecen en sus mundos', async () => {
     const r = await page.evaluate(() => {
-      const ids = ['goblin_archer', 'kobold_archer', 'raydric_archer', 'wootan_shooter', 'stone_shooter', 'gargoyle', 'penomena', 'evil_cloud_hermit', 'dark_priest'], o = { sinSprite: [], sinRango: [], mundos: 0, disparo: 0 };
+      const ids = ['goblin_archer', 'kobold_archer', 'raydric_archer', 'wootan_shooter', 'stone_shooter', 'gargoyle', 'penomena', 'evil_cloud_hermit', 'dark_priest', 'mandragora', 'hydra', 'rotar_zairo', 'cruiser', 'mole', 'megalith', 'antique_firelock', 'live_peach_tree', 'parasite', 'drosera', 'kavac', 'gazeti', 'beholder', 'seeker', 'nepenthes', 'ragged_zombie'], o = { sinSprite: [], sinRango: [], mundos: 0, disparo: 0 };
       for (const id of ids) {
         if (!window.SPRITES || !SPRITES[id]) o.sinSprite.push(id);
         if (id !== 'dark_priest' && !COMBATE.RANGO[id]) o.sinRango.push(id);
@@ -786,7 +786,7 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
       e.vida = 0; G.proyMon = []; G.enemigos = G.enemigos.filter(x => x.vida > 0);
       return o;
     });
-    if (r.sinSprite.length || r.sinRango.length || r.mundos < 9 || r.disparo !== 1) throw new Error('0.46 mal: ' + JSON.stringify(r));
+    if (r.sinSprite.length || r.sinRango.length || r.mundos < 25 || r.disparo !== 1) throw new Error('0.46 mal: ' + JSON.stringify(r));
   });
   await paso('ataques de MVP: los 13 avisan, pegan, invocan y no rompen nada', async () => {
     await page.evaluate(() => { UI.irAMundo('prt_fild08'); });

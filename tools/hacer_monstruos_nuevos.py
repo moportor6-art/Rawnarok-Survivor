@@ -14,7 +14,9 @@ HOMUN = {'h_lif': 'homun/lif', 'h_amistr': 'homun/amistr', 'h_filir': 'homun/fil
 # 0.46: arqueros y magos de RO (`... arq`)
 ARQ = ['goblin_archer', 'kobold_archer', 'raydric_archer', 'wootan_shooter', 'stone_shooter', 'gargoyle', 'penomena', 'evil_cloud_hermit', 'dark_priest']
 if len(sys.argv) > 3 and sys.argv[3] == 'homun': NUEVOS = []
+ARQ2 = ['mandragora', 'hydra', 'rotar_zairo', 'cruiser', 'mole', 'megalith', 'antique_firelock', 'live_peach_tree', 'parasite', 'drosera', 'kavac', 'gazeti', 'beholder', 'seeker', 'nepenthes', 'ragged_zombie']   # 0.47: el resto de los de rango de rAthena
 if len(sys.argv) > 3 and sys.argv[3] == 'arq': NUEVOS = ARQ
+if len(sys.argv) > 3 and sys.argv[3] == 'arq2': NUEVOS = ARQ2
 f, _, ents = indice(GRF)
 pd = lambda l: [l[i:i + 8] for i in range(0, len(l) // 8 * 8, 8)]
 p = os.path.join(WWW, 'js/sprites-datos.js'); t = open(p, encoding='utf-8').read()
