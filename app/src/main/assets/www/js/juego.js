@@ -250,7 +250,7 @@ function morir(e) {
     if (e.m.mvp) { G.aviso = { txt: '¡MVP derrotado: ' + e.m.nombre + '!', t: 4 }; efecto('mvp', G.P.x, G.P.y, 0.7); AUDIO.sfx('st_mvp.wav', 0.8); }
   }
   G.botin.push({ x: e.x, y: e.y, tipo: 'exp', v: e.m.exp * D.botin * G.mundo.mult.exp * D.exp * recompMald() * (typeof MUNDO !== 'undefined' ? MUNDO.expMon(e) : 1) });
-  G.zeny += (e.m.exp * 0.25 + (e.m.mvp ? 400 : e.m.jefe ? 70 : 0)) * G.mundo.mult.exp * D.zeny * recompMald();   // 0.10.6: zeny bajado (antes exp × 2)
+  G.zeny += (e.m.exp * 0.25 + (e.m.mvp ? 1500 : e.m.jefe ? 300 : 0)) * 0.12 * G.mundo.mult.exp * D.zeny * recompMald();   // 0.53: zeny recortado (~700 mil por salida era absurdo)   // 0.10.6: zeny bajado (antes exp × 2)
   // Carta del monstruo (rara): se recoge como el botín
   if (CARTAS[e.spr] && Math.random() < PROB_CARTA * (1 + D.a.luk * 0.02) * recompMald()) G.botin.push({ x: e.x - 8, y: e.y, tipo: 'carta', id: e.spr });
   if (Math.random() < 0.012 + D.a.luk * 0.001) G.botin.push({ x: e.x + 8, y: e.y, tipo: 'pocion' });
@@ -774,8 +774,8 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), extra = (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / (300 * ESC_TIEMPO)) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
-  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), nv = (G.P && G.P.nivel) || 1, pj = m.mvp || m.jefe ? Math.pow(1 + Math.max(0, nv - 25) / 6, 1.15) * (1 + G.t / 2400) : 1 + Math.max(0, nv - 40) / 50, pd = 1 + Math.max(0, nv - 40) / 80 + (m.mvp || m.jefe ? Math.max(0, nv - 40) / 160 : 0),   /* 0.53: jefes y monstruos escalan más con tu nivel (caían en 5 s) */ extra = pj * (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / (300 * ESC_TIEMPO)) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
+  const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * pd * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };
   G.enemigos.push(e);
@@ -849,7 +849,7 @@ function premiosCofre(b) {   // jefe: 3 premios, MVP: 5; la Maldición 3+ añade
       const ops = opcionesSubida().filter(o => o.tipo !== 'nada');
       if (ops.length) { const o = ops[Math.floor(Math.random() * ops.length)]; aplicarOpcion(o); lin.push(o.titulo + ' · ' + o.sub); continue; }
     }
-    if (r < 0.75) { const z = Math.round((80 + P.nivel * 10) * G.mundo.mult.exp * recompMald()); G.zeny += z; lin.push(z.toLocaleString('es-MX') + ' zeny'); continue; }
+    if (r < 0.75) { const z = Math.round((40 + P.nivel * 2) * G.mundo.mult.exp * recompMald()); G.zeny += z; lin.push(z.toLocaleString('es-MX') + ' zeny'); continue; }
     if (r < 0.88) { P.vida = D.vidaMax; P.sp = D.spMax; lin.push('Vida y SP al máximo'); continue; }
     const dr = DROPS_EQ[b.spr];   // equipo de ese jefe según rAthena (nunca algo fuera de su tabla)
     if (dr && dr.length) { const [id] = dr[Math.floor(Math.random() * dr.length)]; const ok = EQUIPO.recibir(id); lin.push(EQUIPO.def(id).n + (ok ? '' : ' (vendido)')); obtener(EQUIPO.def(id).n, 'assets/ui/items/eq/' + id + '.png'); continue; }
