@@ -63,6 +63,20 @@ const ARTE = (() => {
     for (let i = 0; i < cuantos && pool.length; i++) { let j = (id * 7 + i * 13) % pool.length; while (usados.has(pool[j])) j = (j + 1) % pool.length; usados.add(pool[j]); l.push([pool[j], nivel === 2 ? 2 : 3]); }
     return l;
   }
+  // 0.55: bono de forja. Cada pieza fabricada trae opciones propias de la clase para la que sirve (además de su ataque), más fuertes cuanto mayor es el nivel de la receta
+  const BONO = {
+    guerrero: { str: 2, danoFis: 0.03, vidaPct: 0.02, crit: 0.01 }, ladron: { agi: 2, crit: 0.02, esquiva: 0.02, aspd: 0.03 },
+    arquero: { dex: 2, aspd: 0.04, crit: 0.015, danoFis: 0.02 }, mercader: { str: 1.5, luk: 1.5, zenyPct: 0.03, danoFis: 0.02 },
+    mago: { int: 2, aspd: 0.04, spCoste: -0.05, area: 0.03 }, sacerdote: { int: 1.5, vit: 1, spRegen: 0.25, spPct: 0.03 },
+    armadura: { vit: 1, vidaPct: 0.03 }, escudo: { def: 3, vit: 1 }, capa: { agi: 1, esquiva: 0.01 }, zapatos: { agi: 1, vel: 0.01 }, sombrero: { int: 1, dex: 1 }, acc: { luk: 1, crit: 0.005 },
+  };
+  const ENT = new Set(['str', 'agi', 'vit', 'int', 'dex', 'luk', 'def']);
+  function bonoForja(id, nivel) {
+    const d = ITEMS_EQ[id], base = BONO[d.t === 'arma' ? EQUIPO.familia(id) : d.t], s = [0, 1, 2, 3.2][nivel] || 1, o = {};
+    if (base) for (const k in base) o[k] = ENT.has(k) ? Math.max(1, Math.round(base[k] * s)) : Math.round(base[k] * s * 1000) / 1000;
+    return o;
+  }
+  const pieza = r => { const it = EQUIPO.nuevo(r.id); it.x = bonoForja(r.id, r.nivel); return it; };
   const faltan = r => r.mats.filter(([id, n]) => tiene(id) < n);
 
   // ---- Botín: al morir un monstruo ----
@@ -96,15 +110,18 @@ const ARTE = (() => {
     if (faltan(r).length || z < r.zeny) return false;
     if (p.inventory.length >= EQUIPO.MAX_MOCHILA) return 'mochila';
     for (const [id, n] of r.mats) bolsa()[id] = tiene(id) - n;
-    CUENTA.datos.zeny -= r.zeny; p.inventory.push(EQUIPO.nuevo(r.id)); GUARDADO.guardar();
+    CUENTA.datos.zeny -= r.zeny; p.inventory.push(pieza(r)); GUARDADO.guardar();
     AUDIO.sfx('bs_refine_success.wav', 0.9); return true;
   }
-  let filtro = 'arma', soloMios = true, nivelF = 0;
+  let filtro = 'arma', famF = 'mias', nivelF = 0;
+  function famMias() {   // familias de arma de tu clase, según las armas originales de RO
+    const cl = EQUIPO.claveClase(pj().class), ok = new Set();
+    for (const id in ITEMS_EQ) { const d = ITEMS_EQ[id]; if (+id < 100000 && d.t === 'arma' && d.j && d.j.includes(cl)) { const f = EQUIPO.FAMILIA[d.s]; if (f) ok.add(f); } }
+    return ok;
+  }
   function recetasDe(cat) {
-    const p = pj(), cl = EQUIPO.claveClase(p.class);
-    let ok = null;   // tipos de arma que usa tu clase (según las armas originales de RO)
-    if (cat === 'arma') { ok = new Set(); for (const id in ITEMS_EQ) { const d = ITEMS_EQ[id]; if (d.t === 'arma' && d.j && d.j.includes(cl) && !UNICOS.has(+id)) ok.add(d.s); } }
-    return RECETAS.filter(r => r.cat === cat && (!soloMios || !ok || ok.has(r.sub)) && (!nivelF || r.nivel === nivelF));
+    const mias = famMias();
+    return RECETAS.filter(r => r.cat === cat && (!nivelF || r.nivel === nivelF) && (cat !== 'arma' || famF === 'todas' || (famF === 'mias' ? mias.has(EQUIPO.familia(r.id)) || !mias.size : EQUIPO.familia(r.id) === famF)));
   }
   function herrero(n) {
     const vol = () => { PANEL.cerrar(); herrero(n); };
@@ -128,12 +145,16 @@ const ARTE = (() => {
       }
       const opt = document.createElement('div'); opt.className = 'eq-tabs';
       for (const [t, f] of [['Todos los niveles', 0], ['Nivel 1', 1], ['Nivel 2', 2], ['Nivel 3', 3]]) { const b = document.createElement('button'); b.textContent = t; if (nivelF === f) b.className = 'activo'; b.onclick = () => { nivelF = f; vol(); }; opt.appendChild(b); }
-      if (filtro === 'arma') { const b = document.createElement('button'); b.textContent = soloMios ? 'Solo mi clase' : 'Todas las armas'; b.onclick = () => { soloMios = !soloMios; vol(); }; opt.appendChild(b); }
+      if (filtro === 'arma') {
+        const ciclo = ['mias', ...Object.keys(EQUIPO.FAM_INFO), 'todas'], b = document.createElement('button');
+        b.textContent = famF === 'mias' ? 'Armas de mi clase' : famF === 'todas' ? 'Todas las armas' : 'Armas de ' + EQUIPO.FAM_INFO[famF].nombre;
+        b.onclick = () => { famF = ciclo[(ciclo.indexOf(famF) + 1) % ciclo.length]; vol(); }; opt.appendChild(b);
+      }
       c.insertBefore(opt, l);
       const rs = recetasDe(filtro).sort((a, b) => a.nivel - b.nivel || puntaje(ITEMS_CUSTOM[a.id]) - puntaje(ITEMS_CUSTOM[b.id]));
       if (!rs.length) l.innerHTML = '<div class="k-txt" style="padding:8px">No hay recetas de este tipo para tu clase.</div>';
       for (const r of rs) {
-        const it = EQUIPO.nuevo(r.id), falta = faltan(r), peso = r.mats.map(([id, k]) => `${mat(id).n} ${Math.min(tiene(id), k)}/${k}`).join(' · ');
+        const it = pieza(r), falta = faltan(r), peso = r.mats.map(([id, k]) => `${mat(id).n} ${Math.min(tiene(id), k)}/${k}`).join(' · ');
         fila(`${EQUIPO.nombre(it)} · Nivel ${r.nivel}`, `${EQUIPO.descr(it)}\n${peso} · ${fmt(r.zeny)} z`.replace('\n', ' — '), [[`Fabricar`, () => {
           const q = fabricar(r); if (q === 'mochila') { PANEL.cerrar(); G.aviso = { txt: 'Tu mochila está llena', t: 2, chico: true }; return; }
           if (q) { if (typeof obtener === 'function' && G) obtener('¡Fabricaste ' + EQUIPO.nombre(it) + '!', 'assets/ui/items/eq/' + r.id + '.png'); vol(); }
@@ -141,5 +162,5 @@ const ARTE = (() => {
       }
     } });
   }
-  return { COMUN, RECETAS, UNICOS, soltar, recoger, herrero, fabricar, faltan, bolsa, dar, tiene, mat };
+  return { COMUN, RECETAS, UNICOS, bonoForja, soltar, recoger, herrero, fabricar, faltan, bolsa, dar, tiene, mat };
 })();

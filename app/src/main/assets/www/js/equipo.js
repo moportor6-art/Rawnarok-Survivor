@@ -17,8 +17,8 @@ const EQUIPO = (() => {
   const REFINO_ATK = [0, 2, 3, 5, 7];   // ATK por refinamiento según el nivel del arma (RO pre-renewal)
   const MAX_REF = 10, MAX_MOCHILA = 120;
   const INICIAL = { novice: [1201], swordman: [1101, 1201], mage: [1601, 1201], archer: [1701, 1201], acolyte: [1501, 1201], thief: [1201], merchant: [1301, 1201] };
-  const MODTXT = { str: 'FUE', agi: 'AGI', vit: 'VIT', int: 'INT', dex: 'DES', luk: 'SUE', vidaMax: 'Vida', spMax: 'SP', def: 'DEF', mdef: 'MDEF' };
-  const MODPCT = { vidaPct: 'vida máx.', spPct: 'SP máx.', aspd: 'vel. de ataque', crit: 'crítico', esquiva: 'esquiva', dano: 'daño', spRegen: 'recup. de SP', hpRegen: 'recup. de vida', expPct: 'exp', zenyPct: 'zeny', botin: 'botín', iman: 'radio de recogida', vel: 'movimiento', reduc: 'daño recibido' };
+  const MODTXT = { str: 'Fuerza', agi: 'Agilidad', vit: 'Vitalidad', int: 'Inteligencia', dex: 'Destreza', luk: 'Suerte', vidaMax: 'Vida', spMax: 'SP', def: 'DEF', mdef: 'MDEF' };
+  const MODPCT = { vidaPct: 'vida máx.', spPct: 'SP máx.', aspd: 'velocidad de ataque y de lanzar habilidades', crit: 'crítico', esquiva: 'esquiva', dano: 'daño', danoFis: 'daño físico', danoMag: 'daño mágico', area: 'área de habilidades', spCoste: 'coste de SP', jefe: 'daño a jefes y MVP', spRegen: 'recup. de SP', hpRegen: 'recup. de vida', expPct: 'exp', zenyPct: 'zeny', botin: 'botín', iman: 'radio de recogida', vel: 'movimiento', reduc: 'daño recibido' };
 
   const pj = () => GUARDADO.pj;
   const def = id => ITEMS_EQ[id];
@@ -111,19 +111,34 @@ const EQUIPO = (() => {
     for (const s of SLOTS) { const it = p.equipment[s]; if (it && hechos(it) && !l.includes(it) && puede(it).ok) l.push(it); }
     return l;
   }
+  // 0.55: familias de arma. Cada tipo de arma es ideal para unas clases y reparte su ataque entre físico y mágico (como en Lineage 2)
+  const FAMILIA = { Dagger: 'ladron', Katar: 'ladron', Bow: 'arquero', Whip: 'arquero', Musical: 'arquero', Staff: 'mago', '2hStaff': 'mago', Book: 'mago',
+                    Mace: 'sacerdote', Knuckle: 'sacerdote', '1hSword': 'guerrero', '2hSword': 'guerrero', '1hSpear': 'guerrero', '2hSpear': 'guerrero', '1hAxe': 'mercader', '2hAxe': 'mercader' };
+  const FAM_INFO = {
+    guerrero:  { nombre: 'Guerrero', ideal: 'Caballero, Cruzado y clases de espada', fis: 1, mag: 0.1 },
+    ladron:    { nombre: 'Ladrón', ideal: 'Ladrón, Asesino y Pícaro', fis: 1, mag: 0.1 },
+    arquero:   { nombre: 'Arquero', ideal: 'Arquero, Cazador, Bardo y Bailarina', fis: 1, mag: 0.1 },
+    mercader:  { nombre: 'Mercader', ideal: 'Mercader, Herrero y Alquimista', fis: 1, mag: 0.1 },
+    mago:      { nombre: 'Mago', ideal: 'Mago, Wizard y Sabio', fis: 0.3, mag: 1 },
+    sacerdote: { nombre: 'Sacerdote', ideal: 'Acólito, Sacerdote y Monje', fis: 0.7, mag: 0.7 },
+  };
+  const familia = id => { const d = def(id); return d && d.t === 'arma' ? FAMILIA[d.s] || null : null; };
+  const ataqueFis = it => Math.round(atkArma(it) * ((FAM_INFO[familia(it.id)] || { fis: 1 }).fis));
+  const ataqueMag = it => Math.round(atkArma(it) * ((FAM_INFO[familia(it.id)] || { mag: 0.1 }).mag));
   const atkArma = it => (it && it.r !== undefined) ? def(it.id).a + (REFINO_ATK[Math.min(4, def(it.id).w)] || 2) * it.r : 0;
   function mods() {
     const m = {}, sumar = (o, k = 1) => { for (const x in o) m[x] = (m[x] || 0) + o[x] * k; };
     for (const it of piezas()) {
       const d = def(it.id);
-      if (d.t === 'arma') sumar({ dano: atkArma(it) * 0.008 + it.r * 0.03 });
+      if (d.t === 'arma') { const f = FAM_INFO[familia(it.id)] || { fis: 1, mag: 0.1 }, mx = Math.max(f.fis, f.mag); sumar({ danoFis: ataqueFis(it) * 0.008 + it.r * 0.03 * f.fis / mx, danoMag: ataqueMag(it) * 0.008 + it.r * 0.03 * f.mag / mx }); }
       else sumar({ def: d.d + it.r, mdef: d.m });
       if (d.mod) sumar(d.mod);
+      if (it.x) sumar(it.x);   // 0.55: bonos de forja
       for (const c of it.c || []) if (carta(c)) sumar(carta(c).mods);
     }
     return m;
   }
-  const totales = () => { const m = mods(), w = piezas().find(i => def(i.id).t === 'arma'); return { atk: w ? atkArma(w) : 0, def: m.def || 0, mdef: m.mdef || 0 }; };
+  const totales = () => { const m = mods(), w = piezas().find(i => def(i.id).t === 'arma'); return { atk: w ? atkArma(w) : 0, atkFis: w ? ataqueFis(w) : 0, atkMag: w ? ataqueMag(w) : 0, def: m.def || 0, mdef: m.mdef || 0 }; };
 
   // ---- Refinar (Hollegren y la Kafra) ----
   const PROB = [1, 1, 1, 1, 0.8, 0.6, 0.4, 0.3, 0.2, 0.1];
@@ -171,15 +186,17 @@ const EQUIPO = (() => {
       const v = m[k];
       if (MODTXT[k]) l.push(`${MODTXT[k]} ${v > 0 ? '+' : ''}${v}`);
       else if (MODPCT[k]) l.push(`${MODPCT[k]} ${v > 0 ? '+' : ''}${Math.round(v * 1000) / 10}%`);
+      else { const mm = /^(raza|tam|ele|atk|res)_(.+)$/.exec(k); if (mm) l.push(`${{ raza: 'daño a raza', tam: 'daño a tamaño', ele: 'daño a elemento', atk: 'ataque de elemento', res: 'resistencia a' }[mm[1]]} ${mm[2]} ${v > 0 ? '+' : ''}${Math.round(v * 1000) / 10}%`); }
     }
     return l.join(' · ');
   }
   function descr(it) {
     const d = def(it.id), l = [d.t === 'arma' ? (SUB[d.s] || 'Arma') + (d.d2 ? ' (2 manos)' : '') : TIPO[d.t]];
-    if (d.t === 'arma') l.push(`ATK ${atkArma(it)} · Nv. arma ${d.w}`); else if (d.d || d.m) l.push(`DEF ${d.d + it.r}` + (d.m ? ` · MDEF ${d.m}` : ''));
+    if (d.t === 'arma') { l.push(`Ataque físico ${ataqueFis(it)} · Ataque mágico ${ataqueMag(it)} · Nv. arma ${d.w}`); const fi = FAM_INFO[familia(it.id)]; if (fi) l.push('Ideal: ' + fi.ideal); } else if (d.d || d.m) l.push(`DEF ${d.d + it.r}` + (d.m ? ` · MDEF ${d.m}` : ''));
     if (d.lv) l.push(`Nv. ${d.lv}`);
     if (d.j) { const nn = d.j.map(k => (CLASES[k] || {}).nombre).filter(Boolean); l.push(nn.length > 4 ? nn.length + ' clases' : nn.join('/')); }
     if (d.mod) l.push(modTxt(d.mod));
+    if (it.x) l.push('⚒ Forja: ' + modTxt(it.x));
     if (it.c && it.c.length) l.push('✦ Cartas: ' + it.c.map(c => carta(c) ? carta(c).nombre + (carta(c).desc ? ' (' + carta(c).desc + ')' : '') : c).join('; '));   // 0.51: muestra qué da cada carta insertada
     return l.join(' · ');
   }
@@ -187,7 +204,7 @@ const EQUIPO = (() => {
 
   // ---- Equipar lo mejor y vender lo que sobra (0.15.5) ----
   const MAGOS = ['mage', 'wizard', 'acolyte', 'priest'];
-  const PESO_MAGO = { int: 4, spMax: 0.2, spPct: 60, spRegen: 20 }, PESO_FIS = { str: 3, dex: 3, agi: 3, danoFis: 250 };
+  const PESO_MAGO = { danoMag: 250, danoFis: 0, int: 4, spMax: 0.2, spPct: 60, spRegen: 20 }, PESO_FIS = { danoMag: 0, str: 3, dex: 3, agi: 3, danoFis: 250 };
   const PESO = { vit: 2, luk: 1, vidaMax: 0.1, vidaPct: 120, def: 3, mdef: 1.5, aspd: 150, crit: 100, esquiva: 100, dano: 250, hpRegen: 20, spRegen: 5, expPct: 50, zenyPct: 20, botin: 30, iman: 5, spMax: 0.05, spPct: 10, int: 0.5, str: 0.5, dex: 0.5, agi: 0.5 };
   function valorMods(m, mago) {
     let s = 0;
@@ -202,10 +219,11 @@ const EQUIPO = (() => {
     const d = def(it.id), clase = claveClase(pj().class), mago = MAGOS.includes(clase);
     let s = 0;
     if (d.t === 'arma') {
-      s += atkArma(it) * (mago ? 0.5 : 1);
+      s += mago ? ataqueMag(it) * 0.8 + ataqueFis(it) * 0.1 : ataqueFis(it) + ataqueMag(it) * 0.1;
       if ((clase === 'archer' || clase === 'hunter') && d.s === 'Bow') s += 1000;   // sus habilidades necesitan arco
     } else s += (d.d + it.r) * 3 + d.m * 1.5;
     if (d.mod) s += valorMods(d.mod, mago);
+    if (it.x) s += valorMods(it.x, mago);
     for (const c of it.c || []) if (carta(c)) s += valorMods(carta(c).mods, mago);
     return s + (d.sl - (it.c || []).length) * 2;   // las ranuras libres valen un poco
   }
@@ -473,5 +491,5 @@ const EQUIPO = (() => {
   }
   function hud() { const b = $('h-eq'); if (b) b.classList.toggle('puntos', false); }
   return { SLOTS, abrir, tienda, herrero, equipar, quitar, asegurar, alCambiarClase, mods, soltar, recibir, recibirCarta, insertar, refinar, costoRefino, quitarRefinoArma,
-           nombre, icono, descr, precio, puede, piezas, puntaje, planMejor, equiparMejor, planVenta, venderBasura, ventaOn, valiosa, limpieza, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
+           nombre, icono, descr, precio, FAMILIA, FAM_INFO, familia, ataqueFis, ataqueMag, puede, piezas, puntaje, planMejor, equiparMejor, planVenta, venderBasura, ventaOn, valiosa, limpieza, atkArma, claveClase, nuevo, sync, STOCK, MAX_MOCHILA, def, hud };
 })();

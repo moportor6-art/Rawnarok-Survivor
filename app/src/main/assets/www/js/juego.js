@@ -156,7 +156,7 @@ function recalcular() {
   G.D = {
     a, mod: m,   // 0.51: antes D.mod no existía y los bonos raza_/tam_/ele_ de las cartas nunca se aplicaban
     fis: 1 + a.str * 0.03 + a.dex * 0.03 + (m.danoFis || 0) + (m.dano || 0),
-    mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.dano || 0),
+    mag: 1 + a.int * 0.03 + a.dex * 0.02 + (m.danoMag || 0) + (m.dano || 0),
     cd: 1 / (1 + a.agi * 0.03 + (m.aspd || 0)),
     vel: 115 * (1 + a.agi * 0.01 + (m.vel || 0)),
     vidaMax: Math.round((100 + a.vit * 8 + (m.vidaMax || 0)) * (1 + (m.vidaPct || 0))),
@@ -776,7 +776,7 @@ function reubicar(e) {
 function crearMonstruo(id) {
   const m = MONSTRUOS[id], q = puntoDe(m);
   if (!q) return null;
-  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), nv = (G.P && G.P.nivel) || 1, pj = m.mvp || m.jefe ? Math.pow(1 + Math.max(0, nv - 25) / 6, 1.15) * (1 + G.t / 2400) : 1 + Math.max(0, nv - 40) / 50, pd = 1 + Math.max(0, nv - 40) / 80 + (m.mvp || m.jefe ? Math.max(0, nv - 40) / 160 : 0),   /* 0.53: jefes y monstruos escalan más con tu nivel (caían en 5 s) */ extra = pj * (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / (300 * ESC_TIEMPO)) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
+  const mult = G.mundo.mult, cic = 1 + 0.35 * (G.ciclo || 0), nv = (G.P && G.P.nivel) || 1, pj = m.mvp || m.jefe ? Math.pow(1 + Math.max(0, nv - 20) / 5, 1.55) * (1 + G.t / 1500) * (1 + 0.25 * ((G.mundo.dif || 1) - 1)) : 1 + Math.max(0, nv - 30) / 22, pd = 1 + Math.max(0, nv - 30) / 45 + (m.mvp || m.jefe ? Math.max(0, nv - 30) / 90 : 0),   /* 0.53/0.55: jefes y monstruos escalan más con tu nivel y con la dificultad del mapa (caían en 5-10 s) */ extra = pj * (m.mvp ? 2 : m.jefe ? 1.4 : G.clasico && !G.sinred ? 1 : 1 + G.t / (300 * ESC_TIEMPO)) * mult.vida * cic * (1 + 0.2 * (G.mald || 0));   // 0.15.6: los MVP aguantan el doble y los jefes 1.4× (caían en 10-30 s)   // con el tiempo aguantan más; los mapas difíciles, más
   const e = { id, m, spr: m.spr || id, dano: Math.round(m.dano * mult.dano * cic * pd * (1 + 0.15 * (G.mald || 0))), x: q.x, y: q.y, vida: m.vida * extra, vidaMax: m.vida * extra,
               golpe: 0, lento: 0, ataca: 0, kx: 0, ky: 0, dx: 1, anim: Math.random() * 5, veneno: null,
               revisa: 1, atasco: 0, dAnt: Infinity, visto: false };

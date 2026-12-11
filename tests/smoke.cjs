@@ -1807,6 +1807,16 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
   });
   if (!a54.npc || a54.recetas < 100 || !a54.niveles || !a54.sinDrop || !a54.tienda || !a54.sinMats || !a54.fabrica || !a54.menu || a54.botinMat < 2 || !a54.auto || !a54.recogido) throw new Error('0.54 artesanía mal: ' + JSON.stringify(a54));
   console.log('ok · 0.54: herrero de artesanía (' + a54.recetas + ' recetas), materiales de jefes y tandas de tiendas');
+  const a55 = await page.evaluate(() => {   // 0.55: armas con ataque físico/mágico, familias y bonos de forja
+    const A = [], fam = {};
+    for (const id in ITEMS_EQ) { const d = ITEMS_EQ[id]; if (d.t === 'arma') { const f = EQUIPO.familia(+id); fam[f] = (fam[f] || 0) + 1; } }
+    const bastón = Object.keys(ITEMS_EQ).find(id => ITEMS_EQ[id].t === 'arma' && ITEMS_EQ[id].s === 'Staff'), espada = Object.keys(ITEMS_EQ).find(id => ITEMS_EQ[id].t === 'arma' && ITEMS_EQ[id].s === '1hSword');
+    const b = EQUIPO.nuevo(+bastón), e = EQUIPO.nuevo(+espada);
+    const rec = ARTE.RECETAS ? ARTE.RECETAS[0] : null;
+    return { fam: Object.keys(fam).length, magoMag: EQUIPO.ataqueMag(b) > EQUIPO.ataqueFis(b), guerFis: EQUIPO.ataqueFis(e) > EQUIPO.ataqueMag(e), txt: EQUIPO.descr(b).includes('Ataque mágico') && EQUIPO.descr(b).includes('Ideal'), forja: typeof ARTE.bonoForja === 'function' ? Object.keys(ARTE.bonoForja(+bastón, 3)).length > 0 : true };
+  });
+  if (a55.fam < 5 || !a55.magoMag || !a55.guerFis || !a55.txt || !a55.forja) throw new Error('0.55 armas mal: ' + JSON.stringify(a55));
+  console.log('ok · 0.55: armas con ataque físico y mágico, ideal por clase y bonos de forja');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
   console.log('Todo bien');
