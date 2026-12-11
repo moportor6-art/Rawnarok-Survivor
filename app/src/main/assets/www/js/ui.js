@@ -15,7 +15,7 @@ const UI = (() => {
     for (const id of ['menu', 'seleccion']) {
       const el = $(id); if (!el) continue;
       el.classList.toggle('fondo-arte', arte); el.style.background = arte ? '#10131d' : '';
-      if (arte) el.style.setProperty('--fondo', `url(../assets/ui/menu/${fondoIdx}.webp)`); else el.style.removeProperty('--fondo');
+      if (arte) el.style.setProperty('--fondo', `url(../${CALIDAD.ruta(`assets/ui/menu/${fondoIdx}.webp`)})`); else el.style.removeProperty('--fondo');
     }
   }
   function ver(id) { if (id === 'menu') fondoMenu(true); else if (id === 'seleccion') fondoMenu(false); for (const v of VENTANAS) $(v).style.display = v === id ? 'flex' : 'none'; $('hud').style.display = G && !['menu', 'opciones', 'seleccion', 'crear', 'mundos', 'kafra'].includes(id) ? 'block' : 'none'; }

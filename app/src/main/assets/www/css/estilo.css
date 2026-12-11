@@ -379,3 +379,22 @@ body.hud-editando #hud #h-emo { outline: 1px dashed #ffd84a; }
   .k-tabs button { min-height: 28px; padding: 0 8px; font-size: 12px; }
   #pn-cuerpo .lista-inv, #pn-cuerpo.lista-inv { max-height: 56vh; }
 }
+
+/* 0.48 · Calidad Mejorada en la interfaz: marcos, botones, barras y ventanas ampliados 2× (assets/hd/ui). CALIDAD pone la clase `hd` en <html>.
+   Los cortes de border-image se duplican (la imagen mide el doble) y el ancho de borde queda igual. */
+html.hd button { border-image: url(../assets/hd/ui/boton.webp) 0 12 fill / 0 6px stretch; image-rendering: auto; }
+html.hd button:active, html.hd button.flecha.activo, html.hd .k-tabs button.activo { border-image-source: url(../assets/hd/ui/boton_on.webp); }
+html.hd .ro-titulo { border-image: url(../assets/hd/ui/titulo.webp) 0 24 fill / 0 12px stretch; }
+html.hd .ro-gauge { border-image: url(../assets/hd/ui/barra_fondo.webp) 0 8 0 4 fill / 0 4px 0 2px stretch; image-rendering: auto; }
+html.hd .ro-lleno { border-image: url(../assets/hd/ui/barra_azul.webp) 0 8 fill / 0 4px stretch; image-rendering: auto; }
+html.hd .ro-lleno.roja { border-image-source: url(../assets/hd/ui/barra_roja.webp); }
+html.hd #h-atajos { background-image: url(../assets/hd/ui/shortcut_bg.webp); image-rendering: auto; }
+html.hd #estado { background-image: url(../assets/hd/ui/statwin_bg.webp); image-rendering: auto; }
+html.hd #panel.nav-orig .ro-cuerpo button, html.hd #panel.nav-orig .k-fila button, html.hd #panel.nav-orig #pn-pie button { background-image: url(../assets/hd/ui/navegacion/btn.webp); image-rendering: auto; }
+html.hd #panel.nav-orig .ro-cuerpo button:hover, html.hd #panel.nav-orig #pn-pie button:hover { background-image: url(../assets/hd/ui/navegacion/btn_over.webp); }
+html.hd #panel.nav-orig .ro-cuerpo button:active, html.hd #panel.nav-orig #pn-pie button:active, html.hd #panel.nav-orig .ro-cuerpo button.activo { background-image: url(../assets/hd/ui/navegacion/btn_press.webp); }
+html.hd #panel.nav-orig #pn-pie { background-image: url(../assets/hd/ui/navegacion/pie.webp); }
+html.hd #panel.nav-orig #pn-pie button:last-child { background-image: url(../assets/hd/ui/navegacion/cerrar.webp); }
+html.hd #panel.nav-orig #pn-pie button:last-child:hover { background-image: url(../assets/hd/ui/navegacion/cerrar_over.webp); }
+html.hd #h-jefe.mvp #h-jefe-nombre::before { background-image: url(../assets/hd/ui/mvp.webp); image-rendering: auto; }
+html.hd #menu, html.hd #seleccion { background-image: url(../assets/hd/ui/inicio.webp); }

@@ -7,7 +7,7 @@ Léelo completo antes de tocar nada. Es el traspaso entre sesiones de Claude: qu
 - Survivor tipo Vampire Survivors en el mundo de **Ragnarok Online**. Proyecto de fans, para uso personal, sin fines comerciales.
 - Se hace como **juego web** (HTML5 + canvas 2D, JavaScript sin frameworks ni dependencias) dentro de una **APK de Android**. La APK tiene un actualizador que baja las versiones nuevas desde las publicaciones (releases) de GitHub.
 - Todo el arte, la música y los sonidos son **originales de RO**: salen del `data.grf` y de la carpeta `BGM` del cliente oficial de iRO (oct 2026). Nunca se usan sonidos hechos por código, dibujos de relleno ni nada generado con IA, salvo como respaldo mientras carga. **Aclaración del dueño (0.15.4):** sí se permite *mejorar* una textura real de RO (ampliarla/restaurarla con IA, opción "Calidad Mejorada"); sigue prohibido *generar* con IA contenido nuevo (proyectiles, hechizos, barreras, efectos, sprites inventados). La "Clásica" (original) es la de por defecto.
-- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.48.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
+- La ruta por versiones está en `ROADMAP.md`. **Versión actual: 0.49.0** (0.30-0.32: ver ROADMAP; calidad Mejorada y mapas HD con recursos en `assets/hd/` y `assets/mapas/<id>/hd/`). El camino va en pasos chicos (0.9.1 … 0.15.6) agrupados en fases A-E hasta la **1.0** estable; ver `ROADMAP.md`.
 
 ## Reglas del dueño (moportor6-art), van primero
 
@@ -143,10 +143,10 @@ Notas técnicas que costó descubrir:
 
 ## Qué falta
 
-Detalle por versiones en `ROADMAP.md` (arriba del todo: «PLAN POR VERSIONES»). Estado (dic 2026): hecho hasta la **0.47** (fases A-E, contenido 0.16-0.41: clases 2-2, 3ªs, extra, ciudades, mazmorras, monturas, mundo vivo, Arena/Emperium, casino, temporadas, tutorial, modo clásico, calidad Mejorada y mapas HD, presets gráficos, guardar y salir; 0.42 armas visibles al atacar; 0.43 pausa global entre habilidades `gcdDe`; 0.44 atributos con efecto real; 0.45 ataques de monstruos normales `ATQ` con datos de `mob_skill_db`; 0.46/0.47 25 monstruos de rango nuevos `RANGO`).
+Detalle por versiones en `ROADMAP.md` (arriba del todo: «PLAN POR VERSIONES»). Estado (dic 2026): hecho hasta la **0.49** (fases A-E, contenido 0.16-0.41: clases 2-2, 3ªs, extra, ciudades, mazmorras, monturas, mundo vivo, Arena/Emperium, casino, temporadas, tutorial, modo clásico, calidad Mejorada y mapas HD, presets gráficos, guardar y salir; 0.42 armas visibles al atacar; 0.43 pausa global entre habilidades `gcdDe`; 0.44 atributos con efecto real; 0.45 ataques de monstruos normales `ATQ` con datos de `mob_skill_db`; 0.46/0.47 25 monstruos de rango nuevos `RANGO`; 0.48/0.49 ampliación HD de capas del personaje (`tools/upscale_pj.py`, `assets/hd/pj`, `hd-pj.js`) y de la interfaz (clase `hd` en `<html>`)).
 
 Pendiente, por prioridad:
-1. **Ampliación HD (calidad Mejorada)** de las capas del personaje (`assets/pj`, imágenes en índices de paleta: ampliar con ESRGAN y recuantizar a la paleta, rects ×2 en `personaje.js`) y de los marcos de la interfaz. Ya hechos: mapas, efectos, íconos, sprites de monstruos.
+1. (Hecho 0.48/0.49) Ampliación HD de personaje e interfaz. Queda HD de numeros.png/emoticonos.png/minimapas en canvas (usan recortes por píxel).
 2. **Balance** con `tools/simular.cjs` por clase y mundo (cambios sin medir: pausa global, atributos, enemigos a distancia, reinicio por salida, economía: el dueño vio ~200 ítems y 500 mil zeny en 10 min). Después, pruebas de FPS del dueño (0.99).
 3. Contenido a medias: Royal Guard/Ranger sin paletas de ropa; 231 cartas custom sin interpretar; ~430 ítems custom sin ícono; monstruos Violy/Dimik/Mavka y habilidades de monstruo sin mostrar (Cloaking, Autoguard).
 4. Pulido 0.99 (fondos de carga, etc.) → **1.0**. Después de la 1.0: modo clásico fiel al MMO (munición, peso) y arte de menú/carga en mayor calidad (`arte-menu-hd/`).

@@ -233,7 +233,7 @@ const RENDER = (() => {
     const w = 70; ctx.fillStyle = '#1b1b2e'; ctx.fillRect(x - w / 2 - 1, y - 62, w + 2, 7); ctx.fillStyle = p > 0.3 ? '#5ab4ff' : '#ff4a4a'; ctx.fillRect(x - w / 2, y - 61, w * p, 5);
     ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#e8f4ff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeText('Emperium', x, y - 68); ctx.fillText('Emperium', x, y - 68);
   }
-  const CARGA = [...[0, 1, 2, 3].map(i => `assets/ui/carga/${i}.webp`), ...Array.from({ length: 19 }, (_, i) => `assets/ui/menu/${i}.webp`)].map(s => { const im = new Image(); im.src = s; return im; });   // 0.32: + 19 ilustraciones oficiales en alta calidad
+  const CARGA = [...[0, 1, 2, 3].map(i => `assets/ui/carga/${i}.webp`), ...Array.from({ length: 19 }, (_, i) => `assets/ui/menu/${i}.webp`)].map(s => { const im = new Image(); im.src = s; im.dataset.ruta = s; return im; });   // 0.32: + 19 ilustraciones oficiales en alta calidad
   const GUARDIA = 1;   // segundos en guardia después de atacar (antes 3)
   function jugador(P) {
     const x = P.x, y = P.y, cl = CLASES[P.clase], paso = Math.sin(P.anda * 12) * 2;
@@ -371,7 +371,7 @@ const RENDER = (() => {
     const hudEl = document.getElementById('hud'); if (hudEl && (hudEl.style.visibility === 'hidden') === MAPA.listo) hudEl.style.visibility = MAPA.listo ? '' : 'hidden';   // 0.38: sin HUD ni avisos sobre la pantalla de carga
     if (!MAPA.listo) {   // pantalla de carga con la ilustración original de RO mientras se decodifica el mapa (la partida está detenida)
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-      const im = CARGA[MAPA.cargaIdx];
+      const im = CARGA[MAPA.cargaIdx]; { const w = CALIDAD.ruta(im.dataset.ruta); if (im.getAttribute('src') !== w) im.src = w; }   // 0.48: ilustración ampliada con Calidad Mejorada
       if (im.complete && im.naturalWidth) {
         // 0.38: la ilustración entera (sin recortar) sobre una copia ampliada y desenfocada de sí misma que llena toda la pantalla
         const kc = Math.max(W / im.naturalWidth, H / im.naturalHeight), wc = im.naturalWidth * kc, hc = im.naturalHeight * kc;

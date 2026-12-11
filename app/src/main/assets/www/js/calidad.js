@@ -4,7 +4,7 @@
 const CALIDAD = (() => {
   const activa = () => typeof OPC !== 'undefined' && OPC.datos.calidadImg === 'mejorada' && typeof HD_LISTA !== 'undefined';
   const tiene = clave => typeof HD_LISTA !== 'undefined' && HD_LISTA.has(clave);
-  const RE = /^(?:\.\/)?assets\/((?:ui\/(?:items|hab|cartas)|sprites|efectos)\/[^?#]*)\.(?:png|webp)$/;
+  const RE = /^(?:\.\/)?assets\/((?:(?:ui\/(?:items|hab|cartas|menu|carga)|sprites|efectos)\/[^?#]*)|ui\/kafra|ui\/mapamundi|ui\/inicio)\.(?:png|webp)$/;
   // ruta de un recurso: la ampliada si la opción está activa y existe
   function ruta(p) { if (!activa()) return p; const m = RE.exec(p); return m && tiene(m[1]) ? 'assets/hd/' + m[1] + '.webp' : p; }
   // Las imágenes de la interfaz (íconos de ítems, habilidades y cartas) se cambian solas, sin tocar cada ventana
@@ -25,7 +25,9 @@ const CALIDAD = (() => {
       }
     }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
   }
-  OPC.alCambiar(k => { if (k === 'calidadImg') repasar(); });
-  repasar();
+  // 0.48: la interfaz hecha con CSS (marcos, botones, barras) cambia con la clase `hd` en <html>
+  const marcar = () => document.documentElement.classList.toggle('hd', activa());
+  OPC.alCambiar(k => { if (k === 'calidadImg') { repasar(); marcar(); } });
+  repasar(); marcar();
   return { activa, tiene, ruta, repasar };
 })();
