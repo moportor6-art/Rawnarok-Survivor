@@ -149,6 +149,8 @@ const PUNTOS_ATRIBUTO = 3;
 const jobMax = id => { const c = CLASES[id] || CLASES.novice; return id === 'novice' ? 10 : c.base ? (c.trans ? 50 : 50) : 50; };
 const expJob = n => Math.round(expBase(n) * 0.8);
 // SP que gasta cada habilidad al lanzarse sola (el ataque básico es gratis)
+// 0.43: pausa global tras lanzar una habilidad (s): normal (cd corto) 0.25, media 0.45, única/pesada (cd largo) 0.8; el básico y los buffs no la usan
+const gcdDe = h => { const c = h.cd || 1; return c >= 8 ? 0.8 : c >= 3 ? 0.45 : 0.25; };
 const costoSP = id => { const h = HABILIDADES[id]; return !h || h.tipo === 'pasiva' || id === 'golpe' ? 0 : Math.max(1, Math.round(1 + (h.cd || 1) * 1.2)); };
 // Requisito de una habilidad de clase para subirla: la anterior de su lista al nivel 3 (como el árbol de RO)
 function reqHabilidad(clase, id) {

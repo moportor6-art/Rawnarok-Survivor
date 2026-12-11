@@ -478,14 +478,18 @@ function actualizar(dt) {
   P.sp = Math.min(D.spMax, P.sp + D.spRegen * (P.quieto > 1.5 ? 3 : 1) * dt);
 
   // Habilidades (todas automáticas)
-  for (const id in P.habs) {
+  P.gcd = (P.gcd || 0) - dt;   // 0.43: pausa global entre habilidades: ya no salen todas a la vez
+  for (const id of Object.keys(P.habs).sort((x, y) => (P.cds[x] || 0) - (P.cds[y] || 0))) {   // la que más lleva esperando va primero
     const h = habEf(id); if (h.tipo === 'pasiva') continue;
     if (COMBATE.inmovil() || (COMBATE.silenciado() && !h.fis)) continue;   // aturdido/congelado no actúa; en silencio solo la magia se corta
     P.cds[id] = (P.cds[id] || 0) - dt;
     if (clasico() && P.cds[id] <= 0 && ['cerca', 'arco', 'aura', 'proyectil', 'lluvia', 'muro', 'zona', 'trampa', 'halcon'].includes(h.tipo) && !clasicoApunta()) continue;   // 0.29: solo atacas lo que tocaste
     const sp = costoSP(id);
     if (P.cds[id] <= 0 && sp > P.sp) { if ((G.sinSP || 0) <= G.t) { G.sinSP = G.t + 6; G.textos.push({ x: P.x, y: P.y - 50, v: 'Sin SP', t: 1, miss: true }); } continue; }
+    const libreGcd = id === 'golpe' || h.tipo === 'buff' || h.tipo === 'escudo' || P.gcd <= 0;   // ataque básico y buffs no esperan
+    if (P.cds[id] <= 0 && !libreGcd) continue;
     if (P.cds[id] <= 0 && usarHabilidad(id, P.habs[id])) {
+      if (id !== 'golpe' && h.tipo !== 'buff' && h.tipo !== 'escudo') P.gcd = gcdDe(h) * D.cd;
       P.sp -= sp; COMBATE.alUsar(id);
       P.cds[id] = P.cdMax[id] = h.cd * D.cd * (1 - 0.05 * (P.habs[id] - 1));
       if (h.sonido) AUDIO.sfx(h.sonido, 0.6);
