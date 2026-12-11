@@ -52,15 +52,19 @@ const RENDER = (() => {
   // ---- Efectos de habilidades (horneados desde los .str de RO): luz que se suma ----
   const EF = window.EFECTOS || {}, HOJAS_EF = {};
   const srcEf = id => (typeof CALIDAD !== 'undefined' ? CALIDAD.ruta('assets/efectos/' + id + '.webp') : 'assets/efectos/' + id + '.webp');
-  for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = srcEf(id); }
+  const PAG_EF = {};   // 0.52: efectos largos en varias hojas (id_1, id_2…) para que cada textura quepa en la GPU del celular
+  const srcPag = (id, k) => srcEf(id + '_' + k);
+  for (const id in EF) { HOJAS_EF[id] = new Image(); HOJAS_EF[id].src = srcEf(id); if (EF[id].pag > 1) PAG_EF[id] = Array.from({ length: EF[id].pag - 1 }, (_, k) => Object.assign(new Image(), { src: srcPag(id, k + 1) })); }
   const zEf = im => (im.src.indexOf('/assets/hd/') >= 0 ? 2 : 1);   // 0.39: la hoja ampliada 2× usa los mismos cuadros multiplicados por 2
-  if (typeof OPC !== 'undefined') OPC.alCambiar(k => { if (k === 'calidadImg') for (const id in EF) { const n = srcEf(id); if (!HOJAS_EF[id].src.endsWith(n)) HOJAS_EF[id].src = n; } });
+  if (typeof OPC !== 'undefined') OPC.alCambiar(k => { if (k === 'calidadImg') for (const id in EF) { const n = srcEf(id); if (!HOJAS_EF[id].src.endsWith(n)) HOJAS_EF[id].src = n; (PAG_EF[id] || []).forEach((im, j) => { const m = srcPag(id, j + 1); if (!im.src.endsWith(m)) im.src = m; }); } });
   function cuadroEf(id, t, x, y, esc, bucle) {
-    const D = EF[id], im = HOJAS_EF[id];
-    if (!D || !im.complete || !im.naturalWidth) return false;
+    const D = EF[id];
+    if (!D) return false;
     let i = Math.floor(t * 1000 / D.ms);
     i = bucle ? i % D.cuadros.length : Math.min(D.cuadros.length - 1, i);
-    const [fx, fy, w, h, ox, oy] = D.cuadros[i], k = E * esc, z = zEf(im);
+    const [fx, fy, w, h, ox, oy, pg] = D.cuadros[i], im = pg ? PAG_EF[id][pg - 1] : HOJAS_EF[id];
+    if (!im || !im.complete || !im.naturalWidth) return false;
+    const k = E * esc, z = zEf(im);
     if (w <= 1) return true;
     ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(im, fx * z, fy * z, w * z, h * z, x - ox * k, y - oy * k, w * k, h * k);

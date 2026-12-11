@@ -1766,6 +1766,16 @@ const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', png: '
     eq.rightHand = antes; G.t = t0; return !!cid;
   });
   if (!brillo) throw new Error('0.51 destello del arma mal');
+  const e52 = await page.evaluate(async () => {   // 0.52: efectos largos en varias hojas (Storm Gust, Lord of Vermilion…)
+    const r = { multi: Object.entries(EFECTOS).filter(([id, D]) => D.pag > 1).map(([id]) => id) };
+    for (const id of ['stormgust', 'lord']) { for (let k = 0; k < 3; k++) efecto(id, G.P.x + k * 30, G.P.y, 1); }
+    for (let i = 0; i < 120; i++) { actualizar(0.05); RENDER.dibujar(); await new Promise(ok => setTimeout(ok, 5)); }
+    r.cargadas = 0; for (const [id, D] of Object.entries(EFECTOS)) for (let k = 1; k < (D.pag || 1); k++) { const rs = await fetch(`assets/efectos/${id}_${k}.webp`); if (rs.ok) r.cargadas++; }
+    r.grandes = Object.entries(EFECTOS).filter(([id, D]) => D.pag > 1 && D.cuadros.some(q => q[6] >= D.pag)).length;
+    return r;
+  });
+  if (e52.multi.length < 9 || !e52.multi.includes('stormgust') || e52.cargadas < 14 || e52.grandes) throw new Error('0.52 efectos en varias hojas mal: ' + JSON.stringify(e52));
+  console.log('ok · 0.52: efectos largos en hojas de 2048 (Storm Gust y otros 11)');
   console.log('ok · 0.51: cartas custom ' + n51.cartas + ', minijefes, Auto Guard, Cloaking, paletas Royal Guard/Ranger y botones de velocidad');
   await browser.close();
   if (errores.length) { console.error(errores.join('\n')); process.exit(1); }
